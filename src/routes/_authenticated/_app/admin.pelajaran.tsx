@@ -1,3 +1,4 @@
+import { useTerakhir } from "@/hooks/use-terakhir";
 import { useMemo, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
@@ -52,6 +53,7 @@ function PelajaranPage() {
   const guru = akun.filter((a) => a.peran === "guru");
   const queryClient = useQueryClient();
   const [form, setForm] = useState<Pelajaran | "baru" | null>(null);
+  const isiForm = useTerakhir(form);
   const [hapus, setHapus] = useState<Pelajaran | null>(null);
 
   const perKelas = useMemo(
@@ -113,10 +115,10 @@ function PelajaranPage() {
 
       <Dialog open={form !== null} onOpenChange={(b) => !b && setForm(null)}>
         <DialogContent>
-          {form !== null && (
+          {isiForm !== null && (
             <PelajaranForm
-              key={form === "baru" ? "baru" : form.id}
-              awal={form === "baru" ? null : form}
+              key={isiForm === "baru" ? "baru" : isiForm.id}
+              awal={isiForm === "baru" ? null : isiForm}
               kelas={kelas}
               guru={guru}
               selesai={() => setForm(null)}

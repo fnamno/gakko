@@ -11,7 +11,7 @@ function Anak() {
   const q = useQuery({
     queryKey: ["anak", user.id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("orang_tua_murid").select("murid_id, murid(profiles(nama_lengkap))").eq("orang_tua_id", user.id);
+      const { data, error } = await supabase.from("orang_tua_murid").select("murid_id, murid(profiles!murid_profile_id_fkey(nama_lengkap))").eq("orang_tua_id", user.id);
       if (error) throw error;
       const absen = await supabase.from("catatan_absensi").select("murid_id, status");
       if (absen.error) throw absen.error;

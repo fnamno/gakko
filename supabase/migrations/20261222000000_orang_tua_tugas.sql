@@ -1,5 +1,5 @@
 create table public.orang_tua_murid (
-  orang_tua_id uuid not null references public.profiles(id) on delete cascade,
+  orang_tua_id uuid not null references auth.users(id) on delete cascade,
   murid_id uuid not null references public.murid(id) on delete cascade,
   primary key (orang_tua_id, murid_id)
 );
@@ -42,6 +42,9 @@ create policy "guru beri tugas" on public.tugas for insert to authenticated with
 
 create policy "wali lihat absensi anak" on public.catatan_absensi for select to authenticated using (public.wali_dari_murid(murid_id));
 create policy "wali lihat data anak" on public.murid for select to authenticated using (public.wali_dari_murid(id));
-create policy "wali lihat profil anak" on public.profiles for select to authenticated
-  using (exists (select 1 from public.murid m where m.profile_id = profiles.id and public.wali_dari_murid(m.id)));
+create function public.wali_dari_profil(_profil uuid) returns boolean
+language sql stable security definer set search_path = public as
+$$ select exists (select 1 from orang_tua_murid o join murid m on m.id = o.murid_id
+   where o.orang_tua_id = auth.uid() and m.profile_id = _profil) $$;
+create policy "wali lihat profil anak" on public.profiles for select to authenticated using (public.wali_dari_profil(id));
 create policy "wali lihat pelajaran anak" on public.pelajaran for select to authenticated using (public.wali_dari_kelas(kelas_id));

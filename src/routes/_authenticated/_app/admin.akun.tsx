@@ -1,13 +1,14 @@
+import { useTerakhir } from "@/hooks/use-terakhir";
 import { useMemo, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { daftarAkunQuery, daftarKelasQuery, type Akun, type Kelas } from "@/lib/admin-data";
-import { buatAkun, resetSandi } from "@/lib/admin.functions";
+import { anakOrangTua, aturAnak, buatAkun, resetSandi, ubahAkun } from "@/lib/admin.functions";
 import { SkemaAkunBaru, SkemaResetSandi, pesanGalat } from "@/lib/admin-skema";
 import { LABEL_PERAN } from "@/lib/akun";
 import { JudulHalaman, TombolTambah } from "@/components/JudulHalaman";
@@ -46,11 +47,12 @@ export const Route = createFileRoute("/_authenticated/_app/admin/akun")({
   component: AkunPage,
 });
 
-type Filter = "semua" | "guru" | "murid" | "admin";
+type Filter = "semua" | "guru" | "murid" | "orang_tua" | "admin";
 const FILTER: { v: Filter; label: string }[] = [
   { v: "semua", label: "Semua" },
   { v: "guru", label: "Guru" },
   { v: "murid", label: "Murid" },
+  { v: "orang_tua", label: "Orang Tua" },
   { v: "admin", label: "Admin" },
 ];
 
@@ -87,7 +89,7 @@ function AkunPage() {
         />
       </div>
 
-      <div className="flex gap-2 " role="tablist">
+      <div className="flex gap-2 overflow-x-auto pb-2" role="tablist">
         {FILTER.map((f) => (
           <Button
             key={f.v}
@@ -95,7 +97,7 @@ function AkunPage() {
             role="tab"
             aria-selected={filter === f.v}
             onClick={() => setFilter(f.v)}
-            className={`min-h-11 flex-1 rounded-xl border px-2 py-2 text-sm font-semibold transition-colors ${
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl border px-5 py-2 text-sm font-semibold transition-colors ${
               filter === f.v
                 ? "border-primary bg-primary text-primary-foreground"
                 : "bg-card text-muted-foreground"
@@ -204,7 +206,7 @@ function TambahAkunDialog({
 
   return (
     <Dialog open={buka} onOpenChange={setBuka}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>Tambah akun</DialogTitle>
           <DialogDescription>Berikan nomor induk dan kata sandi awal kepada pemilik akun.</DialogDescription>
@@ -287,10 +289,11 @@ function DetailAkunDialog({
   tutup: () => void;
   kelas: Kelas[];
 }) {
+  const isi = useTerakhir(akun);
   return (
     <Dialog open={!!akun} onOpenChange={(b) => !b && tutup()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
-        {akun && <DetailIsi key={akun.id} akun={akun} kelas={kelas} tutup={tutup} />}
+      <DialogContent>
+        {isi && <DetailIsi key={isi.id} akun={isi} kelas={kelas} tutup={tutup} />}
       </DialogContent>
     </Dialog>
   );
@@ -301,6 +304,7 @@ function DetailIsi({ akun, kelas, tutup }: { akun: Akun; kelas: Kelas[]; tutup: 
   const reset = useServerFn(resetSandi);
   const [kelasId, setKelasId] = useState(akun.kelas_id ?? "");
   const [sandi, setSandi] = useState("");
+  const [tersimpan, setTersimpan] = useState("");
   const [memuat, setMemuat] = useState<"kelas" | "sandi" | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
 
@@ -333,8 +337,8 @@ function DetailIsi({ akun, kelas, tutup }: { akun: Akun; kelas: Kelas[]; tutup: 
         setGalat(hasil.pesan);
         return;
       }
+      setTersimpan(sandi);
       toast.success(`Kata sandi ${akun.nama_lengkap} sudah diganti.`);
-      tutup();
     } catch {
       setGalat("Kata sandi gagal diganti. Coba lagi.");
     } finally {
@@ -373,6 +377,9 @@ function DetailIsi({ akun, kelas, tutup }: { akun: Akun; kelas: Kelas[]; tutup: 
         </section>
       )}
 
+      <UbahData akun={akun} tutup={tutup} />
+      {akun.peran === "orang_tua" && <AnakOrangTua id={akun.id} />}
+
       <form onSubmit={gantiSandi} className="space-y-3 border-t pt-5">
         <Label htmlFor="detail-sandi">Reset kata sandi</Label>
         <Input
@@ -390,7 +397,77 @@ function DetailIsi({ akun, kelas, tutup }: { akun: Akun; kelas: Kelas[]; tutup: 
         <Button type="submit" className="w-full" disabled={memuat !== null}>
           {memuat === "sandi" ? "Mengganti…" : "Ganti kata sandi"}
         </Button>
+        {tersimpan && (
+          <p className="rounded-xl bg-muted p-3 text-sm">Kata sandi baru: <b className="select-all break-all">{tersimpan}</b><br />Catat sekarang, setelah ditutup tidak bisa dilihat lagi.</p>
+        )}
       </form>
     </>
+  );
+}
+
+function UbahData({ akun, tutup }: { akun: Akun; tutup: () => void }) {
+  const qc = useQueryClient();
+  const ubah = useServerFn(ubahAkun);
+  const [nama, setNama] = useState(akun.nama_lengkap);
+  const [nomor, setNomor] = useState(akun.nomor_induk);
+  const [sibuk, setSibuk] = useState(false);
+
+  async function simpan(e: FormEvent) {
+    e.preventDefault();
+    setSibuk(true);
+    try {
+      const h = await ubah({ data: { user_id: akun.id, nama_lengkap: nama, nomor_induk: nomor } });
+      if (!h.ok) return void toast.error(h.pesan);
+      toast.success("Data akun diperbarui.");
+      await qc.invalidateQueries({ queryKey: ["admin"] });
+      tutup();
+    } catch {
+      toast.error("Data gagal diperbarui.");
+    } finally {
+      setSibuk(false);
+    }
+  }
+
+  return (
+    <form onSubmit={simpan} className="space-y-3 border-t pt-5">
+      <Label htmlFor="ubah-nama">Nama lengkap</Label>
+      <Input id="ubah-nama" value={nama} onChange={(e) => setNama(e.target.value)} className="h-11" />
+      <Label htmlFor="ubah-nomor">Nomor induk (dipakai untuk masuk)</Label>
+      <Input id="ubah-nomor" value={nomor} onChange={(e) => setNomor(e.target.value)} className="h-11" />
+      <Button type="submit" variant="secondary" className="w-full" disabled={sibuk}>Simpan data</Button>
+    </form>
+  );
+}
+
+function AnakOrangTua({ id }: { id: string }) {
+  const daftar = useServerFn(anakOrangTua);
+  const atur = useServerFn(aturAnak);
+  const [nomor, setNomor] = useState("");
+  const q = useQuery({ queryKey: ["admin", "anak", id], queryFn: () => daftar({ data: { orang_tua_id: id } }) });
+
+  async function jalankan(isian: { nomor_induk?: string; hapus_murid_id?: string }) {
+    try {
+      const h = await atur({ data: { orang_tua_id: id, ...isian } });
+      if (!h.ok) return void toast.error(h.pesan);
+      setNomor("");
+      await q.refetch();
+    } catch {
+      toast.error("Data anak gagal diubah.");
+    }
+  }
+
+  return (
+    <section className="space-y-3 border-t pt-5">
+      <p className="font-semibold">Anak (bisa lebih dari satu)</p>
+      {q.data?.map((a) => (
+        <div key={a.murid_id} className="flex items-center justify-between gap-2 rounded-xl bg-muted p-3">
+          <span>{a.nama} · {a.nomor_induk}</span>
+          <Button type="button" variant="ghost" size="sm" onClick={() => jalankan({ hapus_murid_id: a.murid_id })}>Lepas</Button>
+        </div>
+      ))}
+      <Input placeholder="Nomor induk murid" aria-label="Nomor induk murid" value={nomor} onChange={(e) => setNomor(e.target.value)} className="h-11" />
+      <Button type="button" variant="secondary" className="w-full" disabled={!nomor.trim()} onClick={() => jalankan({ nomor_induk: nomor })}>Tambah anak</Button>
+      <p className="text-xs text-muted-foreground">Untuk mengganti anak: lepas yang lama, lalu tambahkan yang baru.</p>
+    </section>
   );
 }

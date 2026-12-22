@@ -67,7 +67,7 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
     queryKey: ["guru", "lembar", pelajaranId, tanggal],
     queryFn: async () => {
       const [murid, sesi] = await Promise.all([
-        supabase.from("murid").select("id, profil:profiles(nama_lengkap, nomor_induk)").eq("kelas_id", kelasId),
+        supabase.from("murid").select("id, profil:profiles!murid_profile_id_fkey(nama_lengkap, nomor_induk)").eq("kelas_id", kelasId),
         supabase
           .from("sesi_absensi")
           .select(

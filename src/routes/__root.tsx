@@ -81,7 +81,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" },
       { title: "GAKKO — Absensi Digital Sekolah" },
       { name: "description", content: "Absensi digital untuk guru, murid, dan admin sekolah." },
       { property: "og:title", content: "GAKKO — Absensi Digital Sekolah" },

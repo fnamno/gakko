@@ -23,7 +23,7 @@ export const daftarAkunQuery = queryOptions({
     const [prof, roles] = await Promise.all([
       supabase
         .from("profiles")
-        .select("id, nama_lengkap, nomor_induk, murid(id, kelas_id, kelas(nama))")
+        .select("id, nama_lengkap, nomor_induk, murid!murid_profile_id_fkey(id, kelas_id, kelas(nama))")
         .order("nama_lengkap"),
       supabase.from("user_roles").select("user_id, role"),
     ]);
