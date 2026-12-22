@@ -27,7 +27,7 @@
 - **Framework & Routing:** [TanStack Start](https://tanstack.com/start) (SSR), TanStack Router, TanStack Query
 - **UI & Styling:** React 19, TypeScript, Tailwind CSS v4, Radix UI (`shadcn/ui`), Lucide Icons, Framer Motion
 - **Form & Validasi:** React Hook Form, Zod
-- **Backend & Database:** Supabase (Auth & PostgreSQL + RLS), Drizzle ORM & Migrations
+- **Backend & Database:** Supabase (Auth & PostgreSQL + RLS)
 - **Build & Testing:** Vite 8, Vitest, ESLint, Prettier
 
 ---
@@ -36,8 +36,6 @@
 
 ```text
 gakko/
-├── drizzle/
-│   └── migrations/          # Skema & migrasi SQL (0000_skema_awal_gakko, 0001_absen_mandiri)
 ├── public/                  # Aset statis (favicon, robots.txt)
 ├── src/
 │   ├── components/          # Komponen aplikasi & shadcn/ui
@@ -54,7 +52,6 @@ gakko/
 ├── supabase/
 │   └── config.toml          # Konfigurasi project Supabase
 ├── .env.example             # Template variabel lingkungan
-├── drizzle.config.ts
 ├── package.json
 ├── roadmap.md               # Peta jalan pengembangan
 ├── tsconfig.json
@@ -94,11 +91,6 @@ VITE_SUPABASE_PUBLISHABLE_KEY=
 SUPABASE_URL=
 SUPABASE_PUBLISHABLE_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
-
-# Opsional: migrasi Drizzle & endpoint cron
-LOVABLE_DB_MIGRATION_URL=
-LOVABLE_CRON_SECRET=
-LOVABLE_CRON_SECRET_PREVIOUS=
 ```
 
 > **Catatan keamanan:** Jangan pernah mengunggah file `.env` atau `SUPABASE_SERVICE_ROLE_KEY` ke repositori publik. File `.env` sudah diabaikan otomatis melalui `.gitignore`.
@@ -129,14 +121,6 @@ Buka `http://127.0.0.1:3000/auth` di browser.
 | `npm run format` | Merapikan kode dengan Prettier |
 | `npm run test` | Menjalankan unit test dengan Vitest (`vitest run`) |
 | `npm run test:watch` | Menjalankan Vitest dalam mode watch |
-
----
-
-## Migrasi Database
-
-File migrasi SQL berada di `drizzle/migrations/`:
-- `0000_skema_awal_gakko.sql` — tabel utama (`profiles`, `user_roles`, `kelas`, `murid`, `pelajaran`, `sesi_absensi`, `catatan_absensi`) beserta kebijakan RLS.
-- `0001_absen_mandiri.sql` — tabel & kebijakan untuk fitur absen mandiri (`sesi_mandiri`).
 
 ---
 
