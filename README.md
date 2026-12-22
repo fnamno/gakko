@@ -46,7 +46,3 @@ Fitur orang tua dan tugas memerlukan `supabase/migrations/20261222000000_orang_t
 ## Teknologi
 
 TanStack Start, React 19, TypeScript, Tailwind CSS 4, Supabase, Vite, Vitest.
-
-## Rencana
-
-Lihat [roadmap.md](./roadmap.md).
