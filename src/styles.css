@@ -1,0 +1,343 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * - Keep every @import in this top block, above @theme and the rest of the file. Install an
+ *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
+ *   build resolves @import from the filesystem. Load those with a <link> in the head() of
+ *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The design lives in this file: oklch color tokens on the shadcn variables
+ * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
+ * new tokens as needed, font tokens, and custom styles and animations.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 8px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-teal: var(--teal);
+  --color-teal-foreground: var(--teal-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-deep-foreground: var(--brand-deep-foreground);
+
+  /* Warna status absensi */
+  --color-hadir: var(--status-hadir);
+  --color-hadir-foreground: var(--status-hadir-foreground);
+  --color-hadir-soft: var(--status-hadir-soft);
+  --color-hadir-soft-foreground: var(--status-hadir-soft-foreground);
+  --color-izin: var(--status-izin);
+  --color-izin-foreground: var(--status-izin-foreground);
+  --color-izin-soft: var(--status-izin-soft);
+  --color-izin-soft-foreground: var(--status-izin-soft-foreground);
+  --color-sakit: var(--status-sakit);
+  --color-sakit-foreground: var(--status-sakit-foreground);
+  --color-sakit-soft: var(--status-sakit-soft);
+  --color-sakit-soft-foreground: var(--status-sakit-soft-foreground);
+  --color-alpa: var(--status-alpa);
+  --color-alpa-foreground: var(--status-alpa-foreground);
+  --color-alpa-soft: var(--status-alpa-soft);
+  --color-alpa-soft-foreground: var(--status-alpa-soft-foreground);
+  --color-terlambat: var(--status-terlambat);
+  --color-terlambat-foreground: var(--status-terlambat-foreground);
+  --color-terlambat-soft: var(--status-terlambat-soft);
+  --color-terlambat-soft-foreground: var(--status-terlambat-soft-foreground);
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --shadow-soft: var(--elevation-soft);
+  --shadow-card: var(--elevation-card);
+  --shadow-float: var(--elevation-float);
+  --shadow-glow: var(--elevation-glow);
+  --ease-lembut: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --radius: 1rem;
+  /* GAKKO: indigo + teal di atas putih kebiruan */
+  --background: oklch(0.982 0.008 260);
+  --foreground: oklch(0.23 0.045 272);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.23 0.045 272);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.23 0.045 272);
+  --primary: oklch(0.5 0.21 277);
+  --primary-foreground: oklch(0.99 0.005 277);
+  --primary-soft: oklch(0.955 0.03 277);
+  --secondary: oklch(0.95 0.03 277);
+  --secondary-foreground: oklch(0.4 0.17 277);
+  --muted: oklch(0.962 0.01 262);
+  --muted-foreground: oklch(0.49 0.035 268);
+  --accent: oklch(0.95 0.04 190);
+  --accent-foreground: oklch(0.4 0.08 192);
+  --teal: oklch(0.56 0.1 190);
+  --teal-foreground: oklch(0.99 0.01 190);
+  --destructive: oklch(0.57 0.21 25);
+  --destructive-foreground: oklch(0.99 0.01 25);
+  --border: oklch(0.92 0.016 266);
+  --input: oklch(0.89 0.022 266);
+  --ring: oklch(0.5 0.21 277);
+  --chart-1: oklch(0.5 0.21 277);
+  --chart-2: oklch(0.56 0.1 190);
+  --chart-3: oklch(0.84 0.16 88);
+  --chart-4: oklch(0.57 0.21 25);
+  --chart-5: oklch(0.55 0.17 245);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.23 0.045 272);
+  --sidebar-primary: oklch(0.5 0.21 277);
+  --sidebar-primary-foreground: oklch(0.99 0.005 277);
+  --sidebar-accent: oklch(0.955 0.03 277);
+  --sidebar-accent-foreground: oklch(0.4 0.17 277);
+  --sidebar-border: oklch(0.92 0.016 266);
+  --sidebar-ring: oklch(0.5 0.21 277);
+
+  --brand-deep: oklch(0.36 0.17 278);
+  --brand-deep-foreground: oklch(0.98 0.01 277);
+
+  --status-hadir: oklch(0.53 0.14 155);
+  --status-hadir-foreground: oklch(0.99 0.01 155);
+  --status-hadir-soft: oklch(0.95 0.05 155);
+  --status-hadir-soft-foreground: oklch(0.4 0.1 155);
+  --status-izin: oklch(0.53 0.17 248);
+  --status-izin-foreground: oklch(0.99 0.01 248);
+  --status-izin-soft: oklch(0.95 0.035 248);
+  --status-izin-soft-foreground: oklch(0.42 0.15 250);
+  --status-sakit: oklch(0.85 0.16 88);
+  --status-sakit-foreground: oklch(0.3 0.07 65);
+  --status-sakit-soft: oklch(0.965 0.06 95);
+  --status-sakit-soft-foreground: oklch(0.44 0.1 70);
+  --status-alpa: oklch(0.57 0.21 25);
+  --status-alpa-foreground: oklch(0.99 0.01 25);
+  --status-alpa-soft: oklch(0.955 0.035 20);
+  --status-alpa-soft-foreground: oklch(0.48 0.18 25);
+  --status-terlambat: oklch(0.72 0.17 55);
+  --status-terlambat-foreground: oklch(0.25 0.06 45);
+  --status-terlambat-soft: oklch(0.955 0.045 60);
+  --status-terlambat-soft-foreground: oklch(0.48 0.14 45);
+
+  --gradient-hero: linear-gradient(140deg, oklch(0.46 0.21 278) 0%, oklch(0.42 0.19 285) 50%, oklch(0.5 0.12 205) 120%);
+  --gradient-primary: linear-gradient(135deg, oklch(0.52 0.21 277), oklch(0.47 0.2 283));
+  --elevation-soft: 0 1px 2px oklch(0.3 0.08 272 / 5%), 0 2px 8px -2px oklch(0.3 0.08 272 / 6%);
+  --elevation-card: 0 1px 2px oklch(0.3 0.08 272 / 5%), 0 10px 30px -14px oklch(0.3 0.1 272 / 20%);
+  --elevation-float: 0 -1px 0 oklch(0.3 0.08 272 / 4%), 0 12px 40px -12px oklch(0.3 0.1 272 / 28%);
+  --elevation-glow: 0 10px 24px -10px oklch(0.5 0.21 277 / 55%);
+}
+
+.dark {
+  --background: oklch(0.18 0.03 272);
+  --foreground: oklch(0.96 0.01 270);
+  --card: oklch(0.23 0.035 272);
+  --card-foreground: oklch(0.96 0.01 270);
+  --popover: oklch(0.23 0.035 272);
+  --popover-foreground: oklch(0.96 0.01 270);
+  --primary: oklch(0.7 0.15 277);
+  --primary-foreground: oklch(0.18 0.03 272);
+  --primary-soft: oklch(0.3 0.06 277);
+  --secondary: oklch(0.3 0.06 277);
+  --secondary-foreground: oklch(0.92 0.04 277);
+  --muted: oklch(0.27 0.03 272);
+  --muted-foreground: oklch(0.74 0.03 270);
+  --accent: oklch(0.32 0.05 190);
+  --accent-foreground: oklch(0.9 0.06 190);
+  --teal: oklch(0.72 0.1 190);
+  --teal-foreground: oklch(0.18 0.03 200);
+  --destructive: oklch(0.68 0.18 25);
+  --destructive-foreground: oklch(0.99 0.01 25);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.7 0.15 277);
+  --chart-1: oklch(0.7 0.15 277);
+  --chart-2: oklch(0.72 0.1 190);
+  --chart-3: oklch(0.85 0.16 88);
+  --chart-4: oklch(0.68 0.18 25);
+  --chart-5: oklch(0.68 0.14 248);
+  --sidebar: oklch(0.23 0.035 272);
+  --sidebar-foreground: oklch(0.96 0.01 270);
+  --sidebar-primary: oklch(0.7 0.15 277);
+  --sidebar-primary-foreground: oklch(0.18 0.03 272);
+  --sidebar-accent: oklch(0.3 0.06 277);
+  --sidebar-accent-foreground: oklch(0.92 0.04 277);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.7 0.15 277);
+  --brand-deep: oklch(0.3 0.12 278);
+  --brand-deep-foreground: oklch(0.98 0.01 277);
+  --status-hadir: oklch(0.65 0.14 155);
+  --status-hadir-foreground: oklch(0.18 0.03 155);
+  --status-hadir-soft: oklch(0.3 0.06 155);
+  --status-hadir-soft-foreground: oklch(0.88 0.08 155);
+  --status-izin: oklch(0.66 0.15 248);
+  --status-izin-foreground: oklch(0.18 0.03 248);
+  --status-izin-soft: oklch(0.3 0.06 248);
+  --status-izin-soft-foreground: oklch(0.88 0.06 248);
+  --status-sakit: oklch(0.85 0.16 88);
+  --status-sakit-foreground: oklch(0.25 0.06 65);
+  --status-sakit-soft: oklch(0.32 0.06 88);
+  --status-sakit-soft-foreground: oklch(0.9 0.1 90);
+  --status-alpa: oklch(0.68 0.18 25);
+  --status-alpa-foreground: oklch(0.18 0.03 25);
+  --status-alpa-soft: oklch(0.3 0.07 25);
+  --status-alpa-soft-foreground: oklch(0.88 0.07 25);
+  --status-terlambat: oklch(0.75 0.16 55);
+  --status-terlambat-foreground: oklch(0.22 0.05 45);
+  --status-terlambat-soft: oklch(0.32 0.07 55);
+  --status-terlambat-soft-foreground: oklch(0.9 0.08 60);
+  --gradient-hero: linear-gradient(140deg, oklch(0.34 0.15 278), oklch(0.3 0.13 285) 50%, oklch(0.38 0.09 205) 120%);
+  --gradient-primary: linear-gradient(135deg, oklch(0.62 0.17 277), oklch(0.56 0.17 283));
+  --elevation-soft: 0 2px 8px -2px oklch(0 0 0 / 40%);
+  --elevation-card: 0 10px 30px -14px oklch(0 0 0 / 60%);
+  --elevation-float: 0 12px 40px -12px oklch(0 0 0 / 70%);
+  --elevation-glow: 0 10px 24px -10px oklch(0.7 0.15 277 / 40%);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+}
+
+/* Latar gradien utama (kartu sambutan, login). */
+@utility bg-hero {
+  background-image: var(--gradient-hero);
+}
+
+@utility bg-gradient-primary {
+  background-image: var(--gradient-primary);
+}
+
+/* Motif ombak seigaiha Jepang, sangat tipis, untuk ditumpuk di atas bg-hero. */
+@utility motif-seigaiha {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='28' viewBox='0 0 56 28'%3E%3Cg fill='none' stroke='white' stroke-opacity='0.5' stroke-width='1'%3E%3Cpath d='M0 28a28 28 0 0 1 56 0M8 28a20 20 0 0 1 40 0M16 28a12 12 0 0 1 24 0M24 28a4 4 0 0 1 8 0'/%3E%3Cpath d='M-28 14a28 28 0 0 1 56 0M-20 14a20 20 0 0 1 40 0M-12 14a12 12 0 0 1 24 0M28 14a28 28 0 0 1 56 0M36 14a20 20 0 0 1 40 0M44 14a12 12 0 0 1 24 0'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 56px 28px;
+}
+
+/* Area aman layar (notch / home indicator). */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Efek kilau skeleton — hanya menggeser transform. */
+@keyframes kilau {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@utility shimmer {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(90deg, transparent, oklch(1 0 0 / 65%), transparent);
+    animation: kilau 1.4s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Shared authenticated layout and safe mobile controls. */
+.app-content { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+.mobile-nav { min-height: calc(4.5rem + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+.app-content main { min-height: auto; }
+.app-content main > section { max-width: 48rem; padding-top: 1.5rem; }
+.attendance-actions { position: sticky; bottom: calc(5rem + env(safe-area-inset-bottom)); z-index: 20; border: 1px solid var(--border); border-radius: 1rem; box-shadow: var(--elevation-float); }
+.auth-band { background: var(--brand-deep); }
+.auth-form { max-width: 26rem; }
+.app-shell p, .app-shell h1, .app-shell h2, [role="dialog"] { overflow-wrap: anywhere; }
+@media (min-width: 768px) {
+  .app-content { padding-bottom: 2rem; }
+  .attendance-actions { bottom: 1rem; }
+}

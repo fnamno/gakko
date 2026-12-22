@@ -1,0 +1,501 @@
+import { useEffect, useRef, useState } from "react";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Camera, MapPin, Save } from "lucide-react";
+
+import { supabase } from "@/integrations/supabase/client";
+import {
+  DAFTAR_STATUS,
+  LABEL_STATUS,
+  WARNA_STATUS,
+  ringkasStatus,
+  tanggalHariIni,
+  type StatusHadir,
+} from "@/lib/absensi";
+import { PILIHAN_RADIUS, RADIUS_BAWAAN, ambilLokasi, formatJam } from "@/lib/lokasi";
+import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
+import { muncul, getar } from "@/lib/gerak";
+import { OverlayBerhasil } from "@/components/Gerak";
+import { DaftarMemuat } from "@/components/HalamanMemuat";
+import { PesanGalat } from "@/components/PesanGalat";
+import { HeaderHalaman } from "@/components/HeaderHalaman";
+import { Kosong } from "@/components/Kosong";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+function satu<T>(x: T | T[] | null | undefined): T | null {
+  if (Array.isArray(x)) return x[0] ?? null;
+  return x ?? null;
+}
+
+const pelajaranSayaQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["guru", "pelajaran", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("pelajaran")
+        .select("id, nama, kelas_id, kelas(nama, tahun_ajaran)")
+        .eq("guru_id", userId)
+        .order("nama");
+      if (error) throw error;
+      return data.map((p) => {
+        const k = satu(p.kelas);
+        return { id: p.id, nama: p.nama, kelas_id: p.kelas_id, kelas: k ? `${k.nama} · ${k.tahun_ajaran}` : "-" };
+      });
+    },
+  });
+
+type BarisMurid = { murid_id: string; nama: string; nomor_induk: string };
+type CatatanTersimpan = {
+  status: StatusHadir;
+  cara: string;
+  foto_path: string | null;
+  jarak_m: number | null;
+  waktu_absen: string | null;
+};
+type InfoMandiri = { aktif: boolean; radius_m: number; dibuka_pada: string };
+
+const BATAS_MANDIRI_MS = 12 * 60 * 60 * 1000;
+
+const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
+  queryOptions({
+    queryKey: ["guru", "lembar", pelajaranId, tanggal],
+    queryFn: async () => {
+      const [murid, sesi] = await Promise.all([
+        supabase.from("murid").select("id, profil:profiles(nama_lengkap, nomor_induk)").eq("kelas_id", kelasId),
+        supabase
+          .from("sesi_absensi")
+          .select(
+            "id, sesi_mandiri(aktif, radius_m, dibuka_pada), catatan_absensi(murid_id, status, cara, foto_path, jarak_m, waktu_absen)",
+          )
+          .eq("pelajaran_id", pelajaranId)
+          .eq("tanggal", tanggal)
+          .maybeSingle(),
+      ]);
+      if (murid.error) throw murid.error;
+      if (sesi.error) throw sesi.error;
+      const daftar: BarisMurid[] = murid.data
+        .map((m) => {
+          const p = satu(m.profil);
+          return { murid_id: m.id, nama: p?.nama_lengkap ?? "-", nomor_induk: p?.nomor_induk ?? "" };
+        })
+        .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
+      const tersimpan: Record<string, CatatanTersimpan> = {};
+      for (const c of sesi.data?.catatan_absensi ?? []) tersimpan[c.murid_id] = c;
+      const sm = satu(sesi.data?.sesi_mandiri);
+      const mandiri: InfoMandiri | null = sm
+        ? { ...sm, aktif: sm.aktif && Date.now() - new Date(sm.dibuka_pada).getTime() < BATAS_MANDIRI_MS }
+        : null;
+      return { murid: daftar, sesiId: sesi.data?.id ?? null, tersimpan, mandiri };
+    },
+  });
+
+export const Route = createFileRoute("/_authenticated/_app/absensi")({
+  head: () => ({
+    meta: [
+      { title: "Isi Absensi — GAKKO" },
+      { name: "description", content: "Guru mencatat kehadiran murid per pelajaran dan tanggal." },
+      { property: "og:title", content: "Isi Absensi — GAKKO" },
+      { property: "og:description", content: "Guru mencatat kehadiran murid per pelajaran dan tanggal." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  beforeLoad: async ({ context }) => {
+    const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "guru" });
+    if (!data) throw redirect({ to: "/beranda" });
+  },
+  loader: ({ context }) => context.queryClient.ensureQueryData(pelajaranSayaQuery(context.user.id)),
+  component: AbsensiPage,
+});
+
+function AbsensiPage() {
+  const { user } = Route.useRouteContext();
+  const { data: pelajaran } = useSuspenseQuery(pelajaranSayaQuery(user.id));
+  const [pelajaranId, setPelajaranId] = useState(pelajaran[0]?.id ?? "");
+  const [tanggal, setTanggal] = useState(tanggalHariIni);
+  const dipilih = pelajaran.find((p) => p.id === pelajaranId);
+
+  return (
+    <main className="min-h-dvh bg-background">
+      <HeaderHalaman judul="Isi absensi" />
+      <section className="mx-auto max-w-md space-y-4 px-4 py-5">
+        {pelajaran.length === 0 ? (
+          <Kosong
+            judul="Belum ada pelajaran"
+            keterangan="Anda belum ditugaskan mengajar pelajaran apa pun. Hubungi admin sekolah."
+          />
+        ) : (
+          <>
+            <div className="grid gap-3 rounded-2xl border bg-card p-5 shadow-card">
+              <div className="space-y-2">
+                <Label htmlFor="pelajaran">Pelajaran</Label>
+                <NativeSelect id="pelajaran" value={pelajaranId} onChange={(e) => setPelajaranId(e.target.value)}>
+                  {pelajaran.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.nama} — {p.kelas}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="tanggal">Tanggal</Label>
+                <Input
+                  id="tanggal"
+                  type="date"
+                  value={tanggal}
+                  max={tanggalHariIni()}
+                  onChange={(e) => e.target.value && setTanggal(e.target.value)}
+                  className="h-11"
+                />
+              </div>
+            </div>
+            {dipilih && (
+              <Lembar key={`${dipilih.id}-${tanggal}`} pelajaranId={dipilih.id} kelasId={dipilih.kelas_id} tanggal={tanggal} />
+            )}
+          </>
+        )}
+      </section>
+    </main>
+  );
+}
+
+function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasId: string; tanggal: string }) {
+  const { user } = Route.useRouteContext();
+  const queryClient = useQueryClient();
+  const q = useQuery({
+    ...lembarQuery(pelajaranId, kelasId, tanggal),
+    // Saat absen mandiri dibuka, daftar diperbarui otomatis agar murid yang baru absen langsung terlihat.
+    refetchInterval: (query) => (query.state.data?.mandiri?.aktif ? 15000 : false),
+  });
+  const [status, setStatus] = useState<Record<string, StatusHadir>>({});
+  const diubah = useRef(new Set<string>());
+  const [menyimpan, setMenyimpan] = useState(false);
+  const [berhasil, setBerhasil] = useState(0);
+
+  useEffect(() => {
+    if (!q.data) return;
+    const { murid, tersimpan, mandiri } = q.data;
+    // Murid yang belum absen sendiri dianggap alpa bila absen mandiri pernah dibuka.
+    const bawaan: StatusHadir = mandiri ? "alpa" : "hadir";
+    setStatus((prev) => {
+      const baru: Record<string, StatusHadir> = {};
+      for (const m of murid) {
+        const lama = prev[m.murid_id];
+        baru[m.murid_id] =
+          diubah.current.has(m.murid_id) && lama ? lama : (tersimpan[m.murid_id]?.status ?? bawaan);
+      }
+      return baru;
+    });
+  }, [q.data]);
+
+  if (q.isPending) return <DaftarMemuat />;
+  if (q.isError) return <PesanGalat>Daftar murid gagal dimuat.</PesanGalat>;
+  const { murid, sesiId, tersimpan, mandiri } = q.data;
+  if (murid.length === 0) {
+    return <Kosong judul="Kelas ini belum punya murid" keterangan="Minta admin menambahkan murid ke kelas ini." />;
+  }
+
+  const sudahTersimpan = sesiId !== null && Object.keys(tersimpan).length > 0;
+  const ringkas = ringkasStatus(Object.values(status));
+  const jumlahMandiri = Object.values(tersimpan).filter((c) => c.cara === "mandiri").length;
+  const muatUlang = () => queryClient.invalidateQueries({ queryKey: ["guru", "lembar", pelajaranId, tanggal] });
+
+  async function pastikanSesi(): Promise<string> {
+    if (sesiId) return sesiId;
+    const { data, error } = await supabase
+      .from("sesi_absensi")
+      .insert({ pelajaran_id: pelajaranId, tanggal, dibuat_oleh: user.id })
+      .select("id")
+      .single();
+    if (!error) return data.id;
+    if (error.code !== "23505") throw error;
+    const ada = await supabase
+      .from("sesi_absensi")
+      .select("id")
+      .eq("pelajaran_id", pelajaranId)
+      .eq("tanggal", tanggal)
+      .single();
+    if (ada.error) throw ada.error;
+    return ada.data.id;
+  }
+
+  async function simpan() {
+    setMenyimpan(true);
+    try {
+      const id = await pastikanSesi();
+      const sekarang = new Date().toISOString();
+      const { error } = await supabase.from("catatan_absensi").upsert(
+        murid.map((m) => ({
+          sesi_id: id,
+          murid_id: m.murid_id,
+          status: status[m.murid_id] ?? "hadir",
+          updated_at: sekarang,
+        })),
+        { onConflict: "sesi_id,murid_id" },
+      );
+      if (error) throw error;
+      diubah.current.clear();
+      toast.success("Absensi tersimpan.");
+      setBerhasil(Date.now());
+      getar();
+      await muatUlang();
+    } catch (e) {
+      console.error(e);
+      toast.error("Absensi gagal disimpan. Coba lagi.");
+    } finally {
+      setMenyimpan(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4 pb-4">
+      <OverlayBerhasil pesan="Absensi tersimpan!" kunci={berhasil} />
+      {tanggal === tanggalHariIni() && (
+        <PanelMandiri
+          mandiri={mandiri}
+          jumlahMandiri={jumlahMandiri}
+          totalMurid={murid.length}
+          pastikanSesi={pastikanSesi}
+          onBerubah={muatUlang}
+        />
+      )}
+
+      <div className="flex items-center justify-between text-sm">
+        <span className="font-semibold">{murid.length} murid</span>
+        <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", sudahTersimpan ? "bg-secondary text-secondary-foreground" : "bg-muted text-muted-foreground")}>
+          {sudahTersimpan ? "Sudah diisi" : "Belum diisi"}
+        </span>
+      </div>
+
+      <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
+        {murid.map((m, i) => {
+          const c = tersimpan[m.murid_id];
+          const sendiri = c?.cara === "mandiri";
+          return (
+            <motion.li {...muncul(i)} key={m.murid_id} className="space-y-3 px-4 py-5">
+              <div className="flex items-center gap-3">
+                {sendiri && c.foto_path && <FotoMini path={c.foto_path} nama={m.nama} />}
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold leading-tight">{m.nama}</p>
+                  <p className="text-xs text-muted-foreground">No. induk {m.nomor_induk}</p>
+                  {sendiri && (
+                    <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-primary">
+                      <Camera className="size-3.5" />
+                      Absen sendiri{c.waktu_absen ? ` · ${formatJam(c.waktu_absen)}` : ""}
+                      {c.jarak_m !== null ? ` · ${c.jarak_m} m` : ""}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={`Status ${m.nama}`}>
+                {DAFTAR_STATUS.map((s) => {
+                  const aktif = status[m.murid_id] === s;
+                  return (
+                    <Button
+                      key={s}
+                      type="button"
+                      role="radio"
+                      aria-checked={aktif}
+                      onClick={() => {
+                        diubah.current.add(m.murid_id);
+                        setStatus((prev) => ({ ...prev, [m.murid_id]: s }));
+                      }}
+                      className={cn(
+                        "h-12 rounded-xl border px-1 text-sm font-bold transition-colors",
+                        aktif ? WARNA_STATUS[s] : "border-input bg-background text-muted-foreground hover:bg-muted",
+                      )}
+                    >
+                      {LABEL_STATUS[s]}
+                    </Button>
+                  );
+                })}
+              </div>
+            </motion.li>
+          );
+        })}
+      </ul>
+
+      <div className="attendance-actions bg-card/95 backdrop-blur-xl">
+        <div className="grid gap-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <p className="min-w-0 text-center text-xs font-semibold text-muted-foreground sm:text-left">
+            {DAFTAR_STATUS.map((s) => `${LABEL_STATUS[s]} ${ringkas[s]}`).join(" · ")}
+          </p>
+          <Button size="lg" className="h-12 w-full" onClick={simpan} disabled={menyimpan}>
+            <Save /> {menyimpan ? "Menyimpan…" : sudahTersimpan ? "Simpan perubahan" : "Simpan absensi"}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PanelMandiri({
+  mandiri,
+  jumlahMandiri,
+  totalMurid,
+  pastikanSesi,
+  onBerubah,
+}: {
+  mandiri: InfoMandiri | null;
+  jumlahMandiri: number;
+  totalMurid: number;
+  pastikanSesi: () => Promise<string>;
+  onBerubah: () => Promise<unknown>;
+}) {
+  const { user } = Route.useRouteContext();
+  const [radius, setRadius] = useState<number>(mandiri?.radius_m ?? RADIUS_BAWAAN);
+  const [proses, setProses] = useState<null | "buka" | "tutup">(null);
+
+  async function buka() {
+    setProses("buka");
+    try {
+      const titik = await ambilLokasi();
+      const sesiId = await pastikanSesi();
+      const { error } = await supabase.from("sesi_mandiri").upsert(
+        {
+          sesi_id: sesiId,
+          lokasi_lat: titik.lat,
+          lokasi_lng: titik.lng,
+          radius_m: radius,
+          aktif: true,
+          dibuka_pada: new Date().toISOString(),
+          dibuka_oleh: user.id,
+        },
+        { onConflict: "sesi_id" },
+      );
+      if (error) throw error;
+      toast.success(`Absen mandiri dibuka (radius ${radius} m).`);
+      if (titik.akurasi > radius) {
+        toast.warning(`Lokasi Anda kurang akurat (±${Math.round(titik.akurasi)} m). Pertimbangkan radius lebih besar.`);
+      }
+      await onBerubah();
+    } catch (e) {
+      console.error(e);
+      toast.error(e instanceof Error && !("code" in e) ? e.message : "Absen mandiri gagal dibuka. Coba lagi.");
+    } finally {
+      setProses(null);
+    }
+  }
+
+  async function tutup() {
+    setProses("tutup");
+    try {
+      const sesiId = await pastikanSesi();
+      const { error } = await supabase.from("sesi_mandiri").update({ aktif: false }).eq("sesi_id", sesiId);
+      if (error) throw error;
+      toast.success("Absen mandiri ditutup. Jangan lupa simpan absensi.");
+      await onBerubah();
+    } catch (e) {
+      console.error(e);
+      toast.error("Absen mandiri gagal ditutup. Coba lagi.");
+    } finally {
+      setProses(null);
+    }
+  }
+
+  if (mandiri?.aktif) {
+    return (
+      <div className="space-y-3 rounded-2xl border-2 border-primary bg-card p-4 shadow-card">
+        <div className="flex items-start gap-3">
+          <span className="relative mt-1 flex size-3">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
+            <span className="relative inline-flex size-3 rounded-full bg-primary" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-bold">Absen mandiri dibuka</p>
+            <p className="text-sm text-muted-foreground">
+              Sejak {formatJam(mandiri.dibuka_pada)} · radius {mandiri.radius_m} m dari lokasi Anda
+            </p>
+            <p className="mt-1 text-sm font-semibold">
+              {jumlahMandiri} dari {totalMurid} murid sudah absen sendiri
+            </p>
+          </div>
+        </div>
+        <Button variant="outline" className="h-11 w-full" onClick={tutup} disabled={proses !== null}>
+          {proses === "tutup" ? "Menutup…" : "Tutup absen mandiri"}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3 rounded-2xl border bg-card p-5 shadow-card">
+      <div>
+        <p className="flex items-center gap-2 font-bold">
+          <MapPin className="size-4 text-primary" /> Absen mandiri murid
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Murid absen sendiri dengan foto selfie dari HP-nya, asalkan berada dalam radius dari lokasi Anda sekarang.
+        </p>
+      </div>
+      <div className="space-y-2">
+        <Label>Radius</Label>
+        <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Radius absen mandiri">
+          {PILIHAN_RADIUS.map((r) => (
+            <Button
+              key={r}
+              type="button"
+              role="radio"
+              aria-checked={radius === r}
+              onClick={() => setRadius(r)}
+              className={cn(
+                "h-12 rounded-xl border px-1 text-sm font-bold transition-colors",
+                radius === r
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-input bg-background text-muted-foreground hover:bg-muted",
+              )}
+            >
+              {r} m
+            </Button>
+          ))}
+        </div>
+      </div>
+      <Button className="h-11 w-full" onClick={buka} disabled={proses !== null}>
+        {proses === "buka" ? "Mengambil lokasi…" : mandiri ? "Buka lagi absen mandiri" : "Buka absen mandiri"}
+      </Button>
+    </div>
+  );
+}
+
+function FotoMini({ path, nama }: { path: string; nama: string }) {
+  const [buka, setBuka] = useState(false);
+  const q = useQuery({
+    queryKey: ["foto-absen", path],
+    queryFn: async () => {
+      const { data, error } = await supabase.storage.from("foto-absen").createSignedUrl(path, 3600);
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    staleTime: 50 * 60 * 1000,
+  });
+  return (
+    <>
+      <Button
+        type="button"
+        onClick={() => setBuka(true)}
+        aria-label={`Lihat foto absen ${nama}`}
+        variant="ghost" className="size-12 shrink-0 overflow-hidden rounded-xl border bg-muted p-0"
+      >
+        {q.data && <img src={q.data} alt="" className="size-full object-cover" />}
+      </Button>
+      <Dialog open={buka} onOpenChange={setBuka}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Foto absen {nama}</DialogTitle>
+          </DialogHeader>
+          {q.data ? (
+            <img src={q.data} alt={`Foto absen ${nama}`} className="w-full rounded-xl" />
+          ) : (
+            <DaftarMemuat baris={1} />
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

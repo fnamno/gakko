@@ -1,0 +1,189 @@
+import { useState, type FormEvent } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+import { supabase } from "@/integrations/supabase/client";
+import { daftarAkunQuery, daftarKelasQuery, pesanDb, type Kelas } from "@/lib/admin-data";
+import { JudulHalaman, TombolTambah } from "@/components/JudulHalaman";
+import { PesanGalat } from "@/components/PesanGalat";
+import { motion } from "framer-motion";
+import { muncul } from "@/lib/gerak";
+import { Kosong } from "@/components/Kosong";
+import { HapusDialog } from "@/components/HapusDialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+export const Route = createFileRoute("/_authenticated/_app/admin/kelas")({
+  head: () => ({
+    meta: [
+      { title: "Kelola Kelas — GAKKO" },
+      { name: "description", content: "Admin membuat dan mengatur kelas beserta wali kelasnya." },
+      { property: "og:title", content: "Kelola Kelas — GAKKO" },
+      { property: "og:description", content: "Admin membuat dan mengatur kelas beserta wali kelasnya." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(daftarKelasQuery),
+      context.queryClient.ensureQueryData(daftarAkunQuery),
+    ]),
+  component: KelasPage,
+});
+
+function tahunAjaranSekarang() {
+  const d = new Date();
+  const y = d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1;
+  return `${y}/${y + 1}`;
+}
+
+function KelasPage() {
+  const { data: kelas } = useSuspenseQuery(daftarKelasQuery);
+  const { data: akun } = useSuspenseQuery(daftarAkunQuery);
+  const guru = akun.filter((a) => a.peran === "guru");
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState<Kelas | "baru" | null>(null);
+  const [hapus, setHapus] = useState<Kelas | null>(null);
+
+  async function hapusKelas() {
+    if (!hapus) return;
+    const { error } = await supabase.from("kelas").delete().eq("id", hapus.id);
+    setHapus(null);
+    if (error) {
+      toast.error("Kelas gagal dihapus.");
+      return;
+    }
+    toast.success(`Kelas ${hapus.nama} dihapus.`);
+    await queryClient.invalidateQueries({ queryKey: ["admin"] });
+  }
+
+  return (
+    <div className="space-y-4">
+      <JudulHalaman judul="Kelas" keterangan="Daftar kelas sekolah" aksi={<TombolTambah label="Tambah kelas" onClick={() => setForm("baru")} />} />
+      <div className="md:hidden"><TombolTambah label="Tambah kelas" onClick={() => setForm("baru")} /></div>
+
+      {kelas.length === 0 ? (
+        <Kosong judul="Belum ada kelas" keterangan="Buat kelas dulu, lalu masukkan murid ke kelasnya." />
+      ) : (
+        <ul className="space-y-3">
+          {kelas.map((k) => (
+            <motion.li {...muncul()} key={k.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border bg-card p-4 shadow-card">
+              <div className="min-w-0">
+                <p className="text-lg font-bold">
+                  {k.nama} <span className="text-sm font-medium text-muted-foreground">· {k.tahun_ajaran}</span>
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {k.jumlah_murid} murid · Wali: {k.wali_nama ?? "belum ada"}
+                </p>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <Button variant="ghost" size="icon" aria-label={`Ubah ${k.nama}`} onClick={() => setForm(k)}>
+                  <Pencil />
+                </Button>
+                <Button variant="ghost" size="icon" aria-label={`Hapus ${k.nama}`} onClick={() => setHapus(k)}>
+                  <Trash2 />
+                </Button>
+              </div>
+            </motion.li>
+          ))}
+        </ul>
+      )}
+
+      <Dialog open={form !== null} onOpenChange={(b) => !b && setForm(null)}>
+        <DialogContent>
+          {form !== null && (
+            <KelasForm
+              key={form === "baru" ? "baru" : form.id}
+              awal={form === "baru" ? null : form}
+              guru={guru}
+              selesai={() => setForm(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <HapusDialog
+        buka={!!hapus}
+        judul={`Hapus kelas ${hapus?.nama ?? ""}?`}
+        keterangan="Pelajaran dan seluruh catatan absensi kelas ini ikut terhapus. Murid tetap ada, tetapi tanpa kelas."
+        onBatal={() => setHapus(null)}
+        onHapus={hapusKelas}
+      />
+    </div>
+  );
+}
+
+function KelasForm({
+  awal,
+  guru,
+  selesai,
+}: {
+  awal: Kelas | null;
+  guru: { id: string; nama_lengkap: string }[];
+  selesai: () => void;
+}) {
+  const queryClient = useQueryClient();
+  const [nama, setNama] = useState(awal?.nama ?? "");
+  const [tahun, setTahun] = useState(awal?.tahun_ajaran ?? tahunAjaranSekarang());
+  const [wali, setWali] = useState(awal?.wali_kelas_id ?? "");
+  const [memuat, setMemuat] = useState(false);
+  const [galat, setGalat] = useState<string | null>(null);
+
+  async function kirim(e: FormEvent) {
+    e.preventDefault();
+    if (!nama.trim()) return setGalat("Nama kelas wajib diisi.");
+    if (!/^\d{4}\/\d{4}$/.test(tahun.trim())) return setGalat("Tahun ajaran ditulis seperti 2026/2027.");
+    setGalat(null);
+    setMemuat(true);
+    const isi = { nama: nama.trim(), tahun_ajaran: tahun.trim(), wali_kelas_id: wali || null };
+    const { error } = awal
+      ? await supabase.from("kelas").update(isi).eq("id", awal.id)
+      : await supabase.from("kelas").insert(isi);
+    setMemuat(false);
+    if (error) return setGalat(pesanDb(error, "Kelas dengan nama dan tahun ajaran itu sudah ada."));
+    toast.success(awal ? "Kelas diperbarui." : `Kelas ${isi.nama} dibuat.`);
+    await queryClient.invalidateQueries({ queryKey: ["admin"] });
+    selesai();
+  }
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{awal ? "Ubah kelas" : "Tambah kelas"}</DialogTitle>
+      </DialogHeader>
+      <form onSubmit={kirim} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="kelas-nama">Nama kelas</Label>
+          <Input id="kelas-nama" placeholder="Contoh: 7A" value={nama} onChange={(e) => setNama(e.target.value)} className="h-11" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="kelas-tahun">Tahun ajaran</Label>
+          <Input id="kelas-tahun" placeholder="2026/2027" value={tahun} onChange={(e) => setTahun(e.target.value)} className="h-11" />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="kelas-wali">Wali kelas (opsional)</Label>
+          <NativeSelect id="kelas-wali" value={wali} onChange={(e) => setWali(e.target.value)}>
+            <option value="">Belum ada</option>
+            {guru.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.nama_lengkap}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        {galat && (
+          <PesanGalat>{galat}</PesanGalat>
+        )}
+        <Button type="submit" size="lg" className="h-11 w-full" disabled={memuat}>
+          {memuat ? "Menyimpan…" : "Simpan"}
+        </Button>
+      </form>
+    </>
+  );
+}

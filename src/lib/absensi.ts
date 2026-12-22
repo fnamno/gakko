@@ -1,0 +1,53 @@
+import type { Database } from "@/integrations/supabase/types";
+
+export type StatusHadir = Database["public"]["Enums"]["status_hadir"];
+
+export const DAFTAR_STATUS: StatusHadir[] = ["hadir", "izin", "sakit", "alpa"];
+
+export const LABEL_STATUS: Record<StatusHadir, string> = {
+  hadir: "Hadir",
+  izin: "Izin",
+  sakit: "Sakit",
+  alpa: "Alpa",
+};
+
+/** Kelas warna (token tema) untuk tiap status. */
+export const WARNA_STATUS: Record<StatusHadir, string> = {
+  hadir: "bg-hadir text-hadir-foreground border-hadir",
+  izin: "bg-izin text-izin-foreground border-izin",
+  sakit: "bg-sakit text-sakit-foreground border-sakit",
+  alpa: "bg-alpa text-alpa-foreground border-alpa",
+};
+
+/** Versi lembut (latar muda) untuk lencana dan kartu ringkasan. */
+export const WARNA_STATUS_LEMBUT: Record<StatusHadir, string> = {
+  hadir: "bg-hadir-soft text-hadir-soft-foreground",
+  izin: "bg-izin-soft text-izin-soft-foreground",
+  sakit: "bg-sakit-soft text-sakit-soft-foreground",
+  alpa: "bg-alpa-soft text-alpa-soft-foreground",
+};
+
+/** Menghitung jumlah tiap status; status yang tidak muncul bernilai 0. */
+export function ringkasStatus(daftar: StatusHadir[]): Record<StatusHadir, number> {
+  const hasil: Record<StatusHadir, number> = { hadir: 0, izin: 0, sakit: 0, alpa: 0 };
+  for (const s of daftar) hasil[s] += 1;
+  return hasil;
+}
+
+/** Tanggal hari ini (waktu perangkat) dalam format YYYY-MM-DD. */
+export function tanggalHariIni(now: Date = new Date()): string {
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function formatTanggal(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1).toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
