@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
-import { BookOpen, Camera, ClipboardCheck, History, Home, LogOut, School, Users } from "lucide-react";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { BookOpen, Camera, ClipboardCheck, History, Home, Megaphone, NotebookPen, LogOut, School, Users } from "lucide-react";
 
 import { akunSayaQuery } from "@/lib/akun-saya";
 import { LABEL_PERAN } from "@/lib/akun";
@@ -17,11 +17,13 @@ export const Route = createFileRoute("/_authenticated/_app")({
 });
 
 const BERANDA = { to: "/beranda", label: "Beranda", icon: Home } as const;
+const TUGAS = { to: "/tugas", label: "Tugas", icon: NotebookPen } as const;
+const INFO = { to: "/pengumuman", label: "Info", icon: Megaphone } as const;
 const MENU = {
-  admin: [BERANDA, { to: "/admin/akun", label: "Akun", icon: Users }, { to: "/admin/kelas", label: "Kelas", icon: School }, { to: "/admin/pelajaran", label: "Pelajaran", icon: BookOpen }],
-  guru: [BERANDA, { to: "/absensi", label: "Absensi", icon: ClipboardCheck }],
-  murid: [BERANDA, { to: "/absen-mandiri", label: "Absen", icon: Camera }, { to: "/riwayat", label: "Riwayat", icon: History }],
-  orang_tua: [BERANDA],
+  admin: [BERANDA, { to: "/admin/akun", label: "Akun", icon: Users }, { to: "/admin/kelas", label: "Kelas", icon: School }, { to: "/admin/pelajaran", label: "Pelajaran", icon: BookOpen }, INFO],
+  guru: [BERANDA, { to: "/absensi", label: "Absensi", icon: ClipboardCheck }, TUGAS, INFO],
+  murid: [BERANDA, { to: "/absen-mandiri", label: "Absen", icon: Camera }, { to: "/riwayat", label: "Riwayat", icon: History }, TUGAS],
+  orang_tua: [BERANDA, { to: "/anak", label: "Anak", icon: Users }, INFO],
 } as const;
 
 function AppLayout() {
@@ -29,7 +31,19 @@ function AppLayout() {
   const { data } = useSuspenseQuery(akunSayaQuery(user.id));
   const keluar = useKeluar();
   const pathname = useLocation({ select: (location) => location.pathname });
-  const menu = data.peran ? MENU[data.peran] : [BERANDA];
+  const baru = useQuery({
+    queryKey: ["tugas", "baru", user.id],
+    enabled: data.peran === "murid",
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const [t, k] = await Promise.all([supabase.from("tugas").select("id"), supabase.from("pengumpulan").select("tugas_id")]);
+      if (t.error || k.error) throw t.error ?? k.error;
+      const sudah = new Set(k.data.map((x) => x.tugas_id));
+      return t.data.filter((x) => !sudah.has(x.id)).length;
+    },
+  }).data;
+  const dasar = data.peran ? MENU[data.peran] : [BERANDA];
+  const menu = dasar.map((m) => (m.to === "/tugas" && baru ? { ...m, label: `Tugas (${baru})` } : m));
 
   return (
     <div className="app-shell min-h-dvh bg-background">
@@ -50,9 +64,7 @@ function AppLayout() {
         </div>
       </aside>
       <div className="app-content md:ml-60">
-        <motion.div key={pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
-          <Outlet />
-        </motion.div>
+        <Outlet />
       </div>
       <nav className="mobile-nav fixed inset-x-0 bottom-0 z-40 grid border-t bg-card/95 px-2 backdrop-blur-xl md:hidden" style={{ gridTemplateColumns: `repeat(${menu.length}, minmax(0, 1fr))` }} aria-label="Navigasi bawah">
         {menu.map(({ to, label, icon: Icon }) => (

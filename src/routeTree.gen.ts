@@ -16,8 +16,11 @@ import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAppAbsenMandiriRouteImport } from './routes/_authenticated/_app/absen-mandiri'
 import { Route as AuthenticatedAppAbsensiRouteImport } from './routes/_authenticated/_app/absensi'
 import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/_app/admin'
+import { Route as AuthenticatedAppAnakRouteImport } from './routes/_authenticated/_app/anak'
 import { Route as AuthenticatedAppBerandaRouteImport } from './routes/_authenticated/_app/beranda'
+import { Route as AuthenticatedAppPengumumanRouteImport } from './routes/_authenticated/_app/pengumuman'
 import { Route as AuthenticatedAppRiwayatRouteImport } from './routes/_authenticated/_app/riwayat'
+import { Route as AuthenticatedAppTugasRouteImport } from './routes/_authenticated/_app/tugas'
 import { Route as AuthenticatedAppAdminIndexRouteImport } from './routes/_authenticated/_app/admin.index'
 import { Route as AuthenticatedAppAdminAkunRouteImport } from './routes/_authenticated/_app/admin.akun'
 import { Route as AuthenticatedAppAdminKelasRouteImport } from './routes/_authenticated/_app/admin.kelas'
@@ -57,14 +60,30 @@ const AuthenticatedAppAdminRoute = AuthenticatedAppAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppAnakRoute = AuthenticatedAppAnakRouteImport.update({
+  id: '/anak',
+  path: '/anak',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
 const AuthenticatedAppBerandaRoute = AuthenticatedAppBerandaRouteImport.update({
   id: '/beranda',
   path: '/beranda',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppPengumumanRoute =
+  AuthenticatedAppPengumumanRouteImport.update({
+    id: '/pengumuman',
+    path: '/pengumuman',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 const AuthenticatedAppRiwayatRoute = AuthenticatedAppRiwayatRouteImport.update({
   id: '/riwayat',
   path: '/riwayat',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
+const AuthenticatedAppTugasRoute = AuthenticatedAppTugasRouteImport.update({
+  id: '/tugas',
+  path: '/tugas',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
 const AuthenticatedAppAdminIndexRoute =
@@ -98,8 +117,11 @@ export interface FileRoutesByFullPath {
   '/absen-mandiri': typeof AuthenticatedAppAbsenMandiriRoute
   '/absensi': typeof AuthenticatedAppAbsensiRoute
   '/admin': typeof AuthenticatedAppAdminRouteWithChildren
+  '/anak': typeof AuthenticatedAppAnakRoute
   '/beranda': typeof AuthenticatedAppBerandaRoute
+  '/pengumuman': typeof AuthenticatedAppPengumumanRoute
   '/riwayat': typeof AuthenticatedAppRiwayatRoute
+  '/tugas': typeof AuthenticatedAppTugasRoute
   '/admin/akun': typeof AuthenticatedAppAdminAkunRoute
   '/admin/kelas': typeof AuthenticatedAppAdminKelasRoute
   '/admin/pelajaran': typeof AuthenticatedAppAdminPelajaranRoute
@@ -110,8 +132,11 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/absen-mandiri': typeof AuthenticatedAppAbsenMandiriRoute
   '/absensi': typeof AuthenticatedAppAbsensiRoute
+  '/anak': typeof AuthenticatedAppAnakRoute
   '/beranda': typeof AuthenticatedAppBerandaRoute
+  '/pengumuman': typeof AuthenticatedAppPengumumanRoute
   '/riwayat': typeof AuthenticatedAppRiwayatRoute
+  '/tugas': typeof AuthenticatedAppTugasRoute
   '/admin/akun': typeof AuthenticatedAppAdminAkunRoute
   '/admin/kelas': typeof AuthenticatedAppAdminKelasRoute
   '/admin/pelajaran': typeof AuthenticatedAppAdminPelajaranRoute
@@ -126,8 +151,11 @@ export interface FileRoutesById {
   '/_authenticated/_app/absen-mandiri': typeof AuthenticatedAppAbsenMandiriRoute
   '/_authenticated/_app/absensi': typeof AuthenticatedAppAbsensiRoute
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRouteWithChildren
+  '/_authenticated/_app/anak': typeof AuthenticatedAppAnakRoute
   '/_authenticated/_app/beranda': typeof AuthenticatedAppBerandaRoute
+  '/_authenticated/_app/pengumuman': typeof AuthenticatedAppPengumumanRoute
   '/_authenticated/_app/riwayat': typeof AuthenticatedAppRiwayatRoute
+  '/_authenticated/_app/tugas': typeof AuthenticatedAppTugasRoute
   '/_authenticated/_app/admin/akun': typeof AuthenticatedAppAdminAkunRoute
   '/_authenticated/_app/admin/kelas': typeof AuthenticatedAppAdminKelasRoute
   '/_authenticated/_app/admin/pelajaran': typeof AuthenticatedAppAdminPelajaranRoute
@@ -141,8 +169,11 @@ export interface FileRouteTypes {
     | '/absen-mandiri'
     | '/absensi'
     | '/admin'
+    | '/anak'
     | '/beranda'
+    | '/pengumuman'
     | '/riwayat'
+    | '/tugas'
     | '/admin/akun'
     | '/admin/kelas'
     | '/admin/pelajaran'
@@ -153,8 +184,11 @@ export interface FileRouteTypes {
     | '/auth'
     | '/absen-mandiri'
     | '/absensi'
+    | '/anak'
     | '/beranda'
+    | '/pengumuman'
     | '/riwayat'
+    | '/tugas'
     | '/admin/akun'
     | '/admin/kelas'
     | '/admin/pelajaran'
@@ -168,8 +202,11 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/absen-mandiri'
     | '/_authenticated/_app/absensi'
     | '/_authenticated/_app/admin'
+    | '/_authenticated/_app/anak'
     | '/_authenticated/_app/beranda'
+    | '/_authenticated/_app/pengumuman'
     | '/_authenticated/_app/riwayat'
+    | '/_authenticated/_app/tugas'
     | '/_authenticated/_app/admin/akun'
     | '/_authenticated/_app/admin/kelas'
     | '/_authenticated/_app/admin/pelajaran'
@@ -233,6 +270,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppAdminRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/_app/anak': {
+      id: '/_authenticated/_app/anak'
+      path: '/anak'
+      fullPath: '/anak'
+      preLoaderRoute: typeof AuthenticatedAppAnakRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/_app/beranda': {
       id: '/_authenticated/_app/beranda'
       path: '/beranda'
@@ -240,11 +284,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppBerandaRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/_app/pengumuman': {
+      id: '/_authenticated/_app/pengumuman'
+      path: '/pengumuman'
+      fullPath: '/pengumuman'
+      preLoaderRoute: typeof AuthenticatedAppPengumumanRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/_app/riwayat': {
       id: '/_authenticated/_app/riwayat'
       path: '/riwayat'
       fullPath: '/riwayat'
       preLoaderRoute: typeof AuthenticatedAppRiwayatRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/tugas': {
+      id: '/_authenticated/_app/tugas'
+      path: '/tugas'
+      fullPath: '/tugas'
+      preLoaderRoute: typeof AuthenticatedAppTugasRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/_app/admin/': {
@@ -301,16 +359,21 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppAbsenMandiriRoute: typeof AuthenticatedAppAbsenMandiriRoute
   AuthenticatedAppAbsensiRoute: typeof AuthenticatedAppAbsensiRoute
   AuthenticatedAppAdminRoute: typeof AuthenticatedAppAdminRouteWithChildren
+  AuthenticatedAppAnakRoute: typeof AuthenticatedAppAnakRoute
   AuthenticatedAppBerandaRoute: typeof AuthenticatedAppBerandaRoute
+  AuthenticatedAppPengumumanRoute: typeof AuthenticatedAppPengumumanRoute
   AuthenticatedAppRiwayatRoute: typeof AuthenticatedAppRiwayatRoute
+  AuthenticatedAppTugasRoute: typeof AuthenticatedAppTugasRoute
 }
 
 const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppAbsenMandiriRoute: AuthenticatedAppAbsenMandiriRoute,
   AuthenticatedAppAbsensiRoute: AuthenticatedAppAbsensiRoute,
   AuthenticatedAppAdminRoute: AuthenticatedAppAdminRouteWithChildren,
+  AuthenticatedAppAnakRoute: AuthenticatedAppAnakRoute,
   AuthenticatedAppBerandaRoute: AuthenticatedAppBerandaRoute,
   AuthenticatedAppRiwayatRoute: AuthenticatedAppRiwayatRoute,
+  AuthenticatedAppTugasRoute: AuthenticatedAppTugasRoute,
 }
 
 const AuthenticatedAppRouteRouteWithChildren =

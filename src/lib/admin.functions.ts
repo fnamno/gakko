@@ -28,6 +28,15 @@ export const buatAkun = createServerFn({ method: "POST" })
       .maybeSingle();
     if (ada) return { ok: false, pesan: `Nomor induk ${nomor} sudah dipakai.` };
 
+    let anakId: string | null = null;
+    if (data.peran === "orang_tua") {
+      const induk = normalisasiNomorInduk(data.nomor_induk_anak ?? "");
+      const { data: anak } = await supabaseAdmin.from("profiles").select("id, murid(id)").eq("nomor_induk", induk).maybeSingle();
+      const m = Array.isArray(anak?.murid) ? anak.murid[0] : anak?.murid;
+      if (!m) return { ok: false, pesan: "Murid dengan nomor induk itu tidak ditemukan." };
+      anakId = m.id;
+    }
+
     const { data: dibuat, error } = await supabaseAdmin.auth.admin.createUser({
       email: keEmailLogin(nomor),
       password: data.sandi,
@@ -51,8 +60,12 @@ export const buatAkun = createServerFn({ method: "POST" })
         ? await supabaseAdmin.from("murid").insert({ profile_id: uid, kelas_id: data.kelas_id })
         : { error: null };
 
-    if (peranError || muridError) {
-      console.error(peranError ?? muridError);
+    const { error: waliError } = anakId
+      ? await supabaseAdmin.from("orang_tua_murid").insert({ orang_tua_id: uid, murid_id: anakId })
+      : { error: null };
+
+    if (peranError || muridError || waliError) {
+      console.error(peranError ?? muridError ?? waliError);
       await supabaseAdmin.auth.admin.deleteUser(uid);
       return { ok: false, pesan: "Akun gagal disimpan. Coba lagi." };
     }

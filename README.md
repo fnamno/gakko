@@ -1,129 +1,52 @@
-# GAKKO — Aplikasi Absensi Digital Sekolah
+# GAKKO
 
-**GAKKO** adalah aplikasi web absensi digital *mobile-first* untuk satu sekolah, dirancang sederhana dan bersih dalam Bahasa Indonesia. Aplikasi ini dibangun dengan autentikasi berbasis peran dan perlindungan data tingkat baris (*Row Level Security* / RLS) menggunakan **Supabase**.
+Aplikasi web absensi digital untuk satu sekolah, nyaman dipakai di HP. **Versi 0.1.3** · [Riwayat perubahan](./CHANGELOG.md)
 
----
+## Fitur
 
-## Fitur Utama
-
-### Autentikasi & Keamanan
-- Login berbasis peran menggunakan **nomor induk** dan **kata sandi**
-- Setup akun **admin pertama** sekali pakai (hanya aktif bila sekolah belum memiliki admin)
-- Isolasi akses dengan **Row Level Security (RLS)**: murid hanya dapat melihat datanya sendiri, guru mengelola kelas yang diampu, dan admin mengelola seluruh data sekolah
-
-### Peran Pengguna
-| Peran | Kemampuan |
+| Peran | Yang bisa dilakukan |
 | :--- | :--- |
-| **Admin** | Mengelola akun guru/murid, reset kata sandi, mengelola data **kelas** dan **pelajaran** |
-| **Guru** | Mengisi absensi per pelajaran & tanggal, serta membuka sesi **absen mandiri** berbasis lokasi & radius |
-| **Murid** | Melihat **riwayat kehadiran** sendiri dan melakukan **absen mandiri** dalam radius yang ditentukan dengan foto selfie |
+| **Admin** | Mengelola akun, kelas, dan pelajaran; mereset kata sandi |
+| **Guru** | Mengisi absensi, membuka absen mandiri (lokasi dan radius), memberi tugas |
+| **Murid** | Absen mandiri dengan foto, melihat riwayat dan tugas |
+| **Orang Tua** | Melihat rekap kehadiran dan tugas anak |
 
-*(Struktur database dirancang modular dan siap dikembangkan untuk peran tambahan di masa depan.)*
+Masuk memakai **nomor induk** dan **kata sandi**.
 
----
+## Cara Menjalankan
 
-## Tech Stack
+Siapkan Node.js 22 (atau Bun) dan proyek Supabase.
 
-- **Framework & Routing:** [TanStack Start](https://tanstack.com/start) (SSR), TanStack Router, TanStack Query
-- **UI & Styling:** React 19, TypeScript, Tailwind CSS v4, Radix UI (`shadcn/ui`), Lucide Icons, Framer Motion
-- **Form & Validasi:** React Hook Form, Zod
-- **Backend & Database:** Supabase (Auth & PostgreSQL + RLS)
-- **Build & Testing:** Vite 8, Vitest, ESLint, Prettier
-
----
-
-## Struktur Proyek
-
-```text
-gakko/
-├── public/                  # Aset statis (favicon, robots.txt)
-├── src/
-│   ├── components/          # Komponen aplikasi & shadcn/ui
-│   ├── hooks/               # Custom React hooks
-│   ├── integrations/
-│   │   └── supabase/        # Client browser, server (service role), middleware & types
-│   ├── lib/                 # Utilitas, skema validasi, server functions & unit tests
-│   ├── routes/              # File-based routing (auth, beranda, absensi, absen-mandiri, riwayat, admin)
-│   ├── test/                # Konfigurasi & test routing
-│   ├── router.tsx           # Konfigurasi TanStack Router & QueryClient
-│   ├── server.ts            # SSR entry wrapper & error handling
-│   ├── start.ts             # Middleware global (CSRF, error, auth Supabase)
-│   └── styles.css           # Tema & global styles (Tailwind v4)
-├── supabase/
-│   └── config.toml          # Konfigurasi project Supabase
-├── .env.example             # Template variabel lingkungan
-├── package.json
-├── roadmap.md               # Peta jalan pengembangan
-├── tsconfig.json
-├── vite.config.ts
-└── vitest.config.ts
-```
-
----
-
-## Menjalankan di Lokal
-
-### 1. Prasyarat
-- **Node.js** (atau **Bun**)
-- Project **Supabase** aktif
-
-### 2. Clone & Install Dependensi
 ```bash
 git clone https://github.com/fnamno/gakko.git
 cd gakko
-npm install
-```
-*(Alternatif dengan Bun: `bun install`)*
-
-### 3. Konfigurasi Environment (`.env`)
-Salin `.env.example` menjadi `.env`:
-```bash
-cp .env.example .env
-```
-Lalu isi variabel berikut dari dashboard Supabase Anda:
-
-```env
-# Client (Vite)
-VITE_SUPABASE_URL=
-VITE_SUPABASE_PUBLISHABLE_KEY=
-
-# Server / SSR
-SUPABASE_URL=
-SUPABASE_PUBLISHABLE_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-```
-
-> **Catatan keamanan:** Jangan pernah mengunggah file `.env` atau `SUPABASE_SERVICE_ROLE_KEY` ke repositori publik. File `.env` sudah diabaikan otomatis melalui `.gitignore`.
-
-### 4. Jalankan Development Server
-```bash
-# Muat variabel .env ke environment shell agar terbaca oleh SSR
+npm install --legacy-peer-deps
+cp .env.example .env    # lalu isi dengan data Supabase Anda
 set -a && source .env && set +a
 npm run dev
 ```
-Untuk memaksa host & port tertentu (misalnya di Android/Termux):
-```bash
-npm run dev -- --host 127.0.0.1 --port 3000
-```
-Buka `http://127.0.0.1:3000/auth` di browser.
 
----
+Buka alamat `Local:` yang muncul di terminal.
 
-## Skrip Tersedia
+**Penting:** jangan mengunggah `.env` atau `SUPABASE_SERVICE_ROLE_KEY` ke GitHub.
 
-| Perintah | Deskripsi |
+## Database
+
+Fitur orang tua dan tugas memerlukan `supabase/migrations/20261222000000_orang_tua_tugas.sql`. Jalankan sekali di SQL Editor Supabase. File ini hanya berisi tambahan; skema dasar (akun, kelas, absensi) harus sudah ada.
+
+## Perintah
+
+| Perintah | Fungsi |
 | :--- | :--- |
-| `npm run dev` | Menjalankan development server (Vite + SSR) |
-| `npm run build` | Build aplikasi untuk produksi |
-| `npm run build:dev` | Build aplikasi dengan mode development |
-| `npm run preview` | Pratinjau hasil build secara lokal |
-| `npm run lint` | Menjalankan pemeriksaan ESLint |
-| `npm run format` | Merapikan kode dengan Prettier |
-| `npm run test` | Menjalankan unit test dengan Vitest (`vitest run`) |
-| `npm run test:watch` | Menjalankan Vitest dalam mode watch |
+| `npm run dev` | Server pengembangan |
+| `npm run build` | Build produksi |
+| `npm run test` | Unit test |
+| `npm run lint` | Pemeriksaan kode |
 
----
+## Teknologi
 
-## Roadmap
+TanStack Start, React 19, TypeScript, Tailwind CSS 4, Supabase, Vite, Vitest.
 
-Progres fitur dan rencana pembaruan tampilan dicatat di [roadmap.md](./roadmap.md).
+## Rencana
+
+Lihat [roadmap.md](./roadmap.md).

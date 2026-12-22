@@ -284,6 +284,102 @@ export type Database = {
           },
         ]
       }
+      orang_tua_murid: {
+        Row: {
+          orang_tua_id: string
+          murid_id: string
+        }
+        Insert: {
+          orang_tua_id?: string
+          murid_id?: string
+        }
+        Update: {
+          orang_tua_id?: string
+          murid_id?: string
+        }
+        Relationships: [{ foreignKeyName: "otm_murid"; columns: ["murid_id"]; isOneToOne: false; referencedRelation: "murid"; referencedColumns: ["id"] },]
+      }
+      tugas: {
+        Row: {
+          terbit_pada: string
+          lampiran_path: string | null
+          id: string
+          pelajaran_id: string
+          judul: string
+          deskripsi: string
+          tenggat: string
+        }
+        Insert: {
+          terbit_pada?: string
+          lampiran_path?: string | null
+          id?: string
+          pelajaran_id?: string
+          judul?: string
+          deskripsi?: string
+          tenggat?: string
+        }
+        Update: {
+          terbit_pada?: string
+          lampiran_path?: string | null
+          id?: string
+          pelajaran_id?: string
+          judul?: string
+          deskripsi?: string
+          tenggat?: string
+        }
+        Relationships: [{ foreignKeyName: "tugas_pel"; columns: ["pelajaran_id"]; isOneToOne: false; referencedRelation: "pelajaran"; referencedColumns: ["id"] },]
+      }
+      pengumpulan: {
+        Row: {
+          id: string
+          tugas_id: string
+          murid_id: string
+          pesan: string
+          lampiran_path: string | null
+          dikirim_pada: string
+        }
+        Insert: {
+          id?: string
+          tugas_id?: string
+          murid_id?: string
+          pesan?: string
+          lampiran_path?: string | null
+          dikirim_pada?: string
+        }
+        Update: {
+          id?: string
+          tugas_id?: string
+          murid_id?: string
+          pesan?: string
+          lampiran_path?: string | null
+          dikirim_pada?: string
+        }
+        Relationships: [{ foreignKeyName: "kump_tugas"; columns: ["tugas_id"]; isOneToOne: false; referencedRelation: "tugas"; referencedColumns: ["id"] },{ foreignKeyName: "kump_murid"; columns: ["murid_id"]; isOneToOne: false; referencedRelation: "murid"; referencedColumns: ["id"] },]
+      }
+      pengumuman: {
+        Row: {
+          id: string
+          judul: string
+          isi: string
+          tanggal: string
+          wajib: boolean
+        }
+        Insert: {
+          id?: string
+          judul?: string
+          isi?: string
+          tanggal?: string
+          wajib?: boolean
+        }
+        Update: {
+          id?: string
+          judul?: string
+          isi?: string
+          tanggal?: string
+          wajib?: boolean
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

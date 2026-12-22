@@ -29,7 +29,7 @@ const KETERANGAN: Record<Peran, string> = {
   admin: "Anda mengelola akun, kelas, dan pelajaran sekolah.",
   guru: "Catat absensi kelas Anda, atau buka absen mandiri agar murid absen sendiri.",
   murid: "Absen sendiri saat guru membuka absen, dan lihat catatan kehadiran Anda.",
-  orang_tua: "Akses orang tua belum tersedia.",
+  orang_tua: "Pantau anak Anda dan baca pengumuman sekolah.",
 };
 
 const MENU_ADMIN = [
@@ -39,6 +39,10 @@ const MENU_ADMIN = [
 ] as const;
 
 const MENU_LAIN = {
+  orang_tua: [
+    { to: "/anak", label: "Perkembangan anak", Ikon: Users },
+    { to: "/pengumuman", label: "Pengumuman acara", Ikon: BookOpen },
+  ],
   guru: [{ to: "/absensi", label: "Isi absensi", Ikon: ClipboardCheck }],
   murid: [
     { to: "/absen-mandiri", label: "Absen sekarang", Ikon: Camera },
@@ -51,7 +55,7 @@ function Beranda() {
   const { data } = useSuspenseQuery(akunSayaQuery(user.id));
   const keluar = useKeluar();
 
-  const menu = data.peran === "admin" ? MENU_ADMIN : data.peran === "guru" || data.peran === "murid" ? MENU_LAIN[data.peran] : [];
+  const menu = data.peran === "admin" ? MENU_ADMIN : data.peran ? MENU_LAIN[data.peran] : [];
   return (
     <main>
       <header className="border-b bg-card px-4 py-4 pt-safe sm:px-6">
@@ -70,7 +74,7 @@ function Beranda() {
             {data.profil && <span className="text-muted-foreground">No. induk {data.profil.nomor_induk}</span>}
           </div>
         </motion.div>
-        <h2 className="mb-4 mt-7 text-lg font-extrabold">{data.peran === "admin" ? "Kelola sekolah" : "Kehadiran saya"}</h2>
+        <h2 className="mb-4 mt-7 text-lg font-extrabold">{data.peran === "admin" ? "Kelola sekolah" : data.peran === "orang_tua" ? "Anak saya" : "Menu saya"}</h2>
         <nav className="grid gap-3 sm:grid-cols-2" aria-label="Pilihan beranda">
           {menu.map(({ to, label, Ikon }, i) => (
             <motion.div key={to} {...muncul(i + 1)}>

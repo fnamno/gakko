@@ -1,0 +1,156 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { toast } from "sonner";
+
+import { supabase } from "@/integrations/supabase/client";
+import { akunSayaQuery } from "@/lib/akun-saya";
+import { buka, unggah } from "@/lib/lampiran";
+
+export const Route = createFileRoute("/_authenticated/_app/tugas")({ component: Tugas });
+
+const kotak = "min-h-12 w-full rounded-xl border bg-card px-3 py-2";
+const tombol = "min-h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground disabled:opacity-50";
+const waktu = (s: string) => new Date(s).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+
+function Isian({ judul, bantuan, children }: { judul: string; bantuan: string; children: ReactNode }) {
+  return (
+    <label className="block space-y-1">
+      <span className="font-semibold">{judul}</span>
+      <span className="block text-sm text-muted-foreground">{bantuan}</span>
+      {children}
+    </label>
+  );
+}
+
+const Berkas = ({ path }: { path: string | null }) =>
+  path ? <button type="button" className="font-semibold text-primary underline" onClick={() => buka(path)}>Unduh lampiran</button> : null;
+
+function Tugas() {
+  const { user } = Route.useRouteContext();
+  const peran = useQuery(akunSayaQuery(user.id)).data?.peran;
+  const guru = peran === "guru";
+  const qc = useQueryClient();
+  const [sibuk, setSibuk] = useState(false);
+  const tugas = useQuery({
+    queryKey: ["tugas", user.id],
+    enabled: guru || peran === "murid",
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const [t, k] = await Promise.all([
+        supabase.from("tugas").select("id, judul, deskripsi, tenggat, terbit_pada, lampiran_path, pelajaran(nama)").order("tenggat"),
+        supabase.from("pengumpulan").select("tugas_id, pesan, lampiran_path, dikirim_pada, murid(profiles!murid_profile_id_fkey(nama_lengkap))"),
+      ]);
+      if (t.error || k.error) throw t.error ?? k.error;
+      return t.data.map((x) => ({ ...x, kumpul: k.data.filter((y) => y.tugas_id === x.id) }));
+    },
+  });
+  const pelajaran = useQuery({
+    queryKey: ["tugas", "pelajaran", user.id],
+    enabled: guru,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("pelajaran").select("id, nama, kelas(nama)").eq("guru_id", user.id);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  async function kirim(e: FormEvent<HTMLFormElement>, simpan: (f: FormData, path: string | null) => Promise<void>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    setSibuk(true);
+    try {
+      await simpan(f, await unggah(user.id, f.get("file")));
+      form.reset();
+      toast.success("Berhasil dikirim.");
+      await qc.invalidateQueries({ queryKey: ["tugas"] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal mengirim.");
+    } finally {
+      setSibuk(false);
+    }
+  }
+
+  const beri = (e: FormEvent<HTMLFormElement>) =>
+    kirim(e, async (f, path) => {
+      const jadwal = String(f.get("terbit") ?? "");
+      const { error } = await supabase.from("tugas").insert({
+        pelajaran_id: String(f.get("pelajaran_id")),
+        judul: String(f.get("judul")).trim(),
+        deskripsi: String(f.get("deskripsi")).trim(),
+        tenggat: String(f.get("tenggat")),
+        lampiran_path: path,
+        ...(jadwal && { terbit_pada: new Date(jadwal).toISOString() }),
+      });
+      if (error) throw new Error("Tugas gagal disimpan.");
+    });
+
+  const kumpulkan = (e: FormEvent<HTMLFormElement>, tugasId: string) =>
+    kirim(e, async (f, path) => {
+      const pesan = String(f.get("pesan")).trim();
+      if (!pesan && !path) throw new Error("Tulis pesan atau pilih file.");
+      const murid = await supabase.rpc("murid_id_saya", { _user_id: user.id });
+      if (murid.error) throw new Error("Data murid tidak ditemukan.");
+      const { error } = await supabase.from("pengumpulan").insert({ tugas_id: tugasId, murid_id: murid.data, pesan, lampiran_path: path });
+      if (error) throw new Error("Tugas gagal dikumpulkan.");
+    });
+
+  return (
+    <main className="mx-auto max-w-2xl space-y-4 p-4 pb-28">
+      <h1 className="text-2xl font-bold">Tugas</h1>
+      {guru && (
+        <form onSubmit={beri} className="space-y-4 rounded-2xl border bg-card p-4">
+          <h2 className="font-bold">Buat tugas baru</h2>
+          <Isian judul="1. Kelas dan pelajaran" bantuan="Hanya murid di kelas ini yang menerima tugas.">
+            <select name="pelajaran_id" required className={kotak}>
+              {pelajaran.data?.map((p) => <option key={p.id} value={p.id}>{p.nama} · {p.kelas?.nama}</option>)}
+            </select>
+          </Isian>
+          <Isian judul="2. Judul" bantuan="Singkat dan jelas, misalnya: Latihan pecahan halaman 20.">
+            <input name="judul" required className={kotak} />
+          </Isian>
+          <Isian judul="3. Petunjuk" bantuan="Apa yang dikerjakan, dan bentuk jawabannya (tulisan, foto, atau file).">
+            <textarea name="deskripsi" rows={4} className={kotak} />
+          </Isian>
+          <Isian judul="4. Lampiran (opsional)" bantuan="Soal atau materi berupa foto atau file, maksimal 5 MB.">
+            <input name="file" type="file" className={kotak} />
+          </Isian>
+          <Isian judul="5. Jadwal kirim (opsional)" bantuan="Kosongkan untuk kirim sekarang. Isi tanggal dan jam agar murid baru melihatnya saat itu.">
+            <input name="terbit" type="datetime-local" className={kotak} />
+          </Isian>
+          <Isian judul="6. Batas pengumpulan" bantuan="Tanggal terakhir murid diharapkan mengumpulkan.">
+            <input name="tenggat" type="date" required className={kotak} />
+          </Isian>
+          <button disabled={sibuk} className={tombol}>Simpan tugas</button>
+        </form>
+      )}
+      {tugas.isError && <p>Tugas gagal dimuat.</p>}
+      {tugas.data?.length === 0 && <p className="text-muted-foreground">Belum ada tugas.</p>}
+      {tugas.data?.map((t) => (
+        <article key={t.id} className="space-y-2 rounded-2xl border bg-card p-4">
+          <h2 className="font-bold">{t.judul}</h2>
+          <p className="text-sm text-muted-foreground">{t.pelajaran?.nama} · batas {t.tenggat}</p>
+          {guru && new Date(t.terbit_pada) > new Date() && <p className="text-sm font-semibold text-primary">Terjadwal: {waktu(t.terbit_pada)}</p>}
+          <p className="whitespace-pre-wrap">{t.deskripsi}</p>
+          <Berkas path={t.lampiran_path} />
+          {guru && <p className="font-semibold">Sudah mengumpulkan: {t.kumpul.length}</p>}
+          {t.kumpul.map((k, i) => (
+            <div key={i} className="rounded-xl bg-muted p-3">
+              <p className="text-sm font-semibold">{guru ? k.murid?.profiles?.nama_lengkap : "Jawaban terkirim"} · {waktu(k.dikirim_pada)}</p>
+              <p className="whitespace-pre-wrap">{k.pesan}</p>
+              <Berkas path={k.lampiran_path} />
+            </div>
+          ))}
+          {peran === "murid" && t.kumpul.length === 0 && (
+            <form onSubmit={(e) => kumpulkan(e, t.id)} className="space-y-2">
+              <textarea name="pesan" aria-label="Pesan jawaban" placeholder="Tulis jawaban atau pesan untuk guru" className={kotak} />
+              <input name="file" type="file" aria-label="File jawaban" className={kotak} />
+              <button disabled={sibuk} className={tombol}>Kumpulkan</button>
+            </form>
+          )}
+        </article>
+      ))}
+    </main>
+  );
+}

@@ -152,7 +152,8 @@ function TambahAkunDialog({
 }) {
   const queryClient = useQueryClient();
   const buat = useServerFn(buatAkun);
-  const [peran, setPeran] = useState<"guru" | "murid">("murid");
+  const [peran, setPeran] = useState<"guru" | "murid" | "orang_tua">("murid");
+  const [anak, setAnak] = useState("");
   const [nama, setNama] = useState("");
   const [nomor, setNomor] = useState("");
   const [sandi, setSandi] = useState("");
@@ -174,6 +175,7 @@ function TambahAkunDialog({
       nomor_induk: nomor,
       sandi,
       peran,
+      nomor_induk_anak: peran === "orang_tua" ? anak : undefined,
       kelas_id: peran === "murid" && kelasId ? kelasId : null,
     };
     const cek = SkemaAkunBaru.safeParse(isian);
@@ -209,7 +211,7 @@ function TambahAkunDialog({
         </DialogHeader>
         <form onSubmit={kirim} className="space-y-4">
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Peran">
-            {(["murid", "guru"] as const).map((p) => (
+            {(["murid", "guru", "orang_tua"] as const).map((p) => (
               <Button
                 key={p}
                 type="button"
@@ -232,6 +234,9 @@ function TambahAkunDialog({
             <Label htmlFor="akun-nomor">Nomor induk</Label>
             <Input id="akun-nomor" value={nomor} onChange={(e) => setNomor(e.target.value)} className="h-11" />
           </div>
+          {peran === "orang_tua" && (
+            <input className="min-h-12 w-full rounded-xl border bg-card px-3" aria-label="Nomor induk anak" placeholder="Nomor induk anak" value={anak} onChange={(e) => setAnak(e.target.value)} />
+          )}
           {peran === "murid" && (
             <div className="space-y-2">
               <Label htmlFor="akun-kelas">Kelas</Label>
