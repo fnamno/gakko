@@ -18,8 +18,10 @@ import { Route as AuthenticatedAppAbsensiRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/_app/admin'
 import { Route as AuthenticatedAppAnakRouteImport } from './routes/_authenticated/_app/anak'
 import { Route as AuthenticatedAppBerandaRouteImport } from './routes/_authenticated/_app/beranda'
+import { Route as AuthenticatedAppIzinRouteImport } from './routes/_authenticated/_app/izin'
 import { Route as AuthenticatedAppPengaturanRouteImport } from './routes/_authenticated/_app/pengaturan'
 import { Route as AuthenticatedAppPengumumanRouteImport } from './routes/_authenticated/_app/pengumuman'
+import { Route as AuthenticatedAppRekapRouteImport } from './routes/_authenticated/_app/rekap'
 import { Route as AuthenticatedAppRiwayatRouteImport } from './routes/_authenticated/_app/riwayat'
 import { Route as AuthenticatedAppTugasRouteImport } from './routes/_authenticated/_app/tugas'
 import { Route as AuthenticatedAppAdminIndexRouteImport } from './routes/_authenticated/_app/admin.index'
@@ -71,6 +73,11 @@ const AuthenticatedAppBerandaRoute = AuthenticatedAppBerandaRouteImport.update({
   path: '/beranda',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppIzinRoute = AuthenticatedAppIzinRouteImport.update({
+  id: '/izin',
+  path: '/izin',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
 const AuthenticatedAppPengaturanRoute =
   AuthenticatedAppPengaturanRouteImport.update({
     id: '/pengaturan',
@@ -83,6 +90,11 @@ const AuthenticatedAppPengumumanRoute =
     path: '/pengumuman',
     getParentRoute: () => AuthenticatedAppRouteRoute,
   } as any)
+const AuthenticatedAppRekapRoute = AuthenticatedAppRekapRouteImport.update({
+  id: '/rekap',
+  path: '/rekap',
+  getParentRoute: () => AuthenticatedAppRouteRoute,
+} as any)
 const AuthenticatedAppRiwayatRoute = AuthenticatedAppRiwayatRouteImport.update({
   id: '/riwayat',
   path: '/riwayat',
@@ -126,8 +138,10 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAppAdminRouteWithChildren
   '/anak': typeof AuthenticatedAppAnakRoute
   '/beranda': typeof AuthenticatedAppBerandaRoute
+  '/izin': typeof AuthenticatedAppIzinRoute
   '/pengaturan': typeof AuthenticatedAppPengaturanRoute
   '/pengumuman': typeof AuthenticatedAppPengumumanRoute
+  '/rekap': typeof AuthenticatedAppRekapRoute
   '/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/tugas': typeof AuthenticatedAppTugasRoute
   '/admin/akun': typeof AuthenticatedAppAdminAkunRoute
@@ -142,8 +156,10 @@ export interface FileRoutesByTo {
   '/absensi': typeof AuthenticatedAppAbsensiRoute
   '/anak': typeof AuthenticatedAppAnakRoute
   '/beranda': typeof AuthenticatedAppBerandaRoute
+  '/izin': typeof AuthenticatedAppIzinRoute
   '/pengaturan': typeof AuthenticatedAppPengaturanRoute
   '/pengumuman': typeof AuthenticatedAppPengumumanRoute
+  '/rekap': typeof AuthenticatedAppRekapRoute
   '/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/tugas': typeof AuthenticatedAppTugasRoute
   '/admin/akun': typeof AuthenticatedAppAdminAkunRoute
@@ -162,8 +178,10 @@ export interface FileRoutesById {
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRouteWithChildren
   '/_authenticated/_app/anak': typeof AuthenticatedAppAnakRoute
   '/_authenticated/_app/beranda': typeof AuthenticatedAppBerandaRoute
+  '/_authenticated/_app/izin': typeof AuthenticatedAppIzinRoute
   '/_authenticated/_app/pengaturan': typeof AuthenticatedAppPengaturanRoute
   '/_authenticated/_app/pengumuman': typeof AuthenticatedAppPengumumanRoute
+  '/_authenticated/_app/rekap': typeof AuthenticatedAppRekapRoute
   '/_authenticated/_app/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/_authenticated/_app/tugas': typeof AuthenticatedAppTugasRoute
   '/_authenticated/_app/admin/akun': typeof AuthenticatedAppAdminAkunRoute
@@ -181,8 +199,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/anak'
     | '/beranda'
+    | '/izin'
     | '/pengaturan'
     | '/pengumuman'
+    | '/rekap'
     | '/riwayat'
     | '/tugas'
     | '/admin/akun'
@@ -197,8 +217,10 @@ export interface FileRouteTypes {
     | '/absensi'
     | '/anak'
     | '/beranda'
+    | '/izin'
     | '/pengaturan'
     | '/pengumuman'
+    | '/rekap'
     | '/riwayat'
     | '/tugas'
     | '/admin/akun'
@@ -216,8 +238,10 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/admin'
     | '/_authenticated/_app/anak'
     | '/_authenticated/_app/beranda'
+    | '/_authenticated/_app/izin'
     | '/_authenticated/_app/pengaturan'
     | '/_authenticated/_app/pengumuman'
+    | '/_authenticated/_app/rekap'
     | '/_authenticated/_app/riwayat'
     | '/_authenticated/_app/tugas'
     | '/_authenticated/_app/admin/akun'
@@ -297,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppBerandaRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/_app/izin': {
+      id: '/_authenticated/_app/izin'
+      path: '/izin'
+      fullPath: '/izin'
+      preLoaderRoute: typeof AuthenticatedAppIzinRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/_app/pengaturan': {
       id: '/_authenticated/_app/pengaturan'
       path: '/pengaturan'
@@ -309,6 +340,13 @@ declare module '@tanstack/react-router' {
       path: '/pengumuman'
       fullPath: '/pengumuman'
       preLoaderRoute: typeof AuthenticatedAppPengumumanRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/rekap': {
+      id: '/_authenticated/_app/rekap'
+      path: '/rekap'
+      fullPath: '/rekap'
+      preLoaderRoute: typeof AuthenticatedAppRekapRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/_app/riwayat': {
@@ -381,8 +419,10 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppAdminRoute: typeof AuthenticatedAppAdminRouteWithChildren
   AuthenticatedAppAnakRoute: typeof AuthenticatedAppAnakRoute
   AuthenticatedAppBerandaRoute: typeof AuthenticatedAppBerandaRoute
+  AuthenticatedAppIzinRoute: typeof AuthenticatedAppIzinRoute
   AuthenticatedAppPengaturanRoute: typeof AuthenticatedAppPengaturanRoute
   AuthenticatedAppPengumumanRoute: typeof AuthenticatedAppPengumumanRoute
+  AuthenticatedAppRekapRoute: typeof AuthenticatedAppRekapRoute
   AuthenticatedAppRiwayatRoute: typeof AuthenticatedAppRiwayatRoute
   AuthenticatedAppTugasRoute: typeof AuthenticatedAppTugasRoute
 }
@@ -393,6 +433,10 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppAdminRoute: AuthenticatedAppAdminRouteWithChildren,
   AuthenticatedAppAnakRoute: AuthenticatedAppAnakRoute,
   AuthenticatedAppBerandaRoute: AuthenticatedAppBerandaRoute,
+  AuthenticatedAppIzinRoute: AuthenticatedAppIzinRoute,
+  AuthenticatedAppPengaturanRoute: AuthenticatedAppPengaturanRoute,
+  AuthenticatedAppPengumumanRoute: AuthenticatedAppPengumumanRoute,
+  AuthenticatedAppRekapRoute: AuthenticatedAppRekapRoute,
   AuthenticatedAppRiwayatRoute: AuthenticatedAppRiwayatRoute,
   AuthenticatedAppTugasRoute: AuthenticatedAppTugasRoute,
 }

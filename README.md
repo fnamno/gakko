@@ -2,7 +2,7 @@
 
 Aplikasi web absensi digital *mobile-first* untuk satu sekolah, dirancang ringkas, cepat, dan nyaman digunakan di HP maupun desktop.
 
-**Versi:** `0.1.6` · [Riwayat Perubahan](./CHANGELOG.md)
+**Versi:** `0.2.0` · [Riwayat Perubahan](./CHANGELOG.md)
 
 ---
 
@@ -12,9 +12,10 @@ Semua pengguna masuk menggunakan **nomor induk** dan **kata sandi**. Akses data 
 
 | Peran | Kemampuan |
 | :--- | :--- |
-| **Admin** | Mengelola akun (guru, murid, orang tua + tautan anak), reset kata sandi, mengelola kelas & pelajaran, membuat/menghapus pengumuman acara |
-| **Guru** | Mengisi absensi per pelajaran & tanggal, membuka sesi **absen mandiri** (lokasi GPS + radius), membuat/menghapus tugas (lampiran, petunjuk, jadwal kirim), memantau pengumpulan tugas, membuat/menghapus pengumuman |
-| **Murid** | Melakukan **absen mandiri** dengan foto selfie di dalam radius, melihat riwayat kehadiran, menerima & mengumpulkan tugas beserta lampiran |
+| **Admin** | Mengelola akun (guru, murid, orang tua + tautan anak, kepala sekolah, waka kesiswaan), reset kata sandi, mengelola kelas & pelajaran, membuat/menghapus pengumuman acara |
+| **Kepala Sekolah / Waka Kesiswaan** | Melihat **rekap absensi mingguan**, mengekspor laporan CSV, dan membaca pengumuman acara |
+| **Guru** | Mengisi absensi per pelajaran & tanggal, membuka sesi **absen mandiri** (lokasi GPS + radius), mengelola pengajuan **izin & sakit** (wali kelas), membuat/menghapus tugas (lampiran, petunjuk, jadwal kirim), memantau pengumpulan tugas, membuat/menghapus pengumuman |
+| **Murid** | Melakukan **absen mandiri** dengan foto selfie di dalam radius, mengajukan **izin/sakit** beserta surat lampiran, melihat riwayat kehadiran, menerima & mengumpulkan tugas |
 | **Orang Tua** | Memantau rekap kehadiran anak (hadir, izin, sakit, alpa) dan membaca pengumuman acara sekolah |
 
 **Fitur Umum:**
@@ -103,6 +104,7 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
 | **2** | [`20261222000000_orang_tua_tugas.sql`](./supabase/migrations/20261222000000_orang_tua_tugas.sql) | Tabel `orang_tua_murid` dan `tugas`, fungsi `wali_dari_murid`, `wali_dari_kelas`, `wali_dari_profil`, `boleh_lihat_tugas`, `guru_pengampu`, serta kebijakan RLS terkait. |
 | **3** | [`20261223000000_pengumuman_pengumpulan.sql`](./supabase/migrations/20261223000000_pengumuman_pengumpulan.sql) | Kolom `terbit_pada` & `lampiran_path` pada `tugas`, tabel `pengumpulan` & `pengumuman`, pembaruan RLS tugas/pengumuman, serta bucket storage `tugas`. |
 | **4** | [`20261224000000_hapus_waktu.sql`](./supabase/migrations/20261224000000_hapus_waktu.sql) | Kolom `jam`, `jam_selesai`, & `dibuat_pada` pada `pengumuman`, izin `delete` dan kebijakan RLS untuk menghapus pengumuman & tugas. |
+| **5** | [`20261225000000_izin_rekap.sql`](./supabase/migrations/20261225000000_izin_rekap.sql) | Peran baru `kepala_sekolah` & `kesiswaan`, fungsi `pimpinan`/`wali_kelas_*`, tabel `pengajuan_izin`, trigger `izin_disetujui`, RPC `putuskan_izin` & `izin_kelas`, serta kebijakan RLS rekap & surat izin. |
 
 ### Cara Menjalankan Migrasi
 
@@ -113,10 +115,11 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
    - **#2** `20261222000000_orang_tua_tugas.sql`
    - **#3** `20261223000000_pengumuman_pengumpulan.sql`
    - **#4** `20261224000000_hapus_waktu.sql`
+   - **#5** `20261225000000_izin_rekap.sql`
 
 > **Sudah punya database lama?**
-> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → #3 → #4**).
-> - Jika Anda memperbarui dari versi **0.1.5**, cukup jalankan **#4** (`20261224000000_hapus_waktu.sql`).
+> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → #3 → #4 → #5**).
+> - Jika Anda memperbarui dari versi **0.1.6**, cukup jalankan **#5** (`20261225000000_izin_rekap.sql`).
 
 #### Opsi B: Lewat Supabase CLI
 Jika Anda sudah menginstal dan menautkan proyek dengan Supabase CLI:
@@ -167,7 +170,7 @@ gakko/
 │   └── tema.css             # Pengaturan tema terang/gelap & latar kustom
 ├── supabase/
 │   ├── config.toml          # Konfigurasi proyek Supabase
-│   └── migrations/          # 4 file migrasi SQL berurutan
+│   └── migrations/          # 5 file migrasi SQL berurutan
 ├── .env.example             # Template variabel lingkungan
 ├── CHANGELOG.md             # Riwayat perubahan versi
 └── package.json

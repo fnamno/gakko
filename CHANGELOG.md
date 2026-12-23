@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 (23 Desember 2026)
+
+- Peran baru: **Kepala Sekolah** (`kepala_sekolah`) dan **Waka Kesiswaan** (`kesiswaan`).
+- Halaman **Rekap Absensi** (`/rekap`): ringkasan kehadiran mingguan per kelas dan ekspor CSV (rekap & rincian).
+- Halaman **Izin & Sakit** (`/izin`): murid mengajukan surat izin/sakit dengan lampiran; wali kelas mencatat, menyetujui, atau menolak pengajuan.
+- Izin yang disetujui otomatis memperbarui catatan `alpa` yang sudah tersimpan pada rentang tanggal terkait.
+- Jalankan migrasi `20261225000000_izin_rekap.sql`.
+
 ## 0.1.6 (23 Desember 2026)
 
 - Tampilan baru: navigasi bawah melayang berbentuk kapsul dengan animasi sliding, kartu sambutan, dan logo diperbarui.

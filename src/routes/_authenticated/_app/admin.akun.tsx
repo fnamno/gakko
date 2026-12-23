@@ -154,7 +154,7 @@ function TambahAkunDialog({
 }) {
   const queryClient = useQueryClient();
   const buat = useServerFn(buatAkun);
-  const [peran, setPeran] = useState<"guru" | "murid" | "orang_tua">("murid");
+  const [peran, setPeran] = useState<"guru" | "murid" | "orang_tua" | "kepala_sekolah" | "kesiswaan">("murid");
   const [anak, setAnak] = useState("");
   const [nama, setNama] = useState("");
   const [nomor, setNomor] = useState("");
@@ -213,7 +213,7 @@ function TambahAkunDialog({
         </DialogHeader>
         <form onSubmit={kirim} className="space-y-4">
           <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Peran">
-            {(["murid", "guru", "orang_tua"] as const).map((p) => (
+            {(["murid", "guru", "orang_tua", "kepala_sekolah", "kesiswaan"] as const).map((p) => (
               <Button
                 key={p}
                 type="button"

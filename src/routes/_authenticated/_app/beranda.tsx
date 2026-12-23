@@ -26,7 +26,11 @@ export const Route = createFileRoute("/_authenticated/_app/beranda")({
   component: Beranda,
 });
 
+const REKAP = { to: "/rekap", label: "Rekap absensi", Ikon: History } as const;
+
 const KETERANGAN: Record<Peran, string> = {
+  kepala_sekolah: "Pantau kehadiran seluruh siswa.",
+  kesiswaan: "Pantau kehadiran seluruh siswa.",
   admin: "Anda mengelola akun, kelas, dan pelajaran sekolah.",
   guru: "Catat absensi kelas Anda, atau buka absen mandiri agar murid absen sendiri.",
   murid: "Absen sendiri saat guru membuka absen, dan lihat catatan kehadiran Anda.",
@@ -34,20 +38,24 @@ const KETERANGAN: Record<Peran, string> = {
 };
 
 const MENU_ADMIN = [
+  REKAP,
   { to: "/admin/akun", label: "Kelola akun guru & murid", Ikon: Users },
   { to: "/admin/kelas", label: "Kelola kelas", Ikon: School },
   { to: "/admin/pelajaran", label: "Kelola pelajaran", Ikon: BookOpen },
 ] as const;
 
 const MENU_LAIN = {
+  kepala_sekolah: [REKAP],
+  kesiswaan: [REKAP],
   orang_tua: [
     { to: "/anak", label: "Perkembangan anak", Ikon: Users },
     { to: "/pengumuman", label: "Pengumuman acara", Ikon: BookOpen },
   ],
-  guru: [{ to: "/absensi", label: "Isi absensi", Ikon: ClipboardCheck }],
+  guru: [{ to: "/absensi", label: "Isi absensi", Ikon: ClipboardCheck }, REKAP, { to: "/izin", label: "Wali kelas: izin", Ikon: School }],
   murid: [
     { to: "/absen-mandiri", label: "Absen sekarang", Ikon: Camera },
     { to: "/riwayat", label: "Riwayat kehadiran", Ikon: History },
+    { to: "/izin", label: "Surat izin / sakit", Ikon: BookOpen },
   ],
 } as const;
 

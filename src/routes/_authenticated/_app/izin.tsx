@@ -1,0 +1,97 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { FormEvent } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { HeaderHalaman } from "@/components/HeaderHalaman";
+import { akunSayaQuery } from "@/lib/akun-saya";
+import { tanggalHariIni } from "@/lib/absensi";
+import { buka, unggah } from "@/lib/lampiran";
+
+export const Route = createFileRoute("/_authenticated/_app/izin")({ component: Izin });
+const db = supabase as unknown as SupabaseClient; // types.ts belum dibuat ulang
+const kotak = "min-h-12 w-full rounded-xl border bg-card px-3 py-2";
+type Murid = { id: string; profiles: { nama_lengkap: string } };
+type Surat = { id: string; jenis: string; mulai: string; selesai: string; alasan: string; status: string; lampiran_path: string | null; murid: Murid };
+
+function Izin() {
+  const { user } = Route.useRouteContext();
+  const peran = useQuery(akunSayaQuery(user.id)).data?.peran;
+  const wali = peran === "guru";
+  const qc = useQueryClient();
+  const q = useQuery({
+    queryKey: ["izin", user.id, peran],
+    enabled: !!peran,
+    queryFn: async () => {
+      let m = db.from("murid").select("id, profiles!murid_profile_id_fkey(nama_lengkap), kelas!inner(wali_kelas_id)");
+      m = wali ? m.eq("kelas.wali_kelas_id", user.id) : m.eq("profile_id", user.id);
+      const [murid, surat] = await Promise.all([
+        wali ? m : db.from("murid").select("id").eq("profile_id", user.id),
+        db.from("pengajuan_izin").select("*, murid(id, profiles!murid_profile_id_fkey(nama_lengkap))").order("dibuat_pada", { ascending: false }),
+      ]);
+      if (murid.error || surat.error) throw murid.error ?? surat.error;
+      return { murid: murid.data as unknown as Murid[], surat: surat.data as unknown as Surat[] };
+    },
+  });
+  const segarkan = () => qc.invalidateQueries({ queryKey: ["izin"] });
+
+  async function kirim(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    try {
+      const { error } = await db.from("pengajuan_izin").insert({
+        murid_id: wali ? f.get("murid") : q.data?.murid[0]?.id,
+        jenis: f.get("jenis"), mulai: f.get("mulai"), selesai: f.get("selesai"), alasan: f.get("alasan"),
+        lampiran_path: await unggah(user.id, f.get("file")),
+        status: wali ? "disetujui" : "menunggu",
+      });
+      if (error) throw new Error("Gagal dikirim. Periksa tanggalnya (maksimal 31 hari).");
+      form.reset();
+      toast.success(wali ? "Tercatat dan terlihat oleh guru." : "Terkirim ke wali kelas.");
+      await segarkan();
+    } catch (err) {
+      toast.error((err as Error).message);
+    }
+  }
+  async function putuskan(id: string, setuju: boolean) {
+    const { error } = await db.rpc("putuskan_izin", { _id: id, _setuju: setuju });
+    if (error) return void toast.error("Keputusan gagal disimpan.");
+    await segarkan();
+  }
+
+  return (
+    <main>
+      <HeaderHalaman judul={wali ? "Wali kelas: izin dan sakit" : "Surat izin dan sakit"} />
+      <div className="mx-auto max-w-2xl space-y-3 p-4 pb-28">
+        {q.isError && <p>Data gagal dimuat.</p>}
+        {wali && q.data?.murid.length === 0 ? <p>Anda belum menjadi wali kelas.</p> : (
+          <form onSubmit={kirim} className="space-y-2 rounded-2xl border bg-card p-4">
+            {wali && <select name="murid" required aria-label="Murid" className={kotak}>{q.data?.murid.map((m) => <option key={m.id} value={m.id}>{m.profiles.nama_lengkap}</option>)}</select>}
+            <select name="jenis" aria-label="Jenis" className={kotak}><option value="izin">Izin</option><option value="sakit">Sakit</option></select>
+            <label className="block text-sm">Mulai<input name="mulai" type="date" required defaultValue={tanggalHariIni()} className={kotak} /></label>
+            <label className="block text-sm">Sampai<input name="selesai" type="date" required defaultValue={tanggalHariIni()} className={kotak} /></label>
+            <textarea name="alasan" required placeholder="Alasan" aria-label="Alasan" className={kotak} />
+            <label className="block text-sm">Foto surat (opsional)<input name="file" type="file" accept="image/*,.pdf" className={kotak} /></label>
+            <button className="min-h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground">{wali ? "Catat izin" : "Ajukan"}</button>
+          </form>
+        )}
+        {q.data?.surat.map((s) => (
+          <article key={s.id} className="space-y-1 rounded-2xl border bg-card p-4">
+            <p className="font-bold">{s.murid?.profiles.nama_lengkap}: {s.jenis}, {s.status}</p>
+            <p className="text-sm text-muted-foreground">{s.mulai} sampai {s.selesai}</p>
+            <p>{s.alasan}</p>
+            {s.lampiran_path && <button type="button" className="text-primary underline" onClick={() => buka(s.lampiran_path!)}>Lihat surat</button>}
+            {wali && s.status === "menunggu" && (
+              <div className="grid grid-cols-2 gap-2">
+                <button className="min-h-11 rounded-xl bg-primary text-primary-foreground" onClick={() => putuskan(s.id, true)}>Setujui</button>
+                <button className="min-h-11 rounded-xl border" onClick={() => putuskan(s.id, false)}>Tolak</button>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </main>
+  );
+}

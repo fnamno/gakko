@@ -460,7 +460,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "guru" | "murid" | "orang_tua"
+      app_role: "admin" | "guru" | "murid" | "orang_tua" | "kepala_sekolah" | "kesiswaan"
       status_hadir: "hadir" | "izin" | "sakit" | "alpa"
     }
     CompositeTypes: {

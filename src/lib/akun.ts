@@ -13,16 +13,18 @@ export function keEmailLogin(input: string): string {
   return `${normalisasiNomorInduk(v)}@${DOMAIN_SINTETIS}`;
 }
 
-export type Peran = "admin" | "guru" | "murid" | "orang_tua";
+export type Peran = "admin" | "guru" | "murid" | "orang_tua" | "kepala_sekolah" | "kesiswaan";
 
 export const LABEL_PERAN: Record<Peran, string> = {
   admin: "Admin",
   guru: "Guru",
   murid: "Murid",
   orang_tua: "Orang Tua",
+  kepala_sekolah: "Kepala Sekolah",
+  kesiswaan: "Waka Kesiswaan",
 };
 
-const URUTAN: Peran[] = ["admin", "guru", "murid", "orang_tua"];
+const URUTAN: Peran[] = ["admin", "guru", "murid", "orang_tua", "kepala_sekolah", "kesiswaan"];
 
 /** Peran utama yang menentukan tampilan bila satu akun punya lebih dari satu peran. */
 export function peranUtama(peran: Peran[]): Peran | null {

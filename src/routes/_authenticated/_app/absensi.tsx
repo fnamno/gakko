@@ -66,7 +66,7 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
   queryOptions({
     queryKey: ["guru", "lembar", pelajaranId, tanggal],
     queryFn: async () => {
-      const [murid, sesi] = await Promise.all([
+      const [murid, sesi, izin] = await Promise.all([
         supabase.from("murid").select("id, profil:profiles!murid_profile_id_fkey(nama_lengkap, nomor_induk)").eq("kelas_id", kelasId),
         supabase
           .from("sesi_absensi")
@@ -76,6 +76,7 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
           .eq("pelajaran_id", pelajaranId)
           .eq("tanggal", tanggal)
           .maybeSingle(),
+        (supabase.rpc as any).call(supabase, "izin_kelas", { _kelas: kelasId, _tanggal: tanggal }),
       ]);
       if (murid.error) throw murid.error;
       if (sesi.error) throw sesi.error;
@@ -91,7 +92,9 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
       const mandiri: InfoMandiri | null = sm
         ? { ...sm, aktif: sm.aktif && Date.now() - new Date(sm.dibuka_pada).getTime() < BATAS_MANDIRI_MS }
         : null;
-      return { murid: daftar, sesiId: sesi.data?.id ?? null, tersimpan, mandiri };
+      const izinnya: Record<string, StatusHadir> = {};
+      for (const i of (izin.data ?? []) as { murid_id: string; jenis: StatusHadir }[]) izinnya[i.murid_id] = i.jenis;
+      return { izin: izinnya, murid: daftar, sesiId: sesi.data?.id ?? null, tersimpan, mandiri };
     },
   });
 
@@ -180,7 +183,7 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
 
   useEffect(() => {
     if (!q.data) return;
-    const { murid, tersimpan, mandiri } = q.data;
+    const { murid, tersimpan, mandiri, izin } = q.data;
     // Murid yang belum absen sendiri dianggap alpa bila absen mandiri pernah dibuka.
     const bawaan: StatusHadir = mandiri ? "alpa" : "hadir";
     setStatus((prev) => {
@@ -188,7 +191,7 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
       for (const m of murid) {
         const lama = prev[m.murid_id];
         baru[m.murid_id] =
-          diubah.current.has(m.murid_id) && lama ? lama : (tersimpan[m.murid_id]?.status ?? bawaan);
+          diubah.current.has(m.murid_id) && lama ? lama : (tersimpan[m.murid_id]?.status ?? izin[m.murid_id] ?? bawaan);
       }
       return baru;
     });
@@ -284,6 +287,7 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold leading-tight">{m.nama}</p>
                   <p className="text-xs text-muted-foreground">No. induk {m.nomor_induk}</p>
+                  {q.data.izin[m.murid_id] && <p className="text-xs font-semibold text-primary">Surat {q.data.izin[m.murid_id]} disetujui wali kelas</p>}
                   {sendiri && (
                     <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-primary">
                       <Camera className="size-3.5" />

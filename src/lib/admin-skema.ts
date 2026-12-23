@@ -10,7 +10,7 @@ export const SkemaAkunBaru = z
       .min(3, "Nomor induk minimal 3 karakter.")
       .max(30, "Nomor induk maksimal 30 karakter."),
     sandi: z.string().min(8, "Kata sandi minimal 8 karakter.").max(72, "Kata sandi terlalu panjang."),
-    peran: z.enum(["guru", "murid", "orang_tua"]),
+    peran: z.enum(["guru", "murid", "orang_tua", "kepala_sekolah", "kesiswaan"]),
     nomor_induk_anak: z.string().trim().max(30).optional(),
     kelas_id: z.string().uuid().nullable(),
   })
