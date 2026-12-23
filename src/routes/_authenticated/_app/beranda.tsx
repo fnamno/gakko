@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { muncul } from "@/lib/gerak";
 import { LABEL_PERAN, type Peran } from "@/lib/akun";
 import { useKeluar } from "@/hooks/use-keluar";
+import { KartuSambutan } from "@/components/KartuSambutan";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 
@@ -58,7 +59,7 @@ function Beranda() {
   const menu = data.peran === "admin" ? MENU_ADMIN : data.peran ? MENU_LAIN[data.peran] : [];
   return (
     <main>
-      <header className="border-b bg-card px-4 py-4 pt-safe sm:px-6">
+      <header className="bar-atas border-b bg-card px-4 sm:px-6">
         <div className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <Logo />
           <Button variant="ghost" size="sm" onClick={keluar} className="md:hidden"><LogOut /> Keluar</Button>
@@ -66,13 +67,8 @@ function Beranda() {
         </div>
       </header>
       <section className="mx-auto max-w-3xl px-4 py-7 sm:px-6">
-        <motion.div {...muncul()} className="relative overflow-hidden border-b border-primary/15 pb-7">
-          <p className="mb-2 text-base font-medium text-muted-foreground">Halo, selamat datang 👋</p>
-          <h1 className="break-words text-3xl font-extrabold sm:text-4xl">{data.profil?.nama_lengkap ?? "Pengguna"}</h1>
-          <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-            {data.peran && <span className="rounded-full bg-accent px-3 py-1 font-bold text-accent-foreground">{LABEL_PERAN[data.peran]}</span>}
-            {data.profil && <span className="text-muted-foreground">No. induk {data.profil.nomor_induk}</span>}
-          </div>
+        <motion.div {...muncul()}>
+          <KartuSambutan nama={data.profil?.nama_lengkap ?? "Pengguna"} peran={data.peran ? LABEL_PERAN[data.peran] : undefined} induk={data.profil ? String(data.profil.nomor_induk) : undefined} />
         </motion.div>
         <h2 className="mb-4 mt-7 text-lg font-extrabold">{data.peran === "admin" ? "Kelola sekolah" : data.peran === "orang_tua" ? "Anak saya" : "Menu saya"}</h2>
         <nav className="grid gap-3 sm:grid-cols-2" aria-label="Pilihan beranda">

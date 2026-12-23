@@ -18,6 +18,7 @@ import { Route as AuthenticatedAppAbsensiRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/_app/admin'
 import { Route as AuthenticatedAppAnakRouteImport } from './routes/_authenticated/_app/anak'
 import { Route as AuthenticatedAppBerandaRouteImport } from './routes/_authenticated/_app/beranda'
+import { Route as AuthenticatedAppPengaturanRouteImport } from './routes/_authenticated/_app/pengaturan'
 import { Route as AuthenticatedAppPengumumanRouteImport } from './routes/_authenticated/_app/pengumuman'
 import { Route as AuthenticatedAppRiwayatRouteImport } from './routes/_authenticated/_app/riwayat'
 import { Route as AuthenticatedAppTugasRouteImport } from './routes/_authenticated/_app/tugas'
@@ -70,6 +71,12 @@ const AuthenticatedAppBerandaRoute = AuthenticatedAppBerandaRouteImport.update({
   path: '/beranda',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppPengaturanRoute =
+  AuthenticatedAppPengaturanRouteImport.update({
+    id: '/pengaturan',
+    path: '/pengaturan',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 const AuthenticatedAppPengumumanRoute =
   AuthenticatedAppPengumumanRouteImport.update({
     id: '/pengumuman',
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAppAdminRouteWithChildren
   '/anak': typeof AuthenticatedAppAnakRoute
   '/beranda': typeof AuthenticatedAppBerandaRoute
+  '/pengaturan': typeof AuthenticatedAppPengaturanRoute
   '/pengumuman': typeof AuthenticatedAppPengumumanRoute
   '/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/tugas': typeof AuthenticatedAppTugasRoute
@@ -134,6 +142,7 @@ export interface FileRoutesByTo {
   '/absensi': typeof AuthenticatedAppAbsensiRoute
   '/anak': typeof AuthenticatedAppAnakRoute
   '/beranda': typeof AuthenticatedAppBerandaRoute
+  '/pengaturan': typeof AuthenticatedAppPengaturanRoute
   '/pengumuman': typeof AuthenticatedAppPengumumanRoute
   '/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/tugas': typeof AuthenticatedAppTugasRoute
@@ -153,6 +162,7 @@ export interface FileRoutesById {
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRouteWithChildren
   '/_authenticated/_app/anak': typeof AuthenticatedAppAnakRoute
   '/_authenticated/_app/beranda': typeof AuthenticatedAppBerandaRoute
+  '/_authenticated/_app/pengaturan': typeof AuthenticatedAppPengaturanRoute
   '/_authenticated/_app/pengumuman': typeof AuthenticatedAppPengumumanRoute
   '/_authenticated/_app/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/_authenticated/_app/tugas': typeof AuthenticatedAppTugasRoute
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/anak'
     | '/beranda'
+    | '/pengaturan'
     | '/pengumuman'
     | '/riwayat'
     | '/tugas'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/absensi'
     | '/anak'
     | '/beranda'
+    | '/pengaturan'
     | '/pengumuman'
     | '/riwayat'
     | '/tugas'
@@ -204,6 +216,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/admin'
     | '/_authenticated/_app/anak'
     | '/_authenticated/_app/beranda'
+    | '/_authenticated/_app/pengaturan'
     | '/_authenticated/_app/pengumuman'
     | '/_authenticated/_app/riwayat'
     | '/_authenticated/_app/tugas'
@@ -284,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppBerandaRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
+    '/_authenticated/_app/pengaturan': {
+      id: '/_authenticated/_app/pengaturan'
+      path: '/pengaturan'
+      fullPath: '/pengaturan'
+      preLoaderRoute: typeof AuthenticatedAppPengaturanRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
     '/_authenticated/_app/pengumuman': {
       id: '/_authenticated/_app/pengumuman'
       path: '/pengumuman'
@@ -361,6 +381,7 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppAdminRoute: typeof AuthenticatedAppAdminRouteWithChildren
   AuthenticatedAppAnakRoute: typeof AuthenticatedAppAnakRoute
   AuthenticatedAppBerandaRoute: typeof AuthenticatedAppBerandaRoute
+  AuthenticatedAppPengaturanRoute: typeof AuthenticatedAppPengaturanRoute
   AuthenticatedAppPengumumanRoute: typeof AuthenticatedAppPengumumanRoute
   AuthenticatedAppRiwayatRoute: typeof AuthenticatedAppRiwayatRoute
   AuthenticatedAppTugasRoute: typeof AuthenticatedAppTugasRoute

@@ -363,6 +363,9 @@ export type Database = {
           isi: string
           tanggal: string
           wajib: boolean
+          jam: string | null
+          jam_selesai: string | null
+          dibuat_pada: string | null
         }
         Insert: {
           id?: string
@@ -370,6 +373,9 @@ export type Database = {
           isi?: string
           tanggal?: string
           wajib?: boolean
+          jam?: string | null
+          jam_selesai?: string | null
+          dibuat_pada?: string | null
         }
         Update: {
           id?: string
@@ -377,6 +383,9 @@ export type Database = {
           isi?: string
           tanggal?: string
           wajib?: boolean
+          jam?: string | null
+          jam_selesai?: string | null
+          dibuat_pada?: string | null
         }
         Relationships: []
       }

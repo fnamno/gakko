@@ -3,8 +3,10 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { MotionConfig, motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
-import { BookOpen, Camera, ClipboardCheck, History, Home, Megaphone, NotebookPen, LogOut, School, Users } from "lucide-react";
+import { BookOpen, Camera, ClipboardCheck, History, Home, Megaphone, NotebookPen, LogOut, School, Settings, Users } from "lucide-react";
 
+import "@/lib/tampilan";
+import "@/tema.css";
 import { akunSayaQuery } from "@/lib/akun-saya";
 import { LABEL_PERAN } from "@/lib/akun";
 import { SPRING_NAV, TRANSISI_HALAMAN } from "@/lib/gerak";
@@ -22,11 +24,12 @@ export const Route = createFileRoute("/_authenticated/_app")({
 const BERANDA = { to: "/beranda", label: "Beranda", icon: Home } as const;
 const TUGAS = { to: "/tugas", label: "Tugas", icon: NotebookPen } as const;
 const INFO = { to: "/pengumuman", label: "Info", icon: Megaphone } as const;
+const ATUR = { to: "/pengaturan", label: "Pengaturan", icon: Settings } as const;
 const MENU = {
-  admin: [BERANDA, { to: "/admin/akun", label: "Akun", icon: Users }, { to: "/admin/kelas", label: "Kelas", icon: School }, { to: "/admin/pelajaran", label: "Pelajaran", icon: BookOpen }, INFO],
-  guru: [BERANDA, { to: "/absensi", label: "Absensi", icon: ClipboardCheck }, TUGAS, INFO],
-  murid: [BERANDA, { to: "/absen-mandiri", label: "Absen", icon: Camera }, { to: "/riwayat", label: "Riwayat", icon: History }, TUGAS],
-  orang_tua: [BERANDA, { to: "/anak", label: "Anak", icon: Users }, INFO],
+  admin: [BERANDA, { to: "/admin/akun", label: "Akun", icon: Users }, { to: "/admin/kelas", label: "Kelas", icon: School }, { to: "/admin/pelajaran", label: "Pelajaran", icon: BookOpen }, INFO, ATUR],
+  guru: [BERANDA, { to: "/absensi", label: "Absensi", icon: ClipboardCheck }, TUGAS, INFO, ATUR],
+  murid: [BERANDA, { to: "/absen-mandiri", label: "Absen", icon: Camera }, { to: "/riwayat", label: "Riwayat", icon: History }, TUGAS, ATUR],
+  orang_tua: [BERANDA, { to: "/anak", label: "Anak", icon: Users }, INFO, ATUR],
 } as const;
 
 function AppLayout() {
@@ -45,7 +48,7 @@ function AppLayout() {
       return t.data.filter((x) => !sudah.has(x.id)).length;
     },
   }).data;
-  const dasar = data.peran ? MENU[data.peran] : [BERANDA];
+  const dasar = data.peran ? MENU[data.peran] : [BERANDA, ATUR];
   const menu = dasar.map((m) => (m.to === "/tugas" && baru ? { ...m, label: `Tugas (${baru})` } : m));
   const aktifIndex = menu.findIndex((m) => pathname === m.to || pathname.startsWith(`${m.to}/`));
   const prevIndexRef = useRef(aktifIndex);
@@ -93,51 +96,22 @@ function AppLayout() {
             initial={{ opacity: 0.01, x: arah * 16 }}
             animate={{ opacity: 1, x: 0 }}
             transition={TRANSISI_HALAMAN}
-            style={{ willChange: "transform, opacity" }}
           >
             <Outlet />
           </motion.div>
         </div>
-        <nav
-          className="mobile-nav fixed inset-x-0 bottom-0 z-40 grid border-t bg-card/95 px-2 backdrop-blur-xl md:hidden"
-          style={{ gridTemplateColumns: `repeat(${menu.length}, minmax(0, 1fr))` }}
-          aria-label="Navigasi bawah"
-        >
+        <nav className="fixed inset-x-3 z-40 flex items-center gap-1 rounded-full border bg-card/95 p-1.5 shadow-float backdrop-blur-xl md:hidden" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }} aria-label="Navigasi bawah">
           {menu.map(({ to, label, icon: Icon }) => {
             const aktif = pathname === to || pathname.startsWith(`${to}/`);
             return (
-              <Link
-                key={to}
-                to={to}
-                className={`relative flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-semibold transition-colors duration-150 active:scale-95 ${aktif ? "text-primary" : "text-muted-foreground"}`}
-              >
-                {aktif && (
-                  <motion.span
-                    layoutId="mobile-nav-bar"
-                    transition={SPRING_NAV}
-                    className="absolute inset-x-3 top-0 h-0.5 rounded-full bg-primary"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative flex items-center justify-center rounded-xl px-5 py-1">
-                  {aktif && (
-                    <motion.span
-                      layoutId="mobile-nav-pill"
-                      transition={SPRING_NAV}
-                      className="absolute inset-0 rounded-xl bg-primary-soft"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <motion.span
-                    animate={{ scale: aktif ? 1.08 : 1 }}
-                    transition={SPRING_NAV}
-                    className="relative z-10 flex items-center justify-center"
-                  >
-                    <Icon className="size-5" />
-                  </motion.span>
-                </span>
-                <span className="relative z-10 truncate">{label}</span>
-              </Link>
+              <motion.div layout transition={SPRING_NAV} key={to} className={aktif ? "shrink-0" : "min-w-0 flex-1"}>
+                <Link to={to} aria-label={label} className={`relative flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold active:scale-95 ${aktif ? "px-4 text-primary" : "text-muted-foreground"}`}>
+                  {aktif && <motion.span layoutId="nav-pil" transition={SPRING_NAV} className="absolute inset-0 rounded-full bg-primary-soft" aria-hidden="true" />}
+                  <Icon className="relative size-6 shrink-0" />
+                  {aktif && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative whitespace-nowrap">{label}</motion.span>}
+                  {!aktif && to === "/tugas" && !!baru && <span className="absolute right-1 top-1 size-2.5 rounded-full bg-destructive" />}
+                </Link>
+              </motion.div>
             );
           })}
         </nav>

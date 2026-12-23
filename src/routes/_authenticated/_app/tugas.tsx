@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
+import { HeaderHalaman } from "@/components/HeaderHalaman";
+import { HapusDialog } from "@/components/HapusDialog";
 
 import { supabase } from "@/integrations/supabase/client";
 import { akunSayaQuery } from "@/lib/akun-saya";
@@ -32,6 +34,14 @@ function Tugas() {
   const guru = peran === "guru";
   const qc = useQueryClient();
   const [sibuk, setSibuk] = useState(false);
+  const [hapus, setHapus] = useState<string | null>(null);
+  async function buang() {
+    const id = hapus!;
+    setHapus(null);
+    const { data, error } = await supabase.from("tugas").delete().eq("id", id).select("id");
+    if (error || !data.length) return void toast.error("Tugas gagal dihapus.");
+    await qc.invalidateQueries({ queryKey: ["tugas"] });
+  }
   const tugas = useQuery({
     queryKey: ["tugas", user.id],
     enabled: guru || peran === "murid",
@@ -97,8 +107,9 @@ function Tugas() {
     });
 
   return (
-    <main className="mx-auto max-w-2xl space-y-4 p-4 pb-28">
-      <h1 className="text-2xl font-bold">Tugas</h1>
+    <main>
+      <HeaderHalaman judul="Tugas" />
+      <div className="mx-auto max-w-2xl space-y-4 p-4">
       {guru && (
         <form onSubmit={beri} className="space-y-4 rounded-2xl border bg-card p-4">
           <h2 className="font-bold">Buat tugas baru</h2>
@@ -149,8 +160,11 @@ function Tugas() {
               <button disabled={sibuk} className={tombol}>Kumpulkan</button>
             </form>
           )}
+          {guru && <button type="button" className="min-h-11 font-semibold text-destructive" onClick={() => setHapus(t.id)}>Hapus tugas</button>}
         </article>
       ))}
+      </div>
+      <HapusDialog buka={!!hapus} judul="Hapus tugas?" keterangan="Jawaban murid untuk tugas ini ikut terhapus." onBatal={() => setHapus(null)} onHapus={buang} />
     </main>
   );
 }

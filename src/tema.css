@@ -1,0 +1,4 @@
+.bar-atas { padding-top: calc(env(safe-area-inset-top) + 1.75rem); padding-bottom: 1rem; }
+body { transition: background-color .3s, color .3s; }
+.ada-latar body { background-image: linear-gradient(color-mix(in oklab, var(--background) 72%, transparent), color-mix(in oklab, var(--background) 72%, transparent)), var(--latar); background-size: cover; background-position: center; background-attachment: fixed; }
+.ada-latar .app-shell, .ada-latar .app-shell main { background: transparent; }

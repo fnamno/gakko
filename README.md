@@ -1,6 +1,6 @@
 # GAKKO
 
-Aplikasi web absensi digital untuk satu sekolah, nyaman dipakai di HP. **Versi 0.1.5** · [Riwayat perubahan](./CHANGELOG.md)
+Aplikasi web absensi digital untuk satu sekolah, nyaman dipakai di HP. **Versi 0.1.6** · [Riwayat perubahan](./CHANGELOG.md)
 
 ## Fitur
 
@@ -46,7 +46,3 @@ Fitur orang tua dan tugas memerlukan `supabase/migrations/20261222000000_orang_t
 ## Teknologi
 
 TanStack Start, React 19, TypeScript, Tailwind CSS 4, Supabase, Vite, Vitest.
-
-## Rencana
-
-Lihat [roadmap.md](./roadmap.md).

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.6 (23 Desember 2026)
+
+- Tampilan baru: navigasi bawah melayang berbentuk kapsul dengan animasi sliding, kartu sambutan, dan logo diperbarui.
+- Halaman **Pengaturan**: pilih tema terang/gelap serta latar kartu sambutan dan latar halaman.
+- Pengumuman: tambah jam mulai/selesai, waktu dibuat, dan fitur hapus pengumuman.
+- Tugas: guru dapat menghapus tugas dengan dialog konfirmasi.
+- Jalankan migrasi `20261224000000_hapus_waktu.sql`.
+- Menghapus bagian roadmap/rencana yang tidak lagi digunakan.
+
 ## 0.1.5
 
 - Semua jendela muncul di tengah dengan animasi lebih halus.
