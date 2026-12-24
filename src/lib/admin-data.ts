@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { peranUtama, type Peran } from "./akun";
+import type { Peran } from "./akun";
+import { ambilSemua } from "./ambil-semua";
 
 function satu<T>(x: T | T[] | null | undefined): T | null {
   if (Array.isArray(x)) return x[0] ?? null;
@@ -17,35 +18,42 @@ export type Akun = {
   kelas_nama: string | null;
 };
 
-export const daftarAkunQuery = queryOptions({
-  queryKey: ["admin", "akun"],
-  queryFn: async (): Promise<Akun[]> => {
-    const [prof, roles] = await Promise.all([
-      supabase
-        .from("profiles")
-        .select("id, nama_lengkap, nomor_induk, murid!murid_profile_id_fkey(id, kelas_id, kelas(nama))")
-        .order("nama_lengkap"),
-      supabase.from("user_roles").select("user_id, role"),
-    ]);
-    if (prof.error) throw prof.error;
-    if (roles.error) throw roles.error;
-    const peranPer = new Map<string, Peran[]>();
-    for (const r of roles.data) {
-      peranPer.set(r.user_id, [...(peranPer.get(r.user_id) ?? []), r.role as Peran]);
-    }
-    return prof.data.map((p) => {
-      const m = satu(p.murid);
-      return {
-        id: p.id,
-        nama_lengkap: p.nama_lengkap,
-        nomor_induk: p.nomor_induk,
-        peran: peranUtama(peranPer.get(p.id) ?? []),
-        murid_id: m?.id ?? null,
-        kelas_id: m?.kelas_id ?? null,
-        kelas_nama: satu(m?.kelas)?.nama ?? null,
-      };
-    });
-  },
+export const AKUN_PER_HALAMAN = 50;
+
+const rpcAkun = (cari: string, peran: Peran | null, opsi?: { count: "exact" }) =>
+  supabase
+    .rpc("cari_akun", { _cari: cari, ...(peran && { _peran: peran }) }, opsi)
+    .order("nama_lengkap")
+    .order("id");
+
+export const daftarAkunQuery = (cari: string, peran: Peran | null, halaman: number) =>
+  queryOptions({
+    queryKey: ["admin", "akun", cari, peran, halaman],
+    queryFn: async (): Promise<{ akun: Akun[]; total: number }> => {
+      const dari = halaman * AKUN_PER_HALAMAN;
+      const { data, error, count } = await rpcAkun(cari, peran, { count: "exact" }).range(
+        dari,
+        dari + AKUN_PER_HALAMAN - 1,
+      );
+      // Halaman di luar jangkauan (data berkurang): kembalikan kosong beserta total terbaru.
+      if (error?.code === "PGRST103") {
+        const hitung = await supabase.rpc(
+          "cari_akun",
+          { _cari: cari, ...(peran && { _peran: peran }) },
+          { count: "exact", head: true },
+        );
+        if (hitung.error) throw hitung.error;
+        return { akun: [], total: hitung.count ?? 0 };
+      }
+      if (error) throw error;
+      return { akun: data as Akun[], total: count ?? 0 };
+    },
+  });
+
+/** Semua guru, untuk pilihan wali kelas dan pengampu pelajaran. */
+export const daftarGuruQuery = queryOptions({
+  queryKey: ["admin", "guru"],
+  queryFn: async () => (await ambilSemua((dari, sampai) => rpcAkun("", "guru").range(dari, sampai))) as Akun[],
 });
 
 export type Kelas = {

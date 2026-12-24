@@ -6,7 +6,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
-import { daftarAkunQuery, daftarKelasQuery, pesanDb, type Kelas } from "@/lib/admin-data";
+import { daftarGuruQuery, daftarKelasQuery, pesanDb, type Kelas } from "@/lib/admin-data";
 import { JudulHalaman, TombolTambah } from "@/components/JudulHalaman";
 import { PesanGalat } from "@/components/PesanGalat";
 import { motion } from "framer-motion";
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/_authenticated/_app/admin/kelas")({
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(daftarKelasQuery),
-      context.queryClient.ensureQueryData(daftarAkunQuery),
+      context.queryClient.ensureQueryData(daftarGuruQuery),
     ]),
   component: KelasPage,
 });
@@ -46,8 +46,7 @@ function tahunAjaranSekarang() {
 
 function KelasPage() {
   const { data: kelas } = useSuspenseQuery(daftarKelasQuery);
-  const { data: akun } = useSuspenseQuery(daftarAkunQuery);
-  const guru = akun.filter((a) => a.peran === "guru");
+  const { data: guru } = useSuspenseQuery(daftarGuruQuery);
   const queryClient = useQueryClient();
   const [form, setForm] = useState<Kelas | "baru" | null>(null);
   const isiForm = useTerakhir(form);

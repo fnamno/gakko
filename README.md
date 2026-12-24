@@ -108,6 +108,7 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
 | **6** | [`20261226000000_lampiran_pengumuman.sql`](./supabase/migrations/20261226000000_lampiran_pengumuman.sql) | Kolom `lampiran_path` pada `pengumuman`, kebijakan baca foto pengumuman di bucket `tugas`, dan pengaktifan `supabase_realtime` untuk `pengumuman`. |
 | **7** | [`20261227000000_statistik_label.sql`](./supabase/migrations/20261227000000_statistik_label.sql) | RPC `statistik_tugas()` (ringkasan tugas selesai per murid) dan `label_pelajaran()` (nama pelajaran & guru). |
 | **8** | [`20261228000000_indeks_performa.sql`](./supabase/migrations/20261228000000_indeks_performa.sql) | Indeks performa pada tabel inti dan unique index `(nama, tahun_ajaran)` pada `kelas`. |
+| **9** | [`20261229000000_pagination_agregat.sql`](./supabase/migrations/20261229000000_pagination_agregat.sql) | RPC `cari_akun()`, `ringkasan_absensi()`, dan `jumlah_pengumpulan()` (`SECURITY INVOKER`) untuk pagination & agregat tanpa terpotong batas PostgREST. |
 
 ### Cara Menjalankan Migrasi
 
@@ -122,10 +123,11 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
    - **#6** `20261226000000_lampiran_pengumuman.sql`
    - **#7** `20261227000000_statistik_label.sql`
    - **#8** `20261228000000_indeks_performa.sql`
+   - **#9** `20261229000000_pagination_agregat.sql`
 
 > **Sudah punya database lama?**
-> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → #3 → #4 → #5 → #6 → #7 → #8**).
-> - Jika Anda memperbarui dari versi **0.2.3**, cukup jalankan **#8** (`20261228000000_indeks_performa.sql`).
+> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → #3 → #4 → #5 → #6 → #7 → #8 → #9**).
+> - Jika Anda memperbarui dari versi **0.2.3**, cukup jalankan **#8** dan **#9**.
 
 #### Opsi B: Lewat Supabase CLI
 Jika Anda sudah menginstal dan menautkan proyek dengan Supabase CLI:
@@ -176,7 +178,7 @@ gakko/
 │   └── tema.css             # Pengaturan tema terang/gelap & latar kustom
 ├── supabase/
 │   ├── config.toml          # Konfigurasi proyek Supabase
-│   └── migrations/          # 8 file migrasi SQL berurutan
+│   └── migrations/          # 9 file migrasi SQL berurutan
 ├── .env.example             # Template variabel lingkungan
 ├── CHANGELOG.md             # Riwayat perubahan versi
 └── package.json

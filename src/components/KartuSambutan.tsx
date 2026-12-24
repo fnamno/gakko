@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTampilan } from "@/lib/tampilan";
 
-export function KartuSambutan({ nama, peran, induk }: { nama: string; peran?: string; induk?: string }) {
+export function KartuSambutan({ nama, peran, induk }: { nama: string; peran?: string | undefined; induk?: string | undefined }) {
   const latar = useTampilan("latar-kartu");
   const posisi = useTampilan("posisi-kartu") ?? "50% 50%";
   const [kini, setKini] = useState<Date | null>(null);

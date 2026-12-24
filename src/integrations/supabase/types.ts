@@ -136,6 +136,30 @@ export type Database = {
           },
         ]
       }
+      orang_tua_murid: {
+        Row: {
+          murid_id: string
+          orang_tua_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          murid_id: string
+          orang_tua_id: string
+        }
+        Update: {
+          murid_id?: string
+          orang_tua_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orang_tua_murid_murid_id_fkey"
+            columns: ["murid_id"]
+            isOneToOne: false
+            referencedRelation: "murid"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pelajaran: {
         Row: {
           created_at: string
@@ -175,6 +199,131 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      pengajuan_izin: {
+        Row: {
+          alasan: string
+          dibuat_pada: string
+          id: string
+          jenis: Database["public"]["Enums"]["status_hadir"]
+          lampiran_path: string | null
+          mulai: string
+          murid_id: string
+          selesai: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          alasan: string
+          dibuat_pada?: string
+          id?: string
+          jenis: Database["public"]["Enums"]["status_hadir"]
+          lampiran_path?: string | null
+          mulai: string
+          murid_id: string
+          selesai: string
+          status?: string
+        }
+        Update: {
+          alasan?: string
+          dibuat_pada?: string
+          id?: string
+          jenis?: Database["public"]["Enums"]["status_hadir"]
+          lampiran_path?: string | null
+          mulai?: string
+          murid_id?: string
+          selesai?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pengajuan_izin_murid_id_fkey"
+            columns: ["murid_id"]
+            isOneToOne: false
+            referencedRelation: "murid"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pengumpulan: {
+        Row: {
+          dikirim_pada: string
+          id: string
+          lampiran_path: string | null
+          murid_id: string
+          pesan: string
+          tugas_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          dikirim_pada?: string
+          id?: string
+          lampiran_path?: string | null
+          murid_id: string
+          pesan?: string
+          tugas_id: string
+        }
+        Update: {
+          dikirim_pada?: string
+          id?: string
+          lampiran_path?: string | null
+          murid_id?: string
+          pesan?: string
+          tugas_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pengumpulan_murid_id_fkey"
+            columns: ["murid_id"]
+            isOneToOne: false
+            referencedRelation: "murid"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pengumpulan_tugas_id_fkey"
+            columns: ["tugas_id"]
+            isOneToOne: false
+            referencedRelation: "tugas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pengumuman: {
+        Row: {
+          dibuat_pada: string | null
+          id: string
+          isi: string
+          jam: string | null
+          jam_selesai: string | null
+          judul: string
+          lampiran_path: string | null
+          tanggal: string
+          wajib: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          dibuat_pada?: string | null
+          id?: string
+          isi?: string
+          jam?: string | null
+          jam_selesai?: string | null
+          judul: string
+          lampiran_path?: string | null
+          tanggal: string
+          wajib?: boolean
+        }
+        Update: {
+          dibuat_pada?: string | null
+          id?: string
+          isi?: string
+          jam?: string | null
+          jam_selesai?: string | null
+          judul?: string
+          lampiran_path?: string | null
+          tanggal?: string
+          wajib?: boolean
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -284,110 +433,44 @@ export type Database = {
           },
         ]
       }
-      orang_tua_murid: {
-        Row: {
-          orang_tua_id: string
-          murid_id: string
-        }
-        Insert: {
-          orang_tua_id?: string
-          murid_id?: string
-        }
-        Update: {
-          orang_tua_id?: string
-          murid_id?: string
-        }
-        Relationships: [{ foreignKeyName: "otm_murid"; columns: ["murid_id"]; isOneToOne: false; referencedRelation: "murid"; referencedColumns: ["id"] },]
-      }
       tugas: {
         Row: {
-          terbit_pada: string
-          lampiran_path: string | null
-          id: string
-          pelajaran_id: string
-          judul: string
           deskripsi: string
-          tenggat: string
-        }
-        Insert: {
-          terbit_pada?: string
-          lampiran_path?: string | null
-          id?: string
-          pelajaran_id?: string
-          judul?: string
-          deskripsi?: string
-          tenggat?: string
-        }
-        Update: {
-          terbit_pada?: string
-          lampiran_path?: string | null
-          id?: string
-          pelajaran_id?: string
-          judul?: string
-          deskripsi?: string
-          tenggat?: string
-        }
-        Relationships: [{ foreignKeyName: "tugas_pel"; columns: ["pelajaran_id"]; isOneToOne: false; referencedRelation: "pelajaran"; referencedColumns: ["id"] },]
-      }
-      pengumpulan: {
-        Row: {
-          id: string
-          tugas_id: string
-          murid_id: string
-          pesan: string
-          lampiran_path: string | null
-          dikirim_pada: string
-        }
-        Insert: {
-          id?: string
-          tugas_id?: string
-          murid_id?: string
-          pesan?: string
-          lampiran_path?: string | null
-          dikirim_pada?: string
-        }
-        Update: {
-          id?: string
-          tugas_id?: string
-          murid_id?: string
-          pesan?: string
-          lampiran_path?: string | null
-          dikirim_pada?: string
-        }
-        Relationships: [{ foreignKeyName: "kump_tugas"; columns: ["tugas_id"]; isOneToOne: false; referencedRelation: "tugas"; referencedColumns: ["id"] },{ foreignKeyName: "kump_murid"; columns: ["murid_id"]; isOneToOne: false; referencedRelation: "murid"; referencedColumns: ["id"] },]
-      }
-      pengumuman: {
-        Row: {
           id: string
           judul: string
-          isi: string
-          tanggal: string
-          wajib: boolean
-          jam: string | null
-          jam_selesai: string | null
-          dibuat_pada: string | null
+          lampiran_path: string | null
+          pelajaran_id: string
+          tenggat: string
+          terbit_pada: string
         }
+        ComputedFields: never
         Insert: {
+          deskripsi?: string
           id?: string
-          judul?: string
-          isi?: string
-          tanggal?: string
-          wajib?: boolean
-          jam?: string | null
-          jam_selesai?: string | null
-          dibuat_pada?: string | null
+          judul: string
+          lampiran_path?: string | null
+          pelajaran_id: string
+          tenggat: string
+          terbit_pada?: string
         }
         Update: {
+          deskripsi?: string
           id?: string
           judul?: string
-          isi?: string
-          tanggal?: string
-          wajib?: boolean
-          jam?: string | null
-          jam_selesai?: string | null
-          dibuat_pada?: string | null
+          lampiran_path?: string | null
+          pelajaran_id?: string
+          tenggat?: string
+          terbit_pada?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "tugas_pelajaran_id_fkey"
+            columns: ["pelajaran_id"]
+            isOneToOne: false
+            referencedRelation: "pelajaran"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -423,6 +506,20 @@ export type Database = {
         Returns: number
       }
       admin_sudah_ada: { Args: Record<PropertyKey, never>; Returns: boolean }
+      boleh_lihat_tugas: { Args: { _pel: string }; Returns: boolean }
+      cari_akun: {
+        Args: { _cari?: string; _peran?: string }
+        Returns: {
+          id: string
+          kelas_id: string
+          kelas_nama: string
+          murid_id: string
+          nama_lengkap: string
+          nomor_induk: string
+          peran: string
+        }[]
+      }
+      guru_pengampu: { Args: { _pel: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -438,15 +535,46 @@ export type Database = {
         Args: { _pelajaran_id: string; _user_id: string }
         Returns: boolean
       }
+      izin_kelas: {
+        Args: { _kelas: string; _tanggal: string }
+        Returns: {
+          jenis: Database["public"]["Enums"]["status_hadir"]
+          murid_id: string
+        }[]
+      }
       jarak_meter: {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number }
         Returns: number
       }
+      jumlah_pengumpulan: { Args: Record<PropertyKey, never>; Returns: Json }
       kelas_murid_saya: { Args: { _user_id: string }; Returns: string }
       kelas_of_pelajaran: { Args: { _pelajaran_id: string }; Returns: string }
       kelas_of_profile: { Args: { _profile_id: string }; Returns: string }
+      label_pelajaran: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          guru: string
+          id: string
+          nama: string
+        }[]
+      }
       murid_id_saya: { Args: { _user_id: string }; Returns: string }
       pelajaran_of_sesi: { Args: { _sesi_id: string }; Returns: string }
+      pimpinan: { Args: Record<PropertyKey, never>; Returns: boolean }
+      putuskan_izin: {
+        Args: { _id: string; _setuju: boolean }
+        Returns: undefined
+      }
+      ringkasan_absensi: {
+        Args: { _murid_ids: string[] }
+        Returns: {
+          alpa: number
+          hadir: number
+          izin: number
+          murid_id: string
+          sakit: number
+        }[]
+      }
       sesi_mandiri_saya: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -458,9 +586,29 @@ export type Database = {
           status: Database["public"]["Enums"]["status_hadir"]
         }[]
       }
+      statistik_tugas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          murid_id: string
+          nama: string
+          selesai: number
+          total: number
+        }[]
+      }
+      wali_dari_kelas: { Args: { _kelas: string }; Returns: boolean }
+      wali_dari_murid: { Args: { _murid: string }; Returns: boolean }
+      wali_dari_profil: { Args: { _profil: string }; Returns: boolean }
+      wali_kelas_murid: { Args: { _murid: string }; Returns: boolean }
+      wali_kelas_sesi: { Args: { _sesi: string }; Returns: boolean }
     }
     Enums: {
-      app_role: "admin" | "guru" | "murid" | "orang_tua" | "kepala_sekolah" | "kesiswaan"
+      app_role:
+        | "admin"
+        | "guru"
+        | "murid"
+        | "orang_tua"
+        | "kepala_sekolah"
+        | "kesiswaan"
       status_hadir: "hadir" | "izin" | "sakit" | "alpa"
     }
     CompositeTypes: {
@@ -589,7 +737,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "guru", "murid", "orang_tua"],
+      app_role: [
+        "admin",
+        "guru",
+        "murid",
+        "orang_tua",
+        "kepala_sekolah",
+        "kesiswaan",
+      ],
       status_hadir: ["hadir", "izin", "sakit", "alpa"],
     },
   },

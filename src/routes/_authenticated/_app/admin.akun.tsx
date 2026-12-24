@@ -1,13 +1,13 @@
 import { useTerakhir } from "@/hooks/use-terakhir";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
-import { daftarAkunQuery, daftarKelasQuery, type Akun, type Kelas } from "@/lib/admin-data";
+import { AKUN_PER_HALAMAN, daftarAkunQuery, daftarKelasQuery, type Akun, type Kelas } from "@/lib/admin-data";
 import { anakOrangTua, aturAnak, buatAkun, resetSandi, ubahAkun } from "@/lib/admin.functions";
 import { SkemaAkunBaru, SkemaResetSandi, pesanGalat } from "@/lib/admin-skema";
 import { LABEL_PERAN } from "@/lib/akun";
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/_authenticated/_app/admin/akun")({
   }),
   loader: ({ context }) =>
     Promise.all([
-      context.queryClient.ensureQueryData(daftarAkunQuery),
+      context.queryClient.ensureQueryData(daftarAkunQuery("", null, 0)),
       context.queryClient.ensureQueryData(daftarKelasQuery),
     ]),
   component: AkunPage,
@@ -57,21 +57,36 @@ const FILTER: { v: Filter; label: string }[] = [
 ];
 
 function AkunPage() {
-  const { data: akun } = useSuspenseQuery(daftarAkunQuery);
   const { data: kelas } = useSuspenseQuery(daftarKelasQuery);
   const [filter, setFilter] = useState<Filter>("semua");
   const [cari, setCari] = useState("");
   const [tambahBuka, setTambahBuka] = useState(false);
   const [dipilih, setDipilih] = useState<Akun | null>(null);
 
-  const tampil = useMemo(() => {
-    const q = cari.trim().toLowerCase();
-    return akun.filter(
-      (a) =>
-        (filter === "semua" || a.peran === filter) &&
-        (!q || a.nama_lengkap.toLowerCase().includes(q) || a.nomor_induk.includes(q)),
-    );
-  }, [akun, filter, cari]);
+  const [halaman, setHalaman] = useState(0);
+  const [kata, setKata] = useState("");
+
+  // Tunda pencarian agar tidak meminta ke server di setiap ketikan.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setKata(cari.trim());
+      setHalaman(0);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [cari]);
+
+  const q = useQuery({
+    ...daftarAkunQuery(kata, filter === "semua" ? null : filter, halaman),
+    placeholderData: keepPreviousData,
+  });
+  const tampil = q.data?.akun ?? [];
+  const total = q.data?.total ?? 0;
+  const jumlahHalaman = Math.max(1, Math.ceil(total / AKUN_PER_HALAMAN));
+
+  // Halaman bisa jadi di luar jangkauan setelah data berubah.
+  useEffect(() => {
+    if (q.data && !q.isPlaceholderData && halaman >= jumlahHalaman) setHalaman(jumlahHalaman - 1);
+  }, [halaman, q.data, q.isPlaceholderData, jumlahHalaman]);
 
   return (
     <div className="space-y-4">
@@ -96,7 +111,10 @@ function AkunPage() {
             type="button"
             role="tab"
             aria-selected={filter === f.v}
-            onClick={() => setFilter(f.v)}
+            onClick={() => {
+              setFilter(f.v);
+              setHalaman(0);
+            }}
             className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl border px-5 py-2 text-sm font-semibold transition-colors ${
               filter === f.v
                 ? "border-primary bg-primary text-primary-foreground"
@@ -108,7 +126,11 @@ function AkunPage() {
         ))}
       </div>
 
-      {tampil.length === 0 ? (
+      {q.isError ? (
+        <PesanGalat>Daftar akun gagal dimuat.</PesanGalat>
+      ) : q.isPending ? (
+        <p>Memuat…</p>
+      ) : tampil.length === 0 ? (
         <Kosong judul="Belum ada akun" keterangan="Tekan “Tambah akun” untuk membuat akun guru atau murid." />
       ) : (
         <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
@@ -135,6 +157,20 @@ function AkunPage() {
             </motion.li>
           ))}
         </ul>
+      )}
+
+      {total > 0 && (
+        <nav className="flex items-center justify-between gap-2" aria-label="Halaman akun">
+          <Button type="button" variant="secondary" disabled={halaman === 0 || q.isPlaceholderData} onClick={() => setHalaman(halaman - 1)}>
+            Sebelumnya
+          </Button>
+          <p className="text-center text-sm text-muted-foreground">
+            Halaman {halaman + 1} dari {jumlahHalaman} · {total} akun
+          </p>
+          <Button type="button" variant="secondary" disabled={halaman + 1 >= jumlahHalaman || q.isPlaceholderData} onClick={() => setHalaman(halaman + 1)}>
+            Berikutnya
+          </Button>
+        </nav>
       )}
 
       <TambahAkunDialog buka={tambahBuka} setBuka={setTambahBuka} kelas={kelas} />

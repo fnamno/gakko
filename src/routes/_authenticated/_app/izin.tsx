@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
@@ -11,7 +10,6 @@ import { buka, unggah } from "@/lib/lampiran";
 
 import { PilihFile } from "@/components/Berkas";
 export const Route = createFileRoute("/_authenticated/_app/izin")({ component: Izin });
-const db = supabase as unknown as SupabaseClient; // types.ts belum dibuat ulang
 const kotak = "min-h-12 w-full rounded-xl border bg-card px-3 py-2";
 type Murid = { id: string; profiles: { nama_lengkap: string } };
 type Surat = { id: string; jenis: string; mulai: string; selesai: string; alasan: string; status: string; lampiran_path: string | null; murid: Murid };
@@ -25,11 +23,11 @@ function Izin() {
     queryKey: ["izin", user.id, peran],
     enabled: !!peran,
     queryFn: async () => {
-      let m = db.from("murid").select("id, profiles!murid_profile_id_fkey(nama_lengkap), kelas!inner(wali_kelas_id)");
+      let m = supabase.from("murid").select("id, profiles!murid_profile_id_fkey(nama_lengkap), kelas!inner(wali_kelas_id)");
       m = wali ? m.eq("kelas.wali_kelas_id", user.id) : m.eq("profile_id", user.id);
       const [murid, surat] = await Promise.all([
-        wali ? m : db.from("murid").select("id").eq("profile_id", user.id),
-        db.from("pengajuan_izin").select("*, murid(id, profiles!murid_profile_id_fkey(nama_lengkap))").order("dibuat_pada", { ascending: false }),
+        wali ? m : supabase.from("murid").select("id").eq("profile_id", user.id),
+        supabase.from("pengajuan_izin").select("*, murid(id, profiles!murid_profile_id_fkey(nama_lengkap))").order("dibuat_pada", { ascending: false }),
       ]);
       if (murid.error || surat.error) throw murid.error ?? surat.error;
       return { murid: murid.data as unknown as Murid[], surat: surat.data as unknown as Surat[] };
@@ -42,9 +40,9 @@ function Izin() {
     const form = e.currentTarget;
     const f = new FormData(form);
     try {
-      const { error } = await db.from("pengajuan_izin").insert({
-        murid_id: wali ? f.get("murid") : q.data?.murid[0]?.id,
-        jenis: f.get("jenis"), mulai: f.get("mulai"), selesai: f.get("selesai"), alasan: f.get("alasan"),
+      const { error } = await supabase.from("pengajuan_izin").insert({
+        murid_id: (wali ? f.get("murid") : q.data?.murid[0]?.id) as string,
+        jenis: f.get("jenis") as "izin" | "sakit", mulai: f.get("mulai") as string, selesai: f.get("selesai") as string, alasan: f.get("alasan") as string,
         lampiran_path: await unggah(user.id, f.get("file")),
         status: wali ? "disetujui" : "menunggu",
       });
@@ -57,7 +55,7 @@ function Izin() {
     }
   }
   async function putuskan(id: string, setuju: boolean) {
-    const { error } = await db.rpc("putuskan_izin", { _id: id, _setuju: setuju });
+    const { error } = await supabase.rpc("putuskan_izin", { _id: id, _setuju: setuju });
     if (error) return void toast.error("Keputusan gagal disimpan.");
     await segarkan();
   }

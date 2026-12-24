@@ -2,7 +2,9 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
-import { DAFTAR_STATUS, LABEL_STATUS, formatTanggal, ringkasStatus, type StatusHadir } from "@/lib/absensi";
+import { DAFTAR_STATUS, LABEL_STATUS, formatTanggal, type StatusHadir } from "@/lib/absensi";
+import { ambilSemua } from "@/lib/ambil-semua";
+import { ringkasanAbsensi } from "@/lib/ringkasan";
 import { motion } from "framer-motion";
 import { muncul } from "@/lib/gerak";
 import { AngkaNaik } from "@/components/Gerak";
@@ -22,17 +24,27 @@ type Catatan = { id: string; status: StatusHadir; tanggal: string; pelajaran: st
 const riwayatSayaQuery = (userId: string) =>
   queryOptions({
     queryKey: ["murid", "riwayat", userId],
-    queryFn: async (): Promise<Catatan[]> => {
-      const { data, error } = await supabase
-        .from("catatan_absensi")
-        .select("id, status, sesi:sesi_absensi(tanggal, pelajaran(nama))");
-      if (error) throw error;
-      return data
+    queryFn: async (): Promise<{ catatan: Catatan[]; ringkas: Record<StatusHadir, number> }> => {
+      const murid = await supabase.rpc("murid_id_saya", { _user_id: userId });
+      if (murid.error) throw murid.error;
+      const [data, ringkas] = await Promise.all([
+        ambilSemua((dari, sampai) =>
+          supabase
+            .from("catatan_absensi")
+            .select("id, status, sesi:sesi_absensi(tanggal, pelajaran(nama))")
+            .eq("murid_id", murid.data)
+            .order("id")
+            .range(dari, sampai),
+        ),
+        ringkasanAbsensi([murid.data]),
+      ]);
+      const catatan = data
         .map((c) => {
           const s = satu(c.sesi);
           return { id: c.id, status: c.status, tanggal: s?.tanggal ?? "", pelajaran: satu(s?.pelajaran)?.nama ?? "-" };
         })
         .sort((a, b) => b.tanggal.localeCompare(a.tanggal) || a.pelajaran.localeCompare(b.pelajaran, "id"));
+      return { catatan, ringkas: ringkas(murid.data) };
     },
   });
 
@@ -57,8 +69,9 @@ export const Route = createFileRoute("/_authenticated/_app/riwayat")({
 
 function RiwayatPage() {
   const { user } = Route.useRouteContext();
-  const { data } = useSuspenseQuery(riwayatSayaQuery(user.id));
-  const ringkas = ringkasStatus(data.map((c) => c.status));
+  const {
+    data: { catatan: data, ringkas },
+  } = useSuspenseQuery(riwayatSayaQuery(user.id));
 
   const perTanggal: { tanggal: string; isi: Catatan[] }[] = [];
   for (const c of data) {

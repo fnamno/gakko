@@ -1,12 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Statistik = { murid_id: string; nama: string; total: number; selesai: number };
 export const statistikQuery = (userId: string) => ({
   queryKey: ["tugas", "statistik", userId],
   queryFn: async () => {
-    const { data, error } = await (supabase as unknown as SupabaseClient).rpc("statistik_tugas");
+    const { data, error } = await supabase.rpc("statistik_tugas");
     if (error) throw error;
     return data as Statistik[];
   },

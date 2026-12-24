@@ -8,10 +8,10 @@ import { HapusDialog } from "@/components/HapusDialog";
 import { supabase } from "@/integrations/supabase/client";
 import { akunSayaQuery } from "@/lib/akun-saya";
 import { unggah } from "@/lib/lampiran";
+import { ambilSemua } from "@/lib/ambil-semua";
 
 import { PilihFile, Pratinjau } from "@/components/Berkas";
 import { StatistikTugas } from "@/components/StatistikTugas";
-import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const Route = createFileRoute("/_authenticated/_app/tugas")({ component: Tugas });
 
@@ -49,12 +49,20 @@ function Tugas() {
     enabled: guru || peran === "murid",
     refetchInterval: 60_000,
     queryFn: async () => {
-      const [t, k] = await Promise.all([
+      const [t, k, j] = await Promise.all([
         supabase.from("tugas").select("id, pelajaran_id, judul, deskripsi, tenggat, terbit_pada, lampiran_path, pelajaran(nama)").order("tenggat"),
-        supabase.from("pengumpulan").select("tugas_id, pesan, lampiran_path, dikirim_pada, murid(profiles!murid_profile_id_fkey(nama_lengkap))"),
+        ambilSemua((dari, sampai) =>
+          supabase
+            .from("pengumpulan")
+            .select("tugas_id, pesan, lampiran_path, dikirim_pada, murid(profiles!murid_profile_id_fkey(nama_lengkap))")
+            .order("id")
+            .range(dari, sampai),
+        ),
+        supabase.rpc("jumlah_pengumpulan"),
       ]);
-      if (t.error || k.error) throw t.error ?? k.error;
-      return t.data.map((x) => ({ ...x, kumpul: k.data.filter((y) => y.tugas_id === x.id) }));
+      if (t.error || j.error) throw t.error ?? j.error;
+      const jumlah = new Map((j.data as { tugas_id: string; jumlah: number }[]).map((x) => [x.tugas_id, x.jumlah]));
+      return t.data.map((x) => ({ ...x, jumlah: jumlah.get(x.id) ?? 0, kumpul: k.filter((y) => y.tugas_id === x.id) }));
     },
   });
   const pelajaran = useQuery({
@@ -72,7 +80,7 @@ function Tugas() {
     queryKey: ["tugas", "label", user.id],
     enabled: guru || peran === "murid",
     queryFn: async () => {
-      const { data, error } = await (supabase as unknown as SupabaseClient).rpc("label_pelajaran");
+      const { data, error } = await supabase.rpc("label_pelajaran");
       if (error) throw error;
       return data as { id: string; nama: string; guru: string | null }[];
     },
@@ -170,7 +178,7 @@ function Tugas() {
           {guru && new Date(t.terbit_pada) > new Date() && <p className="text-sm font-semibold text-primary">Terjadwal: {waktu(t.terbit_pada)}</p>}
           <p className="whitespace-pre-wrap">{t.deskripsi}</p>
           <Pratinjau path={t.lampiran_path} />
-          {guru && <p className="font-semibold">Sudah mengumpulkan: {t.kumpul.length}</p>}
+          {guru && <p className="font-semibold">Sudah mengumpulkan: {t.jumlah}</p>}
           {t.kumpul.map((k, i) => (
             <div key={i} className="rounded-xl bg-muted p-3">
               <p className="text-sm font-semibold">{guru ? k.murid?.profiles?.nama_lengkap : "Jawaban terkirim"} · {waktu(k.dikirim_pada)}</p>

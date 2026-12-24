@@ -3,6 +3,9 @@
 ## 0.2.35 (24 Desember 2026)
 
 - **Database:** menambahkan migrasi `20261228000000_indeks_performa.sql` berisi indeks performa (`murid`, `pelajaran`, `catatan_absensi`, `sesi_absensi`, `pengumpulan`, `pengajuan_izin`, `orang_tua_murid`) serta unique index `(nama, tahun_ajaran)` pada `kelas`.
+- **Pagination & Agregat:** menambahkan migrasi `20261229000000_pagination_agregat.sql` (`cari_akun`, `ringkasan_absensi`, `jumlah_pengumpulan`), utilitas `ambil-semua.ts` & `ringkasan.ts`, serta pembaruan halaman admin, anak, riwayat, tugas, dan statistik tugas.
+- **Types:** sinkronisasi `src/integrations/supabase/types.ts` untuk `pengajuan_izin` dan RPC izin; hapus cast manual di `izin.tsx`.
+- **Pengujian DB:** menambahkan test pagination & skrip SQL di `src/test/db/`.
 
 ## 0.2.3 (24 Desember 2026)
 

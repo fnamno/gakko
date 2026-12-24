@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import {
-  daftarAkunQuery,
+  daftarGuruQuery,
   daftarKelasQuery,
   daftarPelajaranQuery,
   pesanDb,
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/_authenticated/_app/admin/pelajaran")({
     Promise.all([
       context.queryClient.ensureQueryData(daftarPelajaranQuery),
       context.queryClient.ensureQueryData(daftarKelasQuery),
-      context.queryClient.ensureQueryData(daftarAkunQuery),
+      context.queryClient.ensureQueryData(daftarGuruQuery),
     ]),
   component: PelajaranPage,
 });
@@ -49,8 +49,7 @@ export const Route = createFileRoute("/_authenticated/_app/admin/pelajaran")({
 function PelajaranPage() {
   const { data: pelajaran } = useSuspenseQuery(daftarPelajaranQuery);
   const { data: kelas } = useSuspenseQuery(daftarKelasQuery);
-  const { data: akun } = useSuspenseQuery(daftarAkunQuery);
-  const guru = akun.filter((a) => a.peran === "guru");
+  const { data: guru } = useSuspenseQuery(daftarGuruQuery);
   const queryClient = useQueryClient();
   const [form, setForm] = useState<Pelajaran | "baru" | null>(null);
   const isiForm = useTerakhir(form);
