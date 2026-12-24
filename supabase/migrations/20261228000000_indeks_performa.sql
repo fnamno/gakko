@@ -1,0 +1,11 @@
+create index if not exists murid_kelas_id_idx on public.murid (kelas_id);
+create index if not exists pelajaran_kelas_id_idx on public.pelajaran (kelas_id);
+create index if not exists pelajaran_guru_id_idx on public.pelajaran (guru_id);
+create index if not exists catatan_absensi_murid_id_idx on public.catatan_absensi (murid_id);
+create index if not exists catatan_absensi_foto_path_idx on public.catatan_absensi (foto_path) where foto_path is not null;
+create index if not exists sesi_absensi_tanggal_idx on public.sesi_absensi (tanggal);
+create index if not exists pengumpulan_murid_id_idx on public.pengumpulan (murid_id);
+create index if not exists pengajuan_izin_murid_status_periode_idx on public.pengajuan_izin (murid_id, status, mulai, selesai);
+create index if not exists orang_tua_murid_murid_id_idx on public.orang_tua_murid (murid_id);
+create unique index if not exists kelas_nama_tahun_ajaran_key on public.kelas (nama, tahun_ajaran);
+notify pgrst, 'reload schema';

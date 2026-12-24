@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.35 (24 Desember 2026)
+
+- **Database:** menambahkan migrasi `20261228000000_indeks_performa.sql` berisi indeks performa (`murid`, `pelajaran`, `catatan_absensi`, `sesi_absensi`, `pengumpulan`, `pengajuan_izin`, `orang_tua_murid`) serta unique index `(nama, tahun_ajaran)` pada `kelas`.
+
 ## 0.2.3 (24 Desember 2026)
 
 - **Pengumuman:** dukungan lampiran gambar/file (`lampiran_path`), pemantauan pengumuman real-time (`PantauPengumuman`), dan perbaikan tampilan.
