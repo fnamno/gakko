@@ -4,6 +4,21 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.2.45` — 24 Desember 2026
+
+### Ditambahkan
+- Paket pengujian database untuk rekap (`src/test/db/rekap.db.test.ts`, `rekap.seed.sql`) dan pembaruan `src/test/db/jalankan.sh`.
+
+### Diubah
+- Halaman `/rekap` (`src/routes/_authenticated/_app/rekap.tsx`) kini memakai RPC `rekap_pekan()` di server dan mengambil rincian per jam pelajaran (`ambilRincian`) dengan pagination hanya saat unduh CSV.
+- Sinkronisasi `src/integrations/supabase/types.ts` untuk fungsi `rekap_pekan`.
+
+### Database
+- Jalankan migrasi [`20261230000000_rekap_pekan.sql`](./supabase/migrations/20261230000000_rekap_pekan.sql):
+  - RPC `rekap_pekan(_awal, _akhir, _kelas)` (`SECURITY INVOKER`) yang mengembalikan agregat `jsonb` agar tidak terpotong batas `max-rows` PostgREST.
+
+---
+
 ## `0.2.4` — 24 Desember 2026
 
 ### Ditambahkan

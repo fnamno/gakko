@@ -565,6 +565,10 @@ export type Database = {
         Args: { _id: string; _setuju: boolean }
         Returns: undefined
       }
+      rekap_pekan: {
+        Args: { _akhir: string; _awal: string; _kelas?: string }
+        Returns: Json
+      }
       ringkasan_absensi: {
         Args: { _murid_ids: string[] }
         Returns: {

@@ -2,7 +2,7 @@
 
 Aplikasi web absensi digital *mobile-first* untuk satu sekolah, dirancang ringkas, cepat, dan nyaman digunakan di HP maupun desktop.
 
-**Versi:** `0.2.4` · [Riwayat Perubahan](./CHANGELOG.md)
+**Versi:** `0.2.45` · [Riwayat Perubahan](./CHANGELOG.md)
 
 ---
 
@@ -109,6 +109,7 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
 | **7** | [`20261227000000_statistik_label.sql`](./supabase/migrations/20261227000000_statistik_label.sql) | RPC `statistik_tugas()` (ringkasan tugas selesai per murid) dan `label_pelajaran()` (nama pelajaran & guru). |
 | **8** | [`20261228000000_indeks_performa.sql`](./supabase/migrations/20261228000000_indeks_performa.sql) | Indeks performa pada tabel inti dan unique index `(nama, tahun_ajaran)` pada `kelas`. |
 | **9** | [`20261229000000_pagination_agregat.sql`](./supabase/migrations/20261229000000_pagination_agregat.sql) | RPC agregat & pencarian (`cari_akun`, `ringkasan_absensi`, `jumlah_pengumpulan`) dengan `SECURITY INVOKER` untuk menghindari batas `max-rows` PostgREST. |
+| **10** | [`20261230000000_rekap_pekan.sql`](./supabase/migrations/20261230000000_rekap_pekan.sql) | RPC `rekap_pekan()` (`SECURITY INVOKER`) untuk agregasi rekap mingguan di database tanpa terpotong `max-rows`. |
 
 ### Cara Menjalankan Migrasi
 
@@ -124,10 +125,11 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
    - **#7** `20261227000000_statistik_label.sql`
    - **#8** `20261228000000_indeks_performa.sql`
    - **#9** `20261229000000_pagination_agregat.sql`
+   - **#10** `20261230000000_rekap_pekan.sql`
 
 > **Sudah punya database lama?**
-> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → #3 → #4 → #5 → #6 → #7 → #8 → #9**).
-> - Jika Anda memperbarui dari versi **0.2.3**, jalankan **#8** dan **#9**.
+> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → #3 → #4 → #5 → #6 → #7 → #8 → #9 → #10**).
+> - Jika Anda memperbarui dari versi **0.2.4**, cukup jalankan **#10** (`20261230000000_rekap_pekan.sql`).
 
 #### Opsi B: Lewat Supabase CLI
 Jika Anda sudah menginstal dan menautkan proyek dengan Supabase CLI:
@@ -178,7 +180,7 @@ gakko/
 │   └── tema.css             # Pengaturan tema terang/gelap & latar kustom
 ├── supabase/
 │   ├── config.toml          # Konfigurasi proyek Supabase
-│   └── migrations/          # 9 file migrasi SQL berurutan
+│   └── migrations/          # 10 file migrasi SQL berurutan
 ├── .env.example             # Template variabel lingkungan
 ├── CHANGELOG.md             # Riwayat perubahan versi
 └── package.json
