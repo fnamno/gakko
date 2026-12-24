@@ -4,7 +4,7 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
-## `0.2.5` — 24 Desember 2026
+## `0.2.50` — 24 Desember 2026
 
 ### Ditambahkan
 - **Tombol "Tandai semua hadir"** di halaman absensi guru (`src/routes/_authenticated/_app/absensi.tsx`).
@@ -35,7 +35,7 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
-## `0.2.4` — 24 Desember 2026
+## `0.2.40` — 24 Desember 2026
 
 ### Ditambahkan
 - Helper `ambilSemua()` (`src/lib/ambil-semua.ts`) dan `ringkasanAbsensi()` (`src/lib/ringkasan.ts`) untuk mengambil data melewati batas `max-rows` PostgREST.
@@ -60,7 +60,7 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
-## `0.2.3` — 24 Desember 2026
+## `0.2.30` — 24 Desember 2026
 
 ### Ditambahkan
 - **Pengumuman:** dukungan lampiran gambar/file (`lampiran_path`) dan pemantauan real-time (`PantauPengumuman`).
@@ -76,7 +76,7 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
-## `0.2.0` — 23 Desember 2026
+## `0.2.00` — 23 Desember 2026
 
 ### Ditambahkan
 - **Peran baru:** **Kepala Sekolah** (`kepala_sekolah`) dan **Waka Kesiswaan** (`kesiswaan`).
@@ -89,7 +89,7 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
-## `0.1.6` — 23 Desember 2026
+## `0.1.60` — 23 Desember 2026
 
 ### Ditambahkan
 - **Halaman Pengaturan (`/pengaturan`):** pilihan tema **Terang / Gelap** serta penggantian latar kartu sambutan dan latar halaman.
@@ -105,7 +105,7 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
-## `0.1.5` — 22 Desember 2026
+## `0.1.50` — 22 Desember 2026
 
 ### Diperbaiki
 - Semua dialog/jendela muncul di tengah dengan animasi lebih halus.
@@ -113,7 +113,7 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
-## `0.1.4` — 22 Desember 2026
+## `0.1.40` — 22 Desember 2026
 
 ### Ditambahkan
 - Admin dapat mengubah nama, nomor induk, dan anak pada akun orang tua.
@@ -123,7 +123,7 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
-## `0.1.3` — 22 Desember 2026
+## `0.1.30` — 22 Desember 2026
 
 ### Ditambahkan
 - **Pengumuman acara** untuk orang tua.
@@ -138,7 +138,7 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
-## `0.1.2` — 22 Desember 2026
+## `0.1.20` — 22 Desember 2026
 
 ### Ditambahkan
 - Peran **Orang Tua**: admin membuat akun dan menautkannya ke satu anak.
