@@ -4,6 +4,22 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.2.5` — 24 Desember 2026
+
+### Ditambahkan
+- **Tombol "Tandai semua hadir"** di halaman absensi guru (`src/routes/_authenticated/_app/absensi.tsx`).
+- **Batas waktu sesi absen mandiri:** guru dapat memilih durasi sesi (`berakhir_pada`, maksimal 12 jam) dengan penghitung mundur (`src/lib/hitung-mundur.ts`) di halaman guru dan murid.
+- Paket pengujian database untuk absen mandiri ketat (`src/test/db/mandiri.db.test.ts`, `mandiri.seed.sql`).
+
+### Diubah
+- `absen_mandiri()` dan `sesi_mandiri_saya()` diperketat: validasi waktu server (`berakhir_pada > now()`), validasi kepemilikan & keberadaan file foto di bucket `foto-absen`, pencegahan pemakaian ulang foto (`pg_advisory_xact_lock`), serta tidak menimpa catatan yang sudah ada.
+- Sinkronisasi `src/integrations/supabase/types.ts` untuk kolom `berakhir_pada` dan nilai balik `sesi_mandiri_saya`.
+
+### Database
+- Jalankan migrasi [`20261231000000_absen_mandiri_ketat.sql`](./supabase/migrations/20261231000000_absen_mandiri_ketat.sql).
+
+---
+
 ## `0.2.45` — 24 Desember 2026
 
 ### Ditambahkan

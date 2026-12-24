@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { LABEL_STATUS, WARNA_STATUS } from "@/lib/absensi";
 import { ambilLokasi, formatJam, kecilkanFoto } from "@/lib/lokasi";
 import { cn } from "@/lib/utils";
+import { formatSisa, useSisaWaktu } from "@/lib/hitung-mundur";
 import { motion } from "framer-motion";
 import { muncul, getar } from "@/lib/gerak";
 import { OverlayBerhasil } from "@/components/Gerak";
@@ -53,7 +54,7 @@ function useSesi() {
 }
 
 function AbsenMandiriPage() {
-  const { data, refetch, isFetching } = useSesi();
+  const { data, dataUpdatedAt, refetch, isFetching } = useSesi();
 
   return (
     <main className="min-h-dvh bg-background">
@@ -71,7 +72,10 @@ function AbsenMandiriPage() {
             keterangan="Tunggu guru membuka absen mandiri, lalu tekan Muat ulang."
           />
         ) : (
-          data.map((s) => <KartuSesi key={s.sesi_id} sesi={s} />)
+          data.map((s) => (
+            // Dihitung dari sisa detik server, agar jam HP yang meleset tidak berpengaruh.
+            <KartuSesi key={s.sesi_id} sesi={s} akhir={dataUpdatedAt + s.sisa_detik * 1000} />
+          ))
         )}
         <p className="text-center text-sm">
           <Link to="/riwayat" className="font-semibold text-primary underline-offset-4 hover:underline">
@@ -83,7 +87,8 @@ function AbsenMandiriPage() {
   );
 }
 
-function KartuSesi({ sesi }: { sesi: SesiTerbuka }) {
+function KartuSesi({ sesi, akhir }: { sesi: SesiTerbuka; akhir: number }) {
+  const sisa = useSisaWaktu(akhir);
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -141,6 +146,7 @@ function KartuSesi({ sesi }: { sesi: SesiTerbuka }) {
         <p className="mt-0.5 flex items-center gap-1 text-sm text-muted-foreground">
           <MapPin className="size-3.5" /> Dibuka {formatJam(sesi.dibuka_pada)} · maks. {sesi.radius_m} m dari guru
         </p>
+        <p className="mt-1 text-sm font-semibold tabular-nums">{sisa > 0 ? `Sisa waktu ${formatSisa(sisa)}` : "Waktu habis"}</p>
       </div>
 
       {sesi.status ? (
@@ -188,7 +194,7 @@ function KartuSesi({ sesi }: { sesi: SesiTerbuka }) {
           {galat && (
             <PesanGalat>{galat}</PesanGalat>
           )}
-          <Button size="lg" className="h-12 w-full" onClick={kirim} disabled={!foto || sibuk}>
+          <Button size="lg" className="h-12 w-full" onClick={kirim} disabled={!foto || sibuk || sisa === 0}>
             {langkah === "lokasi"
               ? "Memeriksa lokasi…"
               : langkah === "unggah"

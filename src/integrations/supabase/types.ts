@@ -390,6 +390,7 @@ export type Database = {
       sesi_mandiri: {
         Row: {
           aktif: boolean
+          berakhir_pada: string
           dibuka_oleh: string | null
           dibuka_pada: string
           lokasi_lat: number
@@ -400,6 +401,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           aktif?: boolean
+          berakhir_pada?: string
           dibuka_oleh?: string | null
           dibuka_pada?: string
           lokasi_lat: number
@@ -409,6 +411,7 @@ export type Database = {
         }
         Update: {
           aktif?: boolean
+          berakhir_pada?: string
           dibuka_oleh?: string | null
           dibuka_pada?: string
           lokasi_lat?: number
@@ -583,10 +586,12 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           cara: string
+          berakhir_pada: string
           dibuka_pada: string
           pelajaran: string
           radius_m: number
           sesi_id: string
+          sisa_detik: number
           status: Database["public"]["Enums"]["status_hadir"]
         }[]
       }

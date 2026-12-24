@@ -15,6 +15,7 @@ import {
 } from "@/lib/absensi";
 import { PILIHAN_RADIUS, RADIUS_BAWAAN, ambilLokasi, formatJam } from "@/lib/lokasi";
 import { cn } from "@/lib/utils";
+import { formatSisa, useSisaWaktu } from "@/lib/hitung-mundur";
 import { motion } from "framer-motion";
 import { muncul, getar } from "@/lib/gerak";
 import { OverlayBerhasil } from "@/components/Gerak";
@@ -58,9 +59,10 @@ type CatatanTersimpan = {
   jarak_m: number | null;
   waktu_absen: string | null;
 };
-type InfoMandiri = { aktif: boolean; radius_m: number; dibuka_pada: string };
+type InfoMandiri = { aktif: boolean; radius_m: number; dibuka_pada: string; berakhir_pada: string };
 
-const BATAS_MANDIRI_MS = 12 * 60 * 60 * 1000;
+const PILIHAN_DURASI = [5, 15, 30, 60];
+const DURASI_BAWAAN = 15;
 
 const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
   queryOptions({
@@ -71,7 +73,7 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
         supabase
           .from("sesi_absensi")
           .select(
-            "id, sesi_mandiri(aktif, radius_m, dibuka_pada), catatan_absensi(murid_id, status, cara, foto_path, jarak_m, waktu_absen)",
+            "id, sesi_mandiri(aktif, radius_m, dibuka_pada, berakhir_pada), catatan_absensi(murid_id, status, cara, foto_path, jarak_m, waktu_absen)",
           )
           .eq("pelajaran_id", pelajaranId)
           .eq("tanggal", tanggal)
@@ -90,7 +92,8 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
       for (const c of sesi.data?.catatan_absensi ?? []) tersimpan[c.murid_id] = c;
       const sm = satu(sesi.data?.sesi_mandiri);
       const mandiri: InfoMandiri | null = sm
-        ? { ...sm, aktif: sm.aktif && Date.now() - new Date(sm.dibuka_pada).getTime() < BATAS_MANDIRI_MS }
+        ? // Hanya tampilan; batas waktu ditegakkan server.
+          { ...sm, aktif: sm.aktif && Date.now() < new Date(sm.berakhir_pada).getTime() }
         : null;
       const izinnya: Record<string, StatusHadir> = {};
       for (const i of (izin.data ?? []) as { murid_id: string; jenis: StatusHadir }[]) izinnya[i.murid_id] = i.jenis;
@@ -228,6 +231,29 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
     return ada.data.id;
   }
 
+  function semuaHadir() {
+    const sebelum = status;
+    const diubahSebelum = new Set(diubah.current);
+    const { izin } = q.data!;
+    const baru = { ...status };
+    for (const m of murid) {
+      // Murid dengan surat izin/sakit yang disetujui tidak ikut diubah.
+      if (izin[m.murid_id]) continue;
+      baru[m.murid_id] = "hadir";
+      diubah.current.add(m.murid_id);
+    }
+    setStatus(baru);
+    toast.info("Semua ditandai hadir. Belum tersimpan.", {
+      action: {
+        label: "Batalkan",
+        onClick: () => {
+          diubah.current = diubahSebelum;
+          setStatus(sebelum);
+        },
+      },
+    });
+  }
+
   async function simpan() {
     setMenyimpan(true);
     try {
@@ -275,6 +301,10 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
           {sudahTersimpan ? "Sudah diisi" : "Belum diisi"}
         </span>
       </div>
+
+      <Button type="button" variant="outline" className="h-11 w-full" onClick={semuaHadir} disabled={menyimpan}>
+        Tandai semua hadir
+      </Button>
 
       <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
         {murid.map((m, i) => {
@@ -355,12 +385,15 @@ function PanelMandiri({
   const { user } = Route.useRouteContext();
   const [radius, setRadius] = useState<number>(mandiri?.radius_m ?? RADIUS_BAWAAN);
   const [proses, setProses] = useState<null | "buka" | "tutup">(null);
+  const [durasi, setDurasi] = useState(DURASI_BAWAAN);
+  const sisa = useSisaWaktu(mandiri ? new Date(mandiri.berakhir_pada).getTime() : 0);
 
   async function buka() {
     setProses("buka");
     try {
       const titik = await ambilLokasi();
       const sesiId = await pastikanSesi();
+      const dibuka = Date.now();
       const { error } = await supabase.from("sesi_mandiri").upsert(
         {
           sesi_id: sesiId,
@@ -368,13 +401,14 @@ function PanelMandiri({
           lokasi_lng: titik.lng,
           radius_m: radius,
           aktif: true,
-          dibuka_pada: new Date().toISOString(),
+          dibuka_pada: new Date(dibuka).toISOString(),
+          berakhir_pada: new Date(dibuka + durasi * 60_000).toISOString(),
           dibuka_oleh: user.id,
         },
         { onConflict: "sesi_id" },
       );
       if (error) throw error;
-      toast.success(`Absen mandiri dibuka (radius ${radius} m).`);
+      toast.success(`Absen mandiri dibuka ${durasi} menit (radius ${radius} m).`);
       if (titik.akurasi > radius) {
         toast.warning(`Lokasi Anda kurang akurat (±${Math.round(titik.akurasi)} m). Pertimbangkan radius lebih besar.`);
       }
@@ -419,6 +453,7 @@ function PanelMandiri({
             <p className="mt-1 text-sm font-semibold">
               {jumlahMandiri} dari {totalMurid} murid sudah absen sendiri
             </p>
+            <p className="text-sm font-semibold tabular-nums">{sisa > 0 ? `Sisa waktu ${formatSisa(sisa)}` : "Waktu habis"}</p>
           </div>
         </div>
         <Button variant="outline" className="h-11 w-full" onClick={tutup} disabled={proses !== null}>
@@ -456,6 +491,28 @@ function PanelMandiri({
               )}
             >
               {r} m
+            </Button>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label>Durasi</Label>
+        <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="Durasi absen mandiri">
+          {PILIHAN_DURASI.map((m) => (
+            <Button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={durasi === m}
+              onClick={() => setDurasi(m)}
+              className={cn(
+                "h-12 rounded-xl border px-1 text-sm font-bold transition-colors",
+                durasi === m
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "border-input bg-background text-muted-foreground hover:bg-muted",
+              )}
+            >
+              {m} mnt
             </Button>
           ))}
         </div>
