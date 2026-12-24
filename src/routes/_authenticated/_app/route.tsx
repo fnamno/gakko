@@ -1,3 +1,4 @@
+import { PantauPengumuman } from "@/components/PantauPengumuman";
 import { useRef } from "react";
 import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
@@ -100,7 +101,7 @@ function AppLayout() {
             animate={{ opacity: 1, x: 0 }}
             transition={TRANSISI_HALAMAN}
           >
-            <Outlet />
+            <><PantauPengumuman /><Outlet /></>
           </motion.div>
         </div>
         <nav className="fixed inset-x-3 z-40 flex items-center gap-1 rounded-full border bg-card/95 p-1.5 shadow-float backdrop-blur-xl md:hidden" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }} aria-label="Navigasi bawah">

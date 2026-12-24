@@ -4,6 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { DAFTAR_STATUS, LABEL_STATUS, ringkasStatus } from "@/lib/absensi";
 
+import { Angka, AngkaTugas, statistikQuery } from "@/components/StatistikTugas";
+
 export const Route = createFileRoute("/_authenticated/_app/anak")({ component: Anak });
 
 function Anak() {
@@ -22,16 +24,23 @@ function Anak() {
       }));
     },
   });
+  const tugas = useQuery(statistikQuery(user.id));
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4 pb-28">
-      <h1 className="text-2xl font-bold">Kehadiran anak</h1>
+      <h1 className="text-2xl font-bold">Anak saya</h1>
       {q.isPending && <p>Memuat…</p>}
       {q.isError && <p>Data gagal dimuat.</p>}
       {q.data?.length === 0 && <p>Belum ada anak yang terhubung. Hubungi admin.</p>}
       {q.data?.map((a) => (
-        <section key={a.id} className="rounded-2xl border bg-card p-4">
-          <h2 className="font-bold">{a.nama}</h2>
-          {DAFTAR_STATUS.map((s) => <p key={s}>{LABEL_STATUS[s]}: {a.ringkas[s]}</p>)}
+        <section key={a.id} className="space-y-3 rounded-3xl border bg-card p-4 shadow-card">
+          <div className="flex items-center gap-3">
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary text-2xl font-bold text-primary-foreground">{a.nama.charAt(0)}</span>
+            <h2 className="text-lg font-extrabold">{a.nama}</h2>
+          </div>
+          <h3 className="font-bold">Kehadiran</h3>
+          <Angka isi={DAFTAR_STATUS.map((s) => [LABEL_STATUS[s], a.ringkas[s]])} />
+          <h3 className="font-bold">Tugas</h3>
+          {tugas.isError ? <p>Statistik tugas gagal dimuat.</p> : <AngkaTugas s={tugas.data?.find((t) => t.murid_id === a.id)} />}
         </section>
       ))}
     </main>

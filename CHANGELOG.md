@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.3 (24 Desember 2026)
+
+- **Pengumuman:** dukungan lampiran gambar/file (`lampiran_path`), pemantauan pengumuman real-time (`PantauPengumuman`), dan perbaikan tampilan.
+- **Tugas:** statistik pengerjaan tugas (`StatistikTugas`) untuk murid, guru, dan orang tua; label pelajaran beserta nama guru (`label_pelajaran`).
+- **Upload & Berkas:** komponen `Berkas` terpadu untuk unggah dan pratinjau file/gambar.
+- **Perizinan lokasi:** komponen `Perizinan` untuk membantu penanganan izin lokasi/kamera.
+- **Tampilan & Navigasi:** penyempurnaan `KartuSambutan`, `pengaturan`, `anak`, `izin`, dan navigasi `route.tsx`.
+- Jalankan migrasi `20261226000000_lampiran_pengumuman.sql` dan `20261227000000_statistik_label.sql`.
+
 ## 0.2.0 (23 Desember 2026)
 
 - Peran baru: **Kepala Sekolah** (`kepala_sekolah`) dan **Waka Kesiswaan** (`kesiswaan`).

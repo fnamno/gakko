@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export type Kunci = "tema" | "latar-kartu" | "latar-halaman";
+export type Kunci = "tema" | "latar-kartu" | "posisi-kartu" | "warna";
 const pendengar = new Set<() => void>();
 const baca = (k: Kunci) => {
   try { return localStorage.getItem(`gakko:${k}`); } catch { return null; }
@@ -9,9 +9,17 @@ const baca = (k: Kunci) => {
 function pasang() {
   const el = document.documentElement;
   el.classList.toggle("dark", baca("tema") === "gelap");
-  const latar = baca("latar-halaman");
-  el.classList.toggle("ada-latar", !!latar);
-  el.style.setProperty("--latar", latar ? `url("${latar}")` : "none");
+  const warna = baca("warna");
+  const gelap = el.classList.contains("dark");
+  const nilai = warna && {
+    "--primary": `oklch(${gelap ? "0.7 0.15" : "0.5 0.18"} ${warna})`,
+    "--ring": `oklch(${gelap ? "0.7 0.15" : "0.5 0.18"} ${warna})`,
+    "--primary-soft": `oklch(${gelap ? "0.3 0.06" : "0.955 0.03"} ${warna})`,
+  };
+  for (const n of ["--primary", "--ring", "--primary-soft"] as const) {
+    if (nilai) el.style.setProperty(n, nilai[n]);
+    else el.style.removeProperty(n);
+  }
 }
 
 export function simpanTampilan(k: Kunci, v: string | null) {

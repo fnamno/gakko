@@ -3,6 +3,7 @@ import { useTampilan } from "@/lib/tampilan";
 
 export function KartuSambutan({ nama, peran, induk }: { nama: string; peran?: string; induk?: string }) {
   const latar = useTampilan("latar-kartu");
+  const posisi = useTampilan("posisi-kartu") ?? "50% 50%";
   const [kini, setKini] = useState<Date | null>(null);
   useEffect(() => {
     setKini(new Date());
@@ -11,8 +12,8 @@ export function KartuSambutan({ nama, peran, induk }: { nama: string; peran?: st
   }, []);
   return (
     <div
-      className="relative flex aspect-[2/1] min-h-52 flex-col justify-between overflow-hidden rounded-[2rem] bg-hero bg-cover bg-center p-6 text-white shadow-card"
-      style={latar ? { backgroundImage: `url("${latar}")` } : undefined}
+      className="relative flex aspect-[2/1] min-h-52 w-full flex-col justify-between overflow-hidden rounded-[2rem] bg-hero bg-cover bg-center p-6 text-white shadow-card"
+      style={latar ? { backgroundImage: `url("${latar}")`, backgroundPosition: posisi } : undefined}
     >
       <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/20 to-black/50" aria-hidden="true" />
       <div className="relative">

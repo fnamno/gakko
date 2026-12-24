@@ -9,6 +9,7 @@ import { akunSayaQuery } from "@/lib/akun-saya";
 import { tanggalHariIni } from "@/lib/absensi";
 import { buka, unggah } from "@/lib/lampiran";
 
+import { PilihFile } from "@/components/Berkas";
 export const Route = createFileRoute("/_authenticated/_app/izin")({ component: Izin });
 const db = supabase as unknown as SupabaseClient; // types.ts belum dibuat ulang
 const kotak = "min-h-12 w-full rounded-xl border bg-card px-3 py-2";
@@ -73,7 +74,7 @@ function Izin() {
             <label className="block text-sm">Mulai<input name="mulai" type="date" required defaultValue={tanggalHariIni()} className={kotak} /></label>
             <label className="block text-sm">Sampai<input name="selesai" type="date" required defaultValue={tanggalHariIni()} className={kotak} /></label>
             <textarea name="alasan" required placeholder="Alasan" aria-label="Alasan" className={kotak} />
-            <label className="block text-sm">Foto surat (opsional)<input name="file" type="file" accept="image/*,.pdf" className={kotak} /></label>
+            <div className="text-sm">Foto surat (opsional)<PilihFile name="file" label="Foto surat" accept="image/*,.pdf" className={kotak} /></div>
             <button className="min-h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground">{wali ? "Catat izin" : "Ajukan"}</button>
           </form>
         )}

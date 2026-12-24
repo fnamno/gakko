@@ -7,7 +7,11 @@ import { HapusDialog } from "@/components/HapusDialog";
 
 import { supabase } from "@/integrations/supabase/client";
 import { akunSayaQuery } from "@/lib/akun-saya";
-import { buka, unggah } from "@/lib/lampiran";
+import { unggah } from "@/lib/lampiran";
+
+import { PilihFile, Pratinjau } from "@/components/Berkas";
+import { StatistikTugas } from "@/components/StatistikTugas";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const Route = createFileRoute("/_authenticated/_app/tugas")({ component: Tugas });
 
@@ -17,16 +21,14 @@ const waktu = (s: string) => new Date(s).toLocaleString("id-ID", { dateStyle: "m
 
 function Isian({ judul, bantuan, children }: { judul: string; bantuan: string; children: ReactNode }) {
   return (
-    <label className="block space-y-1">
+    <div className="block space-y-1">
       <span className="font-semibold">{judul}</span>
       <span className="block text-sm text-muted-foreground">{bantuan}</span>
       {children}
-    </label>
+    </div>
   );
 }
 
-const Berkas = ({ path }: { path: string | null }) =>
-  path ? <button type="button" className="font-semibold text-primary underline" onClick={() => buka(path)}>Unduh lampiran</button> : null;
 
 function Tugas() {
   const { user } = Route.useRouteContext();
@@ -48,7 +50,7 @@ function Tugas() {
     refetchInterval: 60_000,
     queryFn: async () => {
       const [t, k] = await Promise.all([
-        supabase.from("tugas").select("id, judul, deskripsi, tenggat, terbit_pada, lampiran_path, pelajaran(nama)").order("tenggat"),
+        supabase.from("tugas").select("id, pelajaran_id, judul, deskripsi, tenggat, terbit_pada, lampiran_path, pelajaran(nama)").order("tenggat"),
         supabase.from("pengumpulan").select("tugas_id, pesan, lampiran_path, dikirim_pada, murid(profiles!murid_profile_id_fkey(nama_lengkap))"),
       ]);
       if (t.error || k.error) throw t.error ?? k.error;
@@ -64,6 +66,21 @@ function Tugas() {
       return data;
     },
   });
+
+  const [pilih, setPilih] = useState("");
+  const label = useQuery({
+    queryKey: ["tugas", "label", user.id],
+    enabled: guru || peran === "murid",
+    queryFn: async () => {
+      const { data, error } = await (supabase as unknown as SupabaseClient).rpc("label_pelajaran");
+      if (error) throw error;
+      return data as { id: string; nama: string; guru: string | null }[];
+    },
+  });
+  const namaLabel = (id: string) => {
+    const l = label.data?.find((x) => x.id === id);
+    return l && `${l.nama} · ${l.guru ?? "Tanpa guru"}`;
+  };
 
   async function kirim(e: FormEvent<HTMLFormElement>, simpan: (f: FormData, path: string | null) => Promise<void>) {
     e.preventDefault();
@@ -125,7 +142,7 @@ function Tugas() {
             <textarea name="deskripsi" rows={4} className={kotak} />
           </Isian>
           <Isian judul="4. Lampiran (opsional)" bantuan="Soal atau materi berupa foto atau file, maksimal 5 MB.">
-            <input name="file" type="file" className={kotak} />
+            <PilihFile name="file" className={kotak} />
           </Isian>
           <Isian judul="5. Jadwal kirim (opsional)" bantuan="Kosongkan untuk kirim sekarang. Isi tanggal dan jam agar murid baru melihatnya saat itu.">
             <input name="terbit" type="datetime-local" className={kotak} />
@@ -136,27 +153,35 @@ function Tugas() {
           <button disabled={sibuk} className={tombol}>Simpan tugas</button>
         </form>
       )}
+      {(guru || peran === "murid") && <StatistikTugas userId={user.id} guru={guru} />}
+      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Cari per pelajaran">
+        {[{ id: "" }, ...(label.data ?? [])].map((l) => (
+          <button key={l.id} type="button" aria-pressed={pilih === l.id} onClick={() => setPilih(l.id)} className="min-h-11 shrink-0 rounded-full border bg-card px-4 text-sm font-semibold aria-pressed:bg-primary aria-pressed:text-primary-foreground">
+            {l.id ? namaLabel(l.id) : "Semua"}
+          </button>
+        ))}
+      </div>
       {tugas.isError && <p>Tugas gagal dimuat.</p>}
       {tugas.data?.length === 0 && <p className="text-muted-foreground">Belum ada tugas.</p>}
-      {tugas.data?.map((t) => (
+      {tugas.data?.filter((t) => !pilih || t.pelajaran_id === pilih).map((t) => (
         <article key={t.id} className="space-y-2 rounded-2xl border bg-card p-4">
           <h2 className="font-bold">{t.judul}</h2>
-          <p className="text-sm text-muted-foreground">{t.pelajaran?.nama} · batas {t.tenggat}</p>
+          <p className="text-sm text-muted-foreground">{namaLabel(t.pelajaran_id) ?? t.pelajaran?.nama} · batas {t.tenggat}</p>
           {guru && new Date(t.terbit_pada) > new Date() && <p className="text-sm font-semibold text-primary">Terjadwal: {waktu(t.terbit_pada)}</p>}
           <p className="whitespace-pre-wrap">{t.deskripsi}</p>
-          <Berkas path={t.lampiran_path} />
+          <Pratinjau path={t.lampiran_path} />
           {guru && <p className="font-semibold">Sudah mengumpulkan: {t.kumpul.length}</p>}
           {t.kumpul.map((k, i) => (
             <div key={i} className="rounded-xl bg-muted p-3">
               <p className="text-sm font-semibold">{guru ? k.murid?.profiles?.nama_lengkap : "Jawaban terkirim"} · {waktu(k.dikirim_pada)}</p>
               <p className="whitespace-pre-wrap">{k.pesan}</p>
-              <Berkas path={k.lampiran_path} />
+              <Pratinjau path={k.lampiran_path} />
             </div>
           ))}
           {peran === "murid" && t.kumpul.length === 0 && (
             <form onSubmit={(e) => kumpulkan(e, t.id)} className="space-y-2">
               <textarea name="pesan" aria-label="Pesan jawaban" placeholder="Tulis jawaban atau pesan untuk guru" className={kotak} />
-              <input name="file" type="file" aria-label="File jawaban" className={kotak} />
+              <PilihFile name="file" label="File jawaban" className={kotak} />
               <button disabled={sibuk} className={tombol}>Kumpulkan</button>
             </form>
           )}

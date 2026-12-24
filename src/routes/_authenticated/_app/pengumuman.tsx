@@ -10,11 +10,13 @@ import { akunSayaQuery } from "@/lib/akun-saya";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { HapusDialog } from "@/components/HapusDialog";
 
+import { PilihFile, Pratinjau } from "@/components/Berkas";
+import { unggah } from "@/lib/lampiran";
 export const Route = createFileRoute("/_authenticated/_app/pengumuman")({ component: Pengumuman });
 
 const kotak = "min-h-12 w-full rounded-xl border bg-card px-3 py-2";
 // Tipe lokal sampai types.ts Supabase dibuat ulang.
-type Baris = { id: string; judul: string; isi: string; tanggal: string; wajib: boolean; jam: string | null; jam_selesai: string | null; dibuat_pada: string | null };
+type Baris = { id: string; judul: string; isi: string; tanggal: string; wajib: boolean; jam: string | null; jam_selesai: string | null; lampiran_path?: string | null; dibuat_pada: string | null };
 
 function sisaHari(tanggal: string) {
   const n = Math.round((new Date(`${tanggal}T00:00`).getTime() - new Date().setHours(0, 0, 0, 0)) / 86_400_000);
@@ -29,6 +31,7 @@ function Pengumuman() {
   const [hapus, setHapus] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ["pengumuman"],
+    refetchInterval: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("pengumuman").select("*").order("tanggal", { ascending: false });
       if (error) throw error;
@@ -39,7 +42,14 @@ function Pengumuman() {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
+    let foto: string | null;
+    try {
+      foto = await unggah(user.id, f.get("file"));
+    } catch (err) {
+      return void toast.error((err as Error).message);
+    }
     const { error } = await supabase.from("pengumuman").insert({
+      ...(foto && { lampiran_path: foto }),
       judul: String(f.get("judul")).trim(),
       isi: String(f.get("isi")).trim(),
       tanggal: String(f.get("tanggal")),
@@ -72,6 +82,7 @@ function Pengumuman() {
               <label className="text-sm">Jam selesai<input name="jam_selesai" type="time" className={kotak} /></label>
             </div>
             <label className="flex items-center gap-2"><input name="wajib" type="checkbox" /> Orang tua wajib hadir</label>
+            <div className="text-sm">Foto (opsional, misalnya lokasi)<PilihFile name="file" label="Foto pengumuman" accept="image/*" className={kotak} /></div>
             <button className="min-h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground">Umumkan</button>
           </form>
         )}
@@ -87,6 +98,7 @@ function Pengumuman() {
                 {p.jam && `, pukul ${p.jam.slice(0, 5)}`}{p.jam_selesai && `–${p.jam_selesai.slice(0, 5)}`}
               </p>
               <p className="whitespace-pre-wrap">{p.isi}</p>
+              <Pratinjau path={p.lampiran_path} unduh={false} />
               {p.dibuat_pada && <p className="mt-2 text-xs text-muted-foreground">Diumumkan {new Date(p.dibuat_pada).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}</p>}
               {kelola && <button type="button" onClick={() => setHapus(p.id)} className="mt-2 flex min-h-11 items-center gap-2 font-semibold text-destructive"><Trash2 className="size-4" /> Hapus</button>}
             </motion.article>
