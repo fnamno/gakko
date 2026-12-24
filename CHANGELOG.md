@@ -1,66 +1,121 @@
-# Changelog
+# Changelog — GAKKO
 
-## 0.2.4 (24 Desember 2026)
+Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
-- **Database & Performa:** menambahkan migrasi `20261229000000_pagination_agregat.sql` berisi RPC `cari_akun()`, `ringkasan_absensi()`, dan `jumlah_pengumpulan()` (`SECURITY INVOKER`), helper `ambilSemua()` & `ringkasanAbsensi()`, serta sinkronisasi `src/integrations/supabase/types.ts` (menghapus cast manual di `izin.tsx`).
+---
 
-## 0.2.35 (24 Desember 2026)
-
-- **Database:** menambahkan migrasi `20261228000000_indeks_performa.sql` berisi indeks performa (`murid`, `pelajaran`, `catatan_absensi`, `sesi_absensi`, `pengumpulan`, `pengajuan_izin`, `orang_tua_murid`) serta unique index `(nama, tahun_ajaran)` pada `kelas`.
-
-## 0.2.3 (24 Desember 2026)
-
-- **Pengumuman:** dukungan lampiran gambar/file (`lampiran_path`), pemantauan pengumuman real-time (`PantauPengumuman`), dan perbaikan tampilan.
-- **Tugas:** statistik pengerjaan tugas (`StatistikTugas`) untuk murid, guru, dan orang tua; label pelajaran beserta nama guru (`label_pelajaran`).
-- **Upload & Berkas:** komponen `Berkas` terpadu untuk unggah dan pratinjau file/gambar.
-- **Perizinan lokasi:** komponen `Perizinan` untuk membantu penanganan izin lokasi/kamera.
-- **Tampilan & Navigasi:** penyempurnaan `KartuSambutan`, `pengaturan`, `anak`, `izin`, dan navigasi `route.tsx`.
-- Jalankan migrasi `20261226000000_lampiran_pengumuman.sql` dan `20261227000000_statistik_label.sql`.
-
-## 0.2.0 (23 Desember 2026)
-
-- Peran baru: **Kepala Sekolah** (`kepala_sekolah`) dan **Waka Kesiswaan** (`kesiswaan`).
-- Halaman **Rekap Absensi** (`/rekap`): ringkasan kehadiran mingguan per kelas dan ekspor CSV (rekap & rincian).
-- Halaman **Izin & Sakit** (`/izin`): murid mengajukan surat izin/sakit dengan lampiran; wali kelas mencatat, menyetujui, atau menolak pengajuan.
-- Izin yang disetujui otomatis memperbarui catatan `alpa` yang sudah tersimpan pada rentang tanggal terkait.
-- Jalankan migrasi `20261225000000_izin_rekap.sql`.
-
-## 0.1.6 (23 Desember 2026)
-
-- Tampilan baru: navigasi bawah melayang berbentuk kapsul dengan animasi sliding, kartu sambutan, dan logo diperbarui.
-- Halaman **Pengaturan**: pilih tema terang/gelap serta latar kartu sambutan dan latar halaman.
-- Pengumuman: tambah jam mulai/selesai, waktu dibuat, dan fitur hapus pengumuman.
-- Tugas: guru dapat menghapus tugas dengan dialog konfirmasi.
-- Jalankan migrasi `20261224000000_hapus_waktu.sql`.
-- Menghapus bagian roadmap/rencana yang tidak lagi digunakan.
-
-## 0.1.5
-
-- Semua jendela muncul di tengah dengan animasi lebih halus.
-- Memperbaiki sisa bingkai kosong saat jendela ditutup.
-
-## 0.1.4
-
-- Admin dapat mengubah nama, nomor induk, dan anak pada akun orang tua.
-- Filter akun bisa digeser; dialog di tengah tanpa keyboard otomatis.
-
-## 0.1.3
-
-- Pengumuman acara untuk orang tua; menu tugas orang tua dihapus.
-- Tugas: lampiran, pengumpulan, jadwal kirim, petunjuk guru, dan penanda tugas baru di menu.
-- Perpindahan menu dipercepat.
-- Jalankan migrasi 20261223000000.
-
-## 0.1.2 (22 Desember 2026)
+## `0.2.4` — 24 Desember 2026
 
 ### Ditambahkan
-- Peran **Orang Tua**: admin membuat akunnya dan menghubungkannya ke satu anak.
-- Halaman **Anak**: rekap hadir, izin, sakit, dan alpa.
-- Fitur **Tugas**: guru memberi tugas; murid dan orang tua melihatnya.
-- Migrasi database untuk tabel `tugas` dan `orang_tua_murid` beserta aturan aksesnya (RLS).
+- Helper `ambilSemua()` (`src/lib/ambil-semua.ts`) dan `ringkasanAbsensi()` (`src/lib/ringkasan.ts`) untuk mengambil data melewati batas `max-rows` PostgREST.
+- Paket pengujian database (`src/test/db/pagination.db.test.ts`, `seed.sql`, `stub.sql`, `jalankan.sh`).
 
 ### Diubah
-- README ditulis ulang agar lebih ringkas.
+- Sinkronisasi `src/integrations/supabase/types.ts` untuk tabel `pengajuan_izin` serta RPC terkait, dan menghapus cast manual di `izin.tsx`.
+- Penyesuaian pagination dan agregat pada `admin-data.ts`, `admin.akun.tsx`, `admin.kelas.tsx`, `admin.pelajaran.tsx`, `anak.tsx`, `riwayat.tsx`, `tugas.tsx`, `KartuSambutan.tsx`, dan `StatistikTugas.tsx`.
 
-### Catatan
-- Migrasi belum diuji pada database.
+### Database
+- Jalankan migrasi [`20261229000000_pagination_agregat.sql`](./supabase/migrations/20261229000000_pagination_agregat.sql):
+  - RPC `cari_akun()`, `ringkasan_absensi()`, dan `jumlah_pengumpulan()` (`SECURITY INVOKER`).
+
+---
+
+## `0.2.35` — 24 Desember 2026
+
+### Database
+- Jalankan migrasi [`20261228000000_indeks_performa.sql`](./supabase/migrations/20261228000000_indeks_performa.sql):
+  - Menambahkan indeks performa pada `murid`, `pelajaran`, `catatan_absensi`, `sesi_absensi`, `pengumpulan`, `pengajuan_izin`, dan `orang_tua_murid`.
+  - Menambahkan unique index `(nama, tahun_ajaran)` pada tabel `kelas`.
+
+---
+
+## `0.2.3` — 24 Desember 2026
+
+### Ditambahkan
+- **Pengumuman:** dukungan lampiran gambar/file (`lampiran_path`) dan pemantauan real-time (`PantauPengumuman`).
+- **Tugas:** statistik pengerjaan tugas (`StatistikTugas`) untuk murid, guru, dan orang tua, serta label pelajaran beserta nama guru (`label_pelajaran`).
+- **Komponen baru:** `Berkas` (unggah & pratinjau file/gambar terpadu) dan `Perizinan` (penanganan izin lokasi & kamera).
+
+### Diubah
+- Penyempurnaan tampilan dan alur pada `KartuSambutan`, `pengaturan`, `anak`, `izin`, `pengumuman`, `tugas`, dan navigasi `route.tsx`.
+
+### Database
+- Jalankan migrasi [`20261226000000_lampiran_pengumuman.sql`](./supabase/migrations/20261226000000_lampiran_pengumuman.sql) (lampiran & realtime `pengumuman`).
+- Jalankan migrasi [`20261227000000_statistik_label.sql`](./supabase/migrations/20261227000000_statistik_label.sql) (RPC `statistik_tugas()` & `label_pelajaran()`).
+
+---
+
+## `0.2.0` — 23 Desember 2026
+
+### Ditambahkan
+- **Peran baru:** **Kepala Sekolah** (`kepala_sekolah`) dan **Waka Kesiswaan** (`kesiswaan`).
+- **Halaman `/rekap`:** ringkasan kehadiran mingguan per kelas beserta ekspor CSV (rekap & rincian).
+- **Halaman `/izin`:** murid dapat mengajukan surat izin/sakit dengan lampiran; wali kelas dapat mencatat, menyetujui, atau menolak pengajuan.
+- Otomatis memperbarui catatan `alpa` yang sudah tersimpan ketika pengajuan izin disetujui.
+
+### Database
+- Jalankan migrasi [`20261225000000_izin_rekap.sql`](./supabase/migrations/20261225000000_izin_rekap.sql).
+
+---
+
+## `0.1.6` — 23 Desember 2026
+
+### Ditambahkan
+- **Halaman Pengaturan (`/pengaturan`):** pilihan tema **Terang / Gelap** serta penggantian latar kartu sambutan dan latar halaman.
+- **Pengumuman:** kolom jam mulai, jam selesai, waktu dibuat, dan fitur hapus pengumuman.
+- **Tugas:** guru dapat menghapus tugas dengan dialog konfirmasi.
+
+### Diubah
+- Tampilan baru: navigasi bawah kapsul melayang dengan animasi sliding, kartu sambutan baru, dan pembaruan logo.
+- Menghapus bagian roadmap/rencana yang tidak lagi digunakan.
+
+### Database
+- Jalankan migrasi [`20261224000000_hapus_waktu.sql`](./supabase/migrations/20261224000000_hapus_waktu.sql).
+
+---
+
+## `0.1.5` — 22 Desember 2026
+
+### Diperbaiki
+- Semua dialog/jendela muncul di tengah dengan animasi lebih halus.
+- Menghilangkan sisa bingkai kosong saat dialog ditutup.
+
+---
+
+## `0.1.4` — 22 Desember 2026
+
+### Ditambahkan
+- Admin dapat mengubah nama, nomor induk, dan anak pada akun orang tua.
+
+### Diubah
+- Filter akun dapat digeser secara horizontal; dialog tampil di tengah tanpa memicu keyboard otomatis.
+
+---
+
+## `0.1.3` — 22 Desember 2026
+
+### Ditambahkan
+- **Pengumuman acara** untuk orang tua.
+- **Tugas:** dukungan lampiran, pengumpulan tugas murid, jadwal kirim (`terbit_pada`), petunjuk guru, dan penanda tugas baru di menu.
+
+### Diubah
+- Perpindahan menu dipercepat.
+- Menu tugas untuk peran orang tua dihapus.
+
+### Database
+- Jalankan migrasi [`20261223000000_pengumuman_pengumpulan.sql`](./supabase/migrations/20261223000000_pengumuman_pengumpulan.sql).
+
+---
+
+## `0.1.2` — 22 Desember 2026
+
+### Ditambahkan
+- Peran **Orang Tua**: admin membuat akun dan menautkannya ke satu anak.
+- Halaman **Anak (`/anak`)**: rekap hadir, izin, sakit, dan alpa.
+- Fitur **Tugas (`/tugas`)**: guru memberi tugas; murid dan orang tua melihatnya.
+
+### Diubah
+- `README.md` ditulis ulang agar lebih ringkas.
+
+### Database
+- Jalankan migrasi [`20261222000000_orang_tua_tugas.sql`](./supabase/migrations/20261222000000_orang_tua_tugas.sql) (tabel `orang_tua_murid`, `tugas`, dan RLS).
