@@ -1,9 +1,12 @@
 # Changelog
 
+## 0.2.4 (24 Desember 2026)
+
+- **Database & Performa:** menambahkan migrasi `20261229000000_pagination_agregat.sql` berisi RPC `cari_akun()`, `ringkasan_absensi()`, dan `jumlah_pengumpulan()` (`SECURITY INVOKER`), helper `ambilSemua()` & `ringkasanAbsensi()`, serta sinkronisasi `src/integrations/supabase/types.ts` (menghapus cast manual di `izin.tsx`).
+
 ## 0.2.35 (24 Desember 2026)
 
 - **Database:** menambahkan migrasi `20261228000000_indeks_performa.sql` berisi indeks performa (`murid`, `pelajaran`, `catatan_absensi`, `sesi_absensi`, `pengumpulan`, `pengajuan_izin`, `orang_tua_murid`) serta unique index `(nama, tahun_ajaran)` pada `kelas`.
-- **Database & Performa:** menambahkan migrasi `20261229000000_pagination_agregat.sql` berisi RPC `cari_akun()`, `ringkasan_absensi()`, dan `jumlah_pengumpulan()` (`SECURITY INVOKER`), helper `ambilSemua()` & `ringkasanAbsensi()`, serta sinkronisasi `src/integrations/supabase/types.ts` (menghapus cast manual di `izin.tsx`).
 
 ## 0.2.3 (24 Desember 2026)
 
