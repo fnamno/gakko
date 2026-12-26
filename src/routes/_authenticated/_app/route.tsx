@@ -46,10 +46,10 @@ function AppLayout() {
     enabled: data.peran === "murid",
     refetchInterval: 60_000,
     queryFn: async () => {
-      const [t, k] = await Promise.all([supabase.from("tugas").select("id"), supabase.from("pengumpulan").select("tugas_id")]);
-      if (t.error || k.error) throw t.error ?? k.error;
-      const sudah = new Set(k.data.map((x) => x.tugas_id));
-      return t.data.filter((x) => !sudah.has(x.id)).length;
+      // Satu nilai agregat (mengikuti RLS): tugas terlihat yang belum punya jawaban murid ini.
+      const { data: jumlah, error } = await supabase.rpc("jumlah_pengumpulan");
+      if (error) throw error;
+      return (jumlah as { jumlah: number }[]).filter((x) => x.jumlah === 0).length;
     },
   }).data;
   const dasar = data.peran ? MENU[data.peran] : [BERANDA, ATUR];

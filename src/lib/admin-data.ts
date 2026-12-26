@@ -68,14 +68,17 @@ export type Kelas = {
 export const daftarKelasQuery = queryOptions({
   queryKey: ["admin", "kelas"],
   queryFn: async (): Promise<Kelas[]> => {
-    const { data, error } = await supabase
-      .from("kelas")
-      .select(
-        "id, nama, tahun_ajaran, wali_kelas_id, wali:profiles!kelas_wali_kelas_id_fkey(nama_lengkap), murid(count)",
-      )
-      .order("tahun_ajaran", { ascending: false })
-      .order("nama");
-    if (error) throw error;
+    const data = await ambilSemua((dari, sampai) =>
+      supabase
+        .from("kelas")
+        .select(
+          "id, nama, tahun_ajaran, wali_kelas_id, wali:profiles!kelas_wali_kelas_id_fkey(nama_lengkap), murid(count)",
+        )
+        .order("tahun_ajaran", { ascending: false })
+        .order("nama")
+        .order("id")
+        .range(dari, sampai),
+    );
     return data.map((k) => ({
       id: k.id,
       nama: k.nama,
@@ -99,11 +102,14 @@ export type Pelajaran = {
 export const daftarPelajaranQuery = queryOptions({
   queryKey: ["admin", "pelajaran"],
   queryFn: async (): Promise<Pelajaran[]> => {
-    const { data, error } = await supabase
-      .from("pelajaran")
-      .select("id, nama, kelas_id, guru_id, kelas(nama, tahun_ajaran), guru:profiles!pelajaran_guru_id_fkey(nama_lengkap)")
-      .order("nama");
-    if (error) throw error;
+    const data = await ambilSemua((dari, sampai) =>
+      supabase
+        .from("pelajaran")
+        .select("id, nama, kelas_id, guru_id, kelas(nama, tahun_ajaran), guru:profiles!pelajaran_guru_id_fkey(nama_lengkap)")
+        .order("nama")
+        .order("id")
+        .range(dari, sampai),
+    );
     return data.map((p) => {
       const k = satu(p.kelas);
       return {

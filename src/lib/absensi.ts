@@ -51,3 +51,16 @@ export function formatTanggal(iso: string): string {
     year: "numeric",
   });
 }
+
+/**
+ * Memilah murid saat guru menyimpan:
+ * - timpa: diubah guru, menimpa catatan yang ada.
+ * - isi: belum punya catatan saat halaman dimuat; hanya disisipkan, tidak pernah menimpa.
+ * Baris tersimpan yang tidak diubah tidak dikirim sama sekali.
+ */
+export function pilahSimpan(muridIds: string[], diubah: Set<string>, tersimpan: Record<string, unknown>) {
+  return {
+    timpa: muridIds.filter((id) => diubah.has(id)),
+    isi: muridIds.filter((id) => !diubah.has(id) && !(id in tersimpan)),
+  };
+}

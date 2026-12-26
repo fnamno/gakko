@@ -4,6 +4,19 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.2.55` — 26 Desember 2026
+
+### Ditambahkan
+- Helper `pilahSimpan()` di `src/lib/absensi.ts` beserta unit test `src/test/pilah-simpan.test.ts`.
+- Pengujian DB pada `src/test/db/mandiri.db.test.ts` untuk memastikan simpan guru dengan `ignoreDuplicates: true` tidak menimpa catatan absen mandiri.
+
+### Diperbaiki
+- **Simpan absensi guru (`absensi.tsx`):** hanya baris yang diubah yang menimpa catatan tersimpan, sedangkan baris baru memakai `ignoreDuplicates: true` agar tidak menimpa absen mandiri yang masuk bersamaan.
+- **Pagination admin (`admin-data.ts`):** `daftarKelasQuery` dan `daftarPelajaranQuery` kini memakai `ambilSemua()` agar tidak terpotong batas `max-rows`.
+- **Penanda tugas baru (`route.tsx`):** menggunakan RPC `jumlah_pengumpulan()` yang mengikuti RLS dan lebih ringan.
+
+---
+
 ## `0.2.50` — 24 Desember 2026
 
 ### Ditambahkan

@@ -9,6 +9,7 @@ import {
   DAFTAR_STATUS,
   LABEL_STATUS,
   WARNA_STATUS,
+  pilahSimpan,
   ringkasStatus,
   tanggalHariIni,
   type StatusHadir,
@@ -259,16 +260,18 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
     try {
       const id = await pastikanSesi();
       const sekarang = new Date().toISOString();
-      const { error } = await supabase.from("catatan_absensi").upsert(
-        murid.map((m) => ({
-          sesi_id: id,
-          murid_id: m.murid_id,
-          status: status[m.murid_id] ?? "hadir",
-          updated_at: sekarang,
-        })),
-        { onConflict: "sesi_id,murid_id" },
-      );
-      if (error) throw error;
+      // Saat sesi baru (sesiId null), semua murid masuk "isi" atau "timpa".
+      const { timpa, isi } = pilahSimpan(murid.map((m) => m.murid_id), diubah.current, tersimpan);
+      const kirim = async (ids: string[], ignoreDuplicates: boolean) => {
+        if (!ids.length) return;
+        const { error } = await supabase.from("catatan_absensi").upsert(
+          ids.map((murid_id) => ({ sesi_id: id, murid_id, status: status[murid_id] ?? "hadir", updated_at: sekarang })),
+          { onConflict: "sesi_id,murid_id", ignoreDuplicates },
+        );
+        if (error) throw error;
+      };
+      await kirim(timpa, false);
+      await kirim(isi, true);
       diubah.current.clear();
       toast.success("Absensi tersimpan.");
       setBerhasil(Date.now());

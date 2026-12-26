@@ -161,6 +161,20 @@ describe.skipIf(!URL_UJI)("absen_mandiri", () => {
     ]);
   });
 
+  test("simpan guru dengan ignoreDuplicates tidak menimpa absen mandiri", async () => {
+    await buka(3, 15);
+    expect(await absen(1000004, 3)).toBe("ok");
+    sebagai(1);
+    const m = (await h.c.from("murid").select("id").eq("profile_id", uid(1000004))).data![0] as { id: string };
+    sebagai(3);
+    const { error } = await h.c
+      .from("catatan_absensi")
+      .upsert([{ sesi_id: sesi(3), murid_id: m.id, status: "alpa" }], { onConflict: "sesi_id,murid_id", ignoreDuplicates: true });
+    expect(error).toBeNull();
+    const r = await h.c.from("catatan_absensi").select("status, cara").eq("sesi_id", sesi(3)).eq("murid_id", m.id);
+    expect(r.data).toEqual([{ status: "hadir", cara: "mandiri" }]);
+  });
+
   test("daftar sesi murid hanya yang masih berlaku, beserta sisa waktu", async () => {
     sebagai(1000003);
     const d = (await h.c.rpc("sesi_mandiri_saya")).data as {

@@ -2,7 +2,7 @@
 
 Aplikasi web absensi digital *mobile-first* untuk satu sekolah, dirancang ringkas, cepat, dan nyaman digunakan di HP maupun desktop.
 
-**Versi:** `0.2.50` · [Riwayat Perubahan](./CHANGELOG.md)
+**Versi:** `0.2.55` · [Riwayat Perubahan](./CHANGELOG.md)
 
 ---
 
