@@ -549,6 +549,10 @@ export type Database = {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number }
         Returns: number
       }
+      klaim_admin_pertama: {
+        Args: { _user_id: string }
+        Returns: boolean
+      }
       jumlah_pengumpulan: { Args: Record<PropertyKey, never>; Returns: Json }
       kelas_murid_saya: { Args: { _user_id: string }; Returns: string }
       kelas_of_pelajaran: { Args: { _pelajaran_id: string }; Returns: string }

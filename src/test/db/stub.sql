@@ -14,3 +14,4 @@ create function storage.foldername(n text) returns text[] language sql as $$ sel
 create publication supabase_realtime;
 grant usage on schema auth, public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to authenticated, service_role;
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;

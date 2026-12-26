@@ -43,13 +43,18 @@ export const buatAdminPertama = createServerFn({ method: "POST" })
       return { ok: false as const, pesan: "Akun tidak dapat dibuat. Periksa isian Anda." };
     }
 
-    const { error: peranError } = await supabaseAdmin
-      .from("user_roles")
-      .insert({ user_id: dibuat.user.id, role: "admin" });
-    if (peranError) {
-      console.error(peranError);
-      await supabaseAdmin.auth.admin.deleteUser(dibuat.user.id);
-      return { ok: false as const, pesan: "Peran admin gagal disimpan. Coba lagi." };
+    // Cek dan insert dilakukan atomik di database; cek di atas hanya jalan pintas.
+    const { data: berhasil, error: peranError } = await supabaseAdmin.rpc("klaim_admin_pertama", {
+      _user_id: dibuat.user.id,
+    });
+    if (peranError || !berhasil) {
+      if (peranError) console.error(peranError);
+      const { error: hapusError } = await supabaseAdmin.auth.admin.deleteUser(dibuat.user.id);
+      if (hapusError) console.error(hapusError);
+      return {
+        ok: false as const,
+        pesan: peranError ? "Peran admin gagal disimpan. Coba lagi." : "Admin sekolah sudah ada. Silakan masuk.",
+      };
     }
 
     return { ok: true as const, nomor_induk: nomor };

@@ -4,6 +4,21 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.2.60` — 26 Desember 2026
+
+### Ditambahkan
+- Pengujian database klaim admin pertama (`src/test/db/klaim.db.test.ts`, `klaim.seed.sql`, dan pembaruan `stub.sql`).
+
+### Diubah
+- **Klaim admin pertama (`admin-pertama.functions.ts`):** proses pengecekan dan penyimpanan peran `admin` kini menggunakan RPC `klaim_admin_pertama()` yang berjalan atomik di database, disertai penghapusan akun auth bila gagal.
+- Sinkronisasi `src/integrations/supabase/types.ts` untuk fungsi `klaim_admin_pertama`.
+
+### Database
+- Jalankan migrasi [`20270101000000_klaim_admin_pertama.sql`](./supabase/migrations/20270101000000_klaim_admin_pertama.sql):
+  - Fungsi `klaim_admin_pertama(_user_id)` dengan `pg_advisory_xact_lock` (khusus `service_role`) untuk mencegah race condition pembuatan admin pertama.
+
+---
+
 ## `0.2.55` — 26 Desember 2026
 
 ### Ditambahkan

@@ -2,7 +2,7 @@
 
 Aplikasi web absensi digital *mobile-first* untuk satu sekolah, dirancang ringkas, cepat, dan nyaman digunakan di HP maupun desktop.
 
-**Versi:** `0.2.55` · [Riwayat Perubahan](./CHANGELOG.md)
+**Versi:** `0.2.60` · [Riwayat Perubahan](./CHANGELOG.md)
 
 ---
 
@@ -111,6 +111,7 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
 | **9** | [`20261229000000_pagination_agregat.sql`](./supabase/migrations/20261229000000_pagination_agregat.sql) | RPC agregat & pencarian (`cari_akun`, `ringkasan_absensi`, `jumlah_pengumpulan`) dengan `SECURITY INVOKER` untuk menghindari batas `max-rows` PostgREST. |
 | **10** | [`20261230000000_rekap_pekan.sql`](./supabase/migrations/20261230000000_rekap_pekan.sql) | RPC `rekap_pekan()` (`SECURITY INVOKER`) untuk agregasi rekap mingguan di database tanpa terpotong `max-rows`. |
 | **11** | [`20261231000000_absen_mandiri_ketat.sql`](./supabase/migrations/20261231000000_absen_mandiri_ketat.sql) | Batas waktu `berakhir_pada` + trigger server `sesi_mandiri`, pembaruan `sesi_mandiri_saya()`, dan validasi ketat foto/duplikasi pada `absen_mandiri()`. |
+| **12** | [`20270101000000_klaim_admin_pertama.sql`](./supabase/migrations/20270101000000_klaim_admin_pertama.sql) | RPC `klaim_admin_pertama()` (`service_role` only, `pg_advisory_xact_lock`) untuk klaim akun admin pertama secara atomik. |
 
 ### Cara Menjalankan Migrasi
 
@@ -128,10 +129,11 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
    - **#9** `20261229000000_pagination_agregat.sql`
    - **#10** `20261230000000_rekap_pekan.sql`
    - **#11** `20261231000000_absen_mandiri_ketat.sql`
+   - **#12** `20270101000000_klaim_admin_pertama.sql`
 
 > **Sudah punya database lama?**
-> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → #3 → #4 → #5 → #6 → #7 → #8 → #9 → #10 → #11**).
-> - Jika Anda memperbarui dari versi **0.2.45**, cukup jalankan **#11** (`20261231000000_absen_mandiri_ketat.sql`).
+> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → #3 → #4 → #5 → #6 → #7 → #8 → #9 → #10 → #11 → #12**).
+> - Jika Anda memperbarui dari versi **0.2.55**, cukup jalankan **#12** (`20270101000000_klaim_admin_pertama.sql`).
 
 #### Opsi B: Lewat Supabase CLI
 Jika Anda sudah menginstal dan menautkan proyek dengan Supabase CLI:
@@ -182,7 +184,7 @@ gakko/
 │   └── tema.css             # Pengaturan tema terang/gelap & latar kustom
 ├── supabase/
 │   ├── config.toml          # Konfigurasi proyek Supabase
-│   └── migrations/          # 11 file migrasi SQL berurutan
+│   └── migrations/          # 12 file migrasi SQL berurutan
 ├── .env.example             # Template variabel lingkungan
 ├── CHANGELOG.md             # Riwayat perubahan versi
 └── package.json
