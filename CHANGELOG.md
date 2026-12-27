@@ -4,6 +4,22 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.3.20` — 27 Desember 2026
+
+### Ditambahkan
+- **Status absensi baru:** `terlambat` dan `pulang_awal` pada enum `status_hadir`, token warna tema (`styles.css`), label & ringkasan (`absensi.ts`, `ringkasan.ts`), serta tampilan di `absensi.tsx`, `riwayat.tsx`, `anak.tsx`, dan `rekap.tsx`.
+- Pembaruan unit test & pengujian DB (`absensi.test.ts`, `pagination.db.test.ts`, `rekap.db.test.ts`, `rekap.seed.sql`, `riwayat.db.test.ts`, `seed.sql`).
+
+### Diubah
+- Sinkronisasi `src/integrations/supabase/types.ts` untuk enum `status_hadir` dan nilai balik `ringkasan_absensi()`.
+
+### Database
+- Jalankan berurutan (dalam dua query terpisah):
+  1. [`20270103000000_status_terlambat_pulang_awal.sql`](./supabase/migrations/20270103000000_status_terlambat_pulang_awal.sql) — menambahkan nilai enum `terlambat` dan `pulang_awal`.
+  2. [`20270103000001_agregat_status_baru.sql`](./supabase/migrations/20270103000001_agregat_status_baru.sql) — memperbarui RPC `ringkasan_absensi()` dan `rekap_pekan()`.
+
+---
+
 ## `0.3.10` — 27 Desember 2026
 
 ### Ditambahkan

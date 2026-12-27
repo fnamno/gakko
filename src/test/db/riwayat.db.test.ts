@@ -62,10 +62,16 @@ describe.skipIf(!URL_UJI)("riwayat perubahan absensi", () => {
     expect(await riwayat()).toEqual([]);
     await simpan("hadir");
     await simpan("hadir");
-    await simpan("sakit");
+    await simpan("terlambat");
+    await simpan("pulang_awal");
     expect(await riwayat()).toEqual([
       { status_lama: "alpa", status_baru: "hadir", diubah_oleh: uid(3) },
-      { status_lama: "hadir", status_baru: "sakit", diubah_oleh: uid(3) },
+      { status_lama: "hadir", status_baru: "terlambat", diubah_oleh: uid(3) },
+      {
+        status_lama: "terlambat",
+        status_baru: "pulang_awal",
+        diubah_oleh: uid(3),
+      },
     ]);
   });
 
@@ -103,11 +109,12 @@ describe.skipIf(!URL_UJI)("riwayat perubahan absensi", () => {
   test("guru pengampu, wali kelas, pimpinan, dan admin boleh membaca, beserta nama pengubah", async () => {
     for (const n of [3, 4, 5, 1]) {
       sebagai(n);
-      expect(await riwayat()).toHaveLength(2);
+      expect(await riwayat()).toHaveLength(3);
       const r = (
         await h.c.rpc("riwayat_absensi", { _sesi_id: SESI, _murid_id: murid })
       ).data as { nama_pengubah: string }[];
       expect(r.map((x) => x.nama_pengubah)).toEqual([
+        "Staf 0000003",
         "Staf 0000003",
         "Staf 0000003",
       ]);
@@ -147,6 +154,6 @@ describe.skipIf(!URL_UJI)("riwayat perubahan absensi", () => {
     expect([
       d.catatan_absensi.length,
       d.riwayat_perubahan_absensi.length,
-    ]).toEqual([1, 2]);
+    ]).toEqual([1, 3]);
   });
 });

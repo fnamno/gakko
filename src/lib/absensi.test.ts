@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { ringkasStatus, tanggalHariIni } from "./absensi";
+import { DAFTAR_STATUS, ringkasStatus, tanggalHariIni } from "./absensi";
 
 describe("absensi", () => {
-  it("menghitung jumlah hadir/izin/sakit/alpa", () => {
-    expect(ringkasStatus(["hadir", "hadir", "alpa", "sakit"])).toEqual({ hadir: 2, izin: 0, sakit: 1, alpa: 1 });
+  it("menghitung tiap status, termasuk terlambat dan pulang awal", () => {
+    const r = ringkasStatus(["hadir", "hadir", "alpa", "sakit", "terlambat", "pulang_awal"]);
+    expect(r).toEqual({ hadir: 2, terlambat: 1, pulang_awal: 1, izin: 0, sakit: 1, alpa: 1 });
   });
 
-  it("tanpa catatan semua status bernilai 0", () => {
-    expect(ringkasStatus([])).toEqual({ hadir: 0, izin: 0, sakit: 0, alpa: 0 });
+  it("tanpa catatan semua status bernilai 0, dan semua status terdaftar", () => {
+    const r = ringkasStatus([]);
+    expect(Object.keys(r).sort()).toEqual([...DAFTAR_STATUS].sort());
+    expect(Object.values(r).every((n) => n === 0)).toBe(true);
   });
 
   it("tanggal hari ini memakai waktu perangkat, bukan UTC", () => {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Camera, MapPin, Save } from "lucide-react";
+import { Camera, Check, ChevronDown, MapPin, Save } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { punyaPeran } from "@/lib/sesi";
@@ -10,6 +10,7 @@ import {
   DAFTAR_STATUS,
   LABEL_STATUS,
   WARNA_STATUS,
+  WARNA_STATUS_LEMBUT,
   pilahSimpan,
   ringkasStatus,
   tanggalHariIni,
@@ -178,6 +179,7 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const [lihat, setLihat] = useState<BarisMurid | null>(null);
+  const [pilih, setPilih] = useState<BarisMurid | null>(null);
   const q = useQuery({
     ...lembarQuery(pelajaranId, kelasId, tanggal),
     // Saat absen mandiri dibuka, daftar diperbarui otomatis agar murid yang baru absen langsung terlihat.
@@ -312,6 +314,39 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
         Tandai semua hadir
       </Button>
 
+      <Dialog open={!!pilih} onOpenChange={(o) => !o && setPilih(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Status {pilih?.nama}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-2" role="radiogroup" aria-label={`Status ${pilih?.nama ?? ""}`}>
+            {DAFTAR_STATUS.map((s) => {
+              const aktif = !!pilih && status[pilih.murid_id] === s;
+              return (
+                <Button
+                  key={s}
+                  type="button"
+                  role="radio"
+                  aria-checked={aktif}
+                  onClick={() => {
+                    if (!pilih) return;
+                    const id = pilih.murid_id;
+                    diubah.current.add(id);
+                    setStatus((prev) => ({ ...prev, [id]: s }));
+                    getar(8);
+                    setPilih(null);
+                  }}
+                  className={cn("h-12 justify-between rounded-xl border px-4 text-base font-bold", aktif ? WARNA_STATUS[s] : WARNA_STATUS_LEMBUT[s])}
+                >
+                  {LABEL_STATUS[s]}
+                  {aktif && <Check className="size-5" aria-hidden="true" />}
+                </Button>
+              );
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <RiwayatAbsensi sesiId={q.data.sesiId} murid={lihat} tutup={() => setLihat(null)} />
 
       <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
@@ -319,7 +354,7 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
           const c = tersimpan[m.murid_id];
           const sendiri = c?.cara === "mandiri";
           return (
-            <motion.li {...muncul(i)} key={m.murid_id} className="space-y-3 px-4 py-5">
+            <motion.li {...muncul(i)} key={m.murid_id} className="px-4 py-4">
               <div className="flex items-center gap-3">
                 {sendiri && c.foto_path && <FotoMini path={c.foto_path} nama={m.nama} />}
                 <div className="min-w-0 flex-1">
@@ -346,29 +381,16 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
                     </p>
                   )}
                 </div>
-              </div>
-              <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={`Status ${m.nama}`}>
-                {DAFTAR_STATUS.map((s) => {
-                  const aktif = status[m.murid_id] === s;
-                  return (
-                    <Button
-                      key={s}
-                      type="button"
-                      role="radio"
-                      aria-checked={aktif}
-                      onClick={() => {
-                        diubah.current.add(m.murid_id);
-                        setStatus((prev) => ({ ...prev, [m.murid_id]: s }));
-                      }}
-                      className={cn(
-                        "h-12 rounded-xl border px-1 text-sm font-bold transition-colors",
-                        aktif ? WARNA_STATUS[s] : "border-input bg-background text-muted-foreground hover:bg-muted",
-                      )}
-                    >
-                      {LABEL_STATUS[s]}
-                    </Button>
-                  );
-                })}
+                <Button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-label={`Ubah status ${m.nama}, sekarang ${LABEL_STATUS[status[m.murid_id] ?? "hadir"]}`}
+                  onClick={() => setPilih(m)}
+                  className={cn("h-11 min-w-28 shrink-0 justify-between gap-1 rounded-xl border px-3 text-sm font-bold", WARNA_STATUS[status[m.murid_id] ?? "hadir"])}
+                >
+                  {LABEL_STATUS[status[m.murid_id] ?? "hadir"]}
+                  <ChevronDown className="size-4" aria-hidden="true" />
+                </Button>
               </div>
             </motion.li>
           );

@@ -639,7 +639,9 @@ export type Database = {
           hadir: number
           izin: number
           murid_id: string
+          pulang_awal: number
           sakit: number
+          terlambat: number
         }[]
       }
       riwayat_absensi: {
@@ -688,7 +690,7 @@ export type Database = {
         | "orang_tua"
         | "kepala_sekolah"
         | "kesiswaan"
-      status_hadir: "hadir" | "izin" | "sakit" | "alpa"
+      status_hadir: "hadir" | "izin" | "sakit" | "alpa" | "terlambat" | "pulang_awal"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -824,7 +826,7 @@ export const Constants = {
         "kepala_sekolah",
         "kesiswaan",
       ],
-      status_hadir: ["hadir", "izin", "sakit", "alpa"],
+      status_hadir: ["hadir", "izin", "sakit", "alpa", "terlambat", "pulang_awal"],
     },
   },
 } as const

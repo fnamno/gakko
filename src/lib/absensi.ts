@@ -2,10 +2,12 @@ import type { Database } from "@/integrations/supabase/types";
 
 export type StatusHadir = Database["public"]["Enums"]["status_hadir"];
 
-export const DAFTAR_STATUS: StatusHadir[] = ["hadir", "izin", "sakit", "alpa"];
+export const DAFTAR_STATUS: StatusHadir[] = ["hadir", "terlambat", "pulang_awal", "izin", "sakit", "alpa"];
 
 export const LABEL_STATUS: Record<StatusHadir, string> = {
   hadir: "Hadir",
+  terlambat: "Terlambat",
+  pulang_awal: "Pulang awal",
   izin: "Izin",
   sakit: "Sakit",
   alpa: "Alpa",
@@ -14,6 +16,8 @@ export const LABEL_STATUS: Record<StatusHadir, string> = {
 /** Kelas warna (token tema) untuk tiap status. */
 export const WARNA_STATUS: Record<StatusHadir, string> = {
   hadir: "bg-hadir text-hadir-foreground border-hadir",
+  terlambat: "bg-terlambat text-terlambat-foreground border-terlambat",
+  pulang_awal: "bg-pulang-awal text-pulang-awal-foreground border-pulang-awal",
   izin: "bg-izin text-izin-foreground border-izin",
   sakit: "bg-sakit text-sakit-foreground border-sakit",
   alpa: "bg-alpa text-alpa-foreground border-alpa",
@@ -22,6 +26,8 @@ export const WARNA_STATUS: Record<StatusHadir, string> = {
 /** Versi lembut (latar muda) untuk lencana dan kartu ringkasan. */
 export const WARNA_STATUS_LEMBUT: Record<StatusHadir, string> = {
   hadir: "bg-hadir-soft text-hadir-soft-foreground",
+  terlambat: "bg-terlambat-soft text-terlambat-soft-foreground",
+  pulang_awal: "bg-pulang-awal-soft text-pulang-awal-soft-foreground",
   izin: "bg-izin-soft text-izin-soft-foreground",
   sakit: "bg-sakit-soft text-sakit-soft-foreground",
   alpa: "bg-alpa-soft text-alpa-soft-foreground",
@@ -29,7 +35,7 @@ export const WARNA_STATUS_LEMBUT: Record<StatusHadir, string> = {
 
 /** Menghitung jumlah tiap status; status yang tidak muncul bernilai 0. */
 export function ringkasStatus(daftar: StatusHadir[]): Record<StatusHadir, number> {
-  const hasil: Record<StatusHadir, number> = { hadir: 0, izin: 0, sakit: 0, alpa: 0 };
+  const hasil: Record<StatusHadir, number> = { hadir: 0, terlambat: 0, pulang_awal: 0, izin: 0, sakit: 0, alpa: 0 };
   for (const s of daftar) hasil[s] += 1;
   return hasil;
 }

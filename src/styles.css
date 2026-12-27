@@ -97,6 +97,10 @@
   --color-terlambat-foreground: var(--status-terlambat-foreground);
   --color-terlambat-soft: var(--status-terlambat-soft);
   --color-terlambat-soft-foreground: var(--status-terlambat-soft-foreground);
+  --color-pulang-awal: var(--status-pulang-awal);
+  --color-pulang-awal-foreground: var(--status-pulang-awal-foreground);
+  --color-pulang-awal-soft: var(--status-pulang-awal-soft);
+  --color-pulang-awal-soft-foreground: var(--status-pulang-awal-soft-foreground);
 
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --shadow-soft: var(--elevation-soft);
@@ -168,6 +172,10 @@
   --status-terlambat-foreground: oklch(0.25 0.06 45);
   --status-terlambat-soft: oklch(0.955 0.045 60);
   --status-terlambat-soft-foreground: oklch(0.48 0.14 45);
+  --status-pulang-awal: oklch(0.54 0.19 305);
+  --status-pulang-awal-foreground: oklch(0.99 0.01 305);
+  --status-pulang-awal-soft: oklch(0.955 0.035 305);
+  --status-pulang-awal-soft-foreground: oklch(0.45 0.17 305);
 
   --gradient-hero: linear-gradient(140deg, oklch(0.46 0.21 278) 0%, oklch(0.42 0.19 285) 50%, oklch(0.5 0.12 205) 120%);
   --gradient-primary: linear-gradient(135deg, oklch(0.52 0.21 277), oklch(0.47 0.2 283));
@@ -235,6 +243,10 @@
   --status-terlambat-foreground: oklch(0.22 0.05 45);
   --status-terlambat-soft: oklch(0.32 0.07 55);
   --status-terlambat-soft-foreground: oklch(0.9 0.08 60);
+  --status-pulang-awal: oklch(0.72 0.15 305);
+  --status-pulang-awal-foreground: oklch(0.19 0.04 305);
+  --status-pulang-awal-soft: oklch(0.31 0.08 305);
+  --status-pulang-awal-soft-foreground: oklch(0.9 0.06 305);
   --gradient-hero: linear-gradient(140deg, oklch(0.34 0.15 278), oklch(0.3 0.13 285) 50%, oklch(0.38 0.09 205) 120%);
   --gradient-primary: linear-gradient(135deg, oklch(0.62 0.17 277), oklch(0.56 0.17 283));
   --elevation-soft: 0 2px 8px -2px oklch(0 0 0 / 40%);

@@ -15,7 +15,7 @@ insert into orang_tua_murid select '00000000-0000-0000-0000-000000000002', id fr
 insert into pelajaran(id,nama,kelas_id,guru_id) values ('22222222-2222-2222-2222-222222222222','Mat','11111111-1111-1111-1111-111111111111','00000000-0000-0000-0000-000000000003');
 insert into sesi_absensi(pelajaran_id,tanggal) select '22222222-2222-2222-2222-222222222222', date '2022-01-01'+i from generate_series(1,1500) i;
 insert into catatan_absensi(sesi_id,murid_id,status)
-  select s.id, o.murid_id, (case when s.n<=1200 then 'hadir' when s.n<=1350 then 'izin' when s.n<=1450 then 'sakit' else 'alpa' end)::status_hadir
+  select s.id, o.murid_id, (case when s.n<=1100 then 'hadir' when s.n<=1160 then 'terlambat' when s.n<=1200 then 'pulang_awal' when s.n<=1350 then 'izin' when s.n<=1450 then 'sakit' else 'alpa' end)::status_hadir
   from (select id, row_number() over (order by tanggal) n from sesi_absensi) s cross join orang_tua_murid o;
 insert into tugas(id,pelajaran_id,judul,tenggat) values
   ('33333333-3333-3333-3333-333333333333','22222222-2222-2222-2222-222222222222','T1','2027-01-01'),

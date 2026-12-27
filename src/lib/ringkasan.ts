@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { ringkasStatus, type StatusHadir } from "./absensi";
+import { DAFTAR_STATUS, ringkasStatus, type StatusHadir } from "./absensi";
 
 /** Total per status dihitung di database; murid tanpa catatan bernilai 0. */
 export async function ringkasanAbsensi(muridIds: string[]) {
@@ -10,6 +10,9 @@ export async function ringkasanAbsensi(muridIds: string[]) {
   const baris = data as ({ murid_id: string } & Record<StatusHadir, number>)[];
   return (id: string): Record<StatusHadir, number> => {
     const b = baris.find((x) => x.murid_id === id);
-    return b ? { hadir: b.hadir, izin: b.izin, sakit: b.sakit, alpa: b.alpa } : ringkasStatus([]);
+    // Mengikuti DAFTAR_STATUS agar status baru tidak hilang diam-diam dari total.
+    const hasil = ringkasStatus([]);
+    if (b) for (const s of DAFTAR_STATUS) hasil[s] = b[s];
+    return hasil;
   };
 }

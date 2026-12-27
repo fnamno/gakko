@@ -5,6 +5,6 @@ insert into pelajaran(nama,kelas_id,guru_id)
   select 'P'||i, k.id, case when k.nama='7A' then '00000000-0000-0000-0000-000000000003'::uuid end from kelas k, generate_series(1,8) i;
 insert into sesi_absensi(pelajaran_id,tanggal) select p.id, date '2026-12-14'+d from pelajaran p, generate_series(0,4) d where p.nama like 'P%';
 insert into catatan_absensi(sesi_id,murid_id,status)
-  select s.id, m.id, (array['hadir','hadir','hadir','izin','sakit','alpa'])[1 + (extract(day from s.tanggal)::int % 6)]::status_hadir
+  select s.id, m.id, (array['hadir','terlambat','pulang_awal','izin','sakit','alpa'])[1 + (row_number() over (partition by m.id order by s.id) % 6)]::status_hadir
   from sesi_absensi s join pelajaran p on p.id=s.pelajaran_id join murid m on m.kelas_id=p.kelas_id where s.tanggal >= '2026-12-14';
 analyze;

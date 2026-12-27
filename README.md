@@ -2,7 +2,7 @@
 
 Aplikasi web absensi digital *mobile-first* untuk satu sekolah, dirancang ringkas, cepat, dan nyaman digunakan di HP maupun desktop.
 
-**Versi:** `0.3.10` · [Riwayat Perubahan](./CHANGELOG.md)
+**Versi:** `0.3.20` · [Riwayat Perubahan](./CHANGELOG.md)
 
 ---
 
@@ -113,6 +113,8 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
 | **11** | [`20261231000000_absen_mandiri_ketat.sql`](./supabase/migrations/20261231000000_absen_mandiri_ketat.sql) | Batas waktu `berakhir_pada` + trigger server `sesi_mandiri`, pembaruan `sesi_mandiri_saya()`, dan validasi ketat foto/duplikasi pada `absen_mandiri()`. |
 | **12** | [`20270101000000_klaim_admin_pertama.sql`](./supabase/migrations/20270101000000_klaim_admin_pertama.sql) | RPC `klaim_admin_pertama()` (`service_role` only, `pg_advisory_xact_lock`) untuk klaim akun admin pertama secara atomik. |
 | **13** | [`20270102000000_riwayat_perubahan_absensi.sql`](./supabase/migrations/20270102000000_riwayat_perubahan_absensi.sql) | Tabel `riwayat_perubahan_absensi`, trigger `catatan_absensi_riwayat`, kebijakan RLS, dan RPC `riwayat_absensi()` untuk audit log perubahan status absensi. |
+| **14** | [`20270103000000_status_terlambat_pulang_awal.sql`](./supabase/migrations/20270103000000_status_terlambat_pulang_awal.sql) | Menambahkan nilai enum `terlambat` dan `pulang_awal` ke `status_hadir` *(wajib dijalankan terpisah sebelum #15)*. |
+| **15** | [`20270103000001_agregat_status_baru.sql`](./supabase/migrations/20270103000001_agregat_status_baru.sql) | Memperbarui RPC `ringkasan_absensi()` dan `rekap_pekan()` untuk menyertakan `terlambat` dan `pulang_awal`. |
 
 ### Cara Menjalankan Migrasi
 
@@ -132,10 +134,12 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
    - **#11** `20261231000000_absen_mandiri_ketat.sql`
    - **#12** `20270101000000_klaim_admin_pertama.sql`
    - **#13** `20270102000000_riwayat_perubahan_absensi.sql`
+   - **#14** `20270103000000_status_terlambat_pulang_awal.sql` *(jalankan terpisah sebelum #15)*
+   - **#15** `20270103000001_agregat_status_baru.sql`
 
 > **Sudah punya database lama?**
-> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → #3 → #4 → #5 → #6 → #7 → #8 → #9 → #10 → #11 → #12 → #13**).
-> - Jika Anda memperbarui dari versi **0.3.00**, cukup jalankan **#13** (`20270102000000_riwayat_perubahan_absensi.sql`).
+> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → … → #15**).
+> - Jika Anda memperbarui dari versi **0.3.10**, jalankan **#14** terlebih dahulu, lalu jalankan **#15** di query terpisah.
 
 #### Opsi B: Lewat Supabase CLI
 Jika Anda sudah menginstal dan menautkan proyek dengan Supabase CLI:
@@ -186,7 +190,7 @@ gakko/
 │   └── tema.css             # Pengaturan tema terang/gelap & latar kustom
 ├── supabase/
 │   ├── config.toml          # Konfigurasi proyek Supabase
-│   └── migrations/          # 13 file migrasi SQL berurutan
+│   └── migrations/          # 15 file migrasi SQL berurutan
 ├── .env.example             # Template variabel lingkungan
 ├── CHANGELOG.md             # Riwayat perubahan versi
 └── package.json

@@ -84,7 +84,7 @@ function RiwayatPage() {
     <main className="min-h-dvh bg-background">
       <HeaderHalaman judul="Riwayat kehadiran" />
       <section className="mx-auto max-w-md space-y-4 px-4 py-5">
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {DAFTAR_STATUS.map((s) => (
             <div key={s} className={cn("rounded-2xl px-2 py-4 text-center", WARNA_STATUS_LEMBUT[s])}>
               <p className="text-2xl font-extrabold"><AngkaNaik nilai={ringkas[s]} /></p>

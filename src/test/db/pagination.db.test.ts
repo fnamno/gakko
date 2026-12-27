@@ -51,8 +51,8 @@ const jumlah = async () =>
     jumlah: number;
   }[];
 const total = (x: { jumlah: number }[]) => x.reduce((a, b) => a + b.jumlah, 0);
-const KOSONG = { hadir: 0, izin: 0, sakit: 0, alpa: 0 };
-const PENUH = { hadir: 1200, izin: 150, sakit: 100, alpa: 50 };
+const KOSONG = { hadir: 0, terlambat: 0, pulang_awal: 0, izin: 0, sakit: 0, alpa: 0 };
+const PENUH = { hadir: 1100, terlambat: 60, pulang_awal: 40, izin: 150, sakit: 100, alpa: 50 };
 
 describe.skipIf(!URL_UJI)("pagination dan RPC", () => {
   test("halaman pertama, terakhir, dan di luar jangkauan", async () => {

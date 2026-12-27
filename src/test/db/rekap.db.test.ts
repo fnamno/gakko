@@ -1,5 +1,7 @@
 // Jalankan lewat src/test/db/jalankan.sh; dilewati pada `vitest run` biasa.
+import { execFile } from "node:child_process";
 import { createHmac } from "node:crypto";
+import { promisify } from "node:util";
 import { PostgrestClient } from "@supabase/postgrest-js";
 import { describe, expect, test, vi } from "vitest";
 
@@ -10,6 +12,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     rpc: (nama: string, arg: object) => h.c.rpc(nama, arg),
   },
 }));
+import { DAFTAR_STATUS, type StatusHadir } from "@/lib/absensi";
 import { ambilRincian, rekapQuery } from "@/routes/_authenticated/_app/rekap";
 
 const URL_UJI = process.env["UJI_POSTGREST_URL"] ?? "";
@@ -43,7 +46,7 @@ async function rekap(kelas?: string) {
   return data;
 }
 const jam = (d: Awaited<ReturnType<typeof rekap>>) =>
-  d.reduce((n, m) => n + m.hadir + m.izin + m.sakit + m.alpa, 0);
+  d.reduce((n, m) => n + DAFTAR_STATUS.reduce((t, s) => t + m[s], 0), 0);
 
 describe.skipIf(!URL_UJI)("rekap_pekan", () => {
   test("admin dan kesiswaan: semua murid dalam satu permintaan", async () => {
@@ -59,7 +62,7 @@ describe.skipIf(!URL_UJI)("rekap_pekan", () => {
     sebagai(1);
     const d = await rekap(KELAS_B);
     const rinci = (await ambilRincian("2026-12-14", "2026-12-20", KELAS_B)) as unknown as {
-      status: "hadir" | "izin" | "sakit" | "alpa";
+      status: StatusHadir;
       murid: { profiles: { nomor_induk: string } };
     }[];
     expect(rinci).toHaveLength(jam(d));
@@ -69,7 +72,7 @@ describe.skipIf(!URL_UJI)("rekap_pekan", () => {
       hitung.set(k, (hitung.get(k) ?? 0) + 1);
     }
     for (const m of d) {
-      for (const s of ["hadir", "izin", "sakit", "alpa"] as const) {
+      for (const s of DAFTAR_STATUS) {
         expect(m[s]).toBe(hitung.get(`${m.nomor_induk}:${s}`) ?? 0);
       }
     }
@@ -88,6 +91,14 @@ describe.skipIf(!URL_UJI)("rekap_pekan", () => {
     expect(wali.every((m) => m.kelas === "7B")).toBe(true);
     sebagai(1000001); // murid: hanya dirinya
     expect(await rekap()).toHaveLength(1);
+  });
+
+  test("status baru ikut terhitung dan DAFTAR_STATUS sama dengan enum database", async () => {
+    sebagai(1);
+    const d = await rekap();
+    for (const s of DAFTAR_STATUS) expect(d.reduce((n, m) => n + m[s], 0)).toBeGreaterThan(0);
+    const { stdout } = await promisify(execFile)("psql", ["-d", "gakko_uji", "-tAc", "select unnest(enum_range(null::status_hadir))"]);
+    expect(stdout.trim().split("\n").sort()).toEqual([...DAFTAR_STATUS].sort());
   });
 
   test("anon ditolak", async () => {
