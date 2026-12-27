@@ -4,6 +4,17 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.3.30` — 27 Desember 2026
+
+### Ditambahkan
+- **Rentang rekap fleksibel (`rentang.ts`, `rentang.test.ts`):** halaman `/rekap` kini mendukung preset **Hari ini**, **Pekan ini**, **Bulan ini**, rentang tanggal kustom (`Dari` – `Sampai`), serta muat bertahap (`50` murid per klik).
+
+### Diubah
+- **Konsistensi tema & komponen:** penyeragaman `HeaderHalaman`, `DaftarMemuat`, `Kosong`, `PesanGalat`, serta kartu dan tombol UI pada `anak.tsx`, `izin.tsx`, `pengumuman.tsx`, `rekap.tsx`, `tugas.tsx`, `beranda.tsx`, `admin.akun.tsx`, `StatistikTugas.tsx`, `NavBawah.tsx`, `route.tsx`, `__root.tsx`, dan `styles.css`.
+- **Vite dev server (`vite.config.ts`):** mengaktifkan `server: { host: true }` agar alamat `Local` dan `Network` sama-sama tersedia.
+
+---
+
 ## `0.3.20` — 27 Desember 2026
 
 ### Ditambahkan

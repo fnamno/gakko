@@ -186,41 +186,43 @@
 }
 
 .dark {
-  --background: oklch(0.16 0 0);
-  --foreground: oklch(0.96 0.01 270);
-  --card: oklch(0.23 0.035 272);
-  --card-foreground: oklch(0.96 0.01 270);
-  --popover: oklch(0.23 0.035 272);
-  --popover-foreground: oklch(0.96 0.01 270);
-  --primary: oklch(0.7 0.15 277);
-  --primary-foreground: oklch(0.18 0.03 272);
-  --primary-soft: oklch(0.3 0.06 277);
-  --secondary: oklch(0.3 0.06 277);
-  --secondary-foreground: oklch(0.92 0.04 277);
-  --muted: oklch(0.27 0.03 272);
-  --muted-foreground: oklch(0.74 0.03 270);
-  --accent: oklch(0.32 0.05 190);
+  color-scheme: dark; /* pemilih tanggal, daftar pilihan, dan gulir bawaan ikut gelap */
+  /* Permukaan berlapis: latar paling gelap, kartu dan popup makin terang */
+  --background: oklch(0.155 0.008 272);
+  --foreground: oklch(0.95 0.008 272);
+  --card: oklch(0.212 0.014 272);
+  --card-foreground: oklch(0.95 0.008 272);
+  --popover: oklch(0.245 0.016 272);
+  --popover-foreground: oklch(0.95 0.008 272);
+  --primary: oklch(0.74 0.14 280);
+  --primary-foreground: oklch(0.16 0.04 280);
+  --primary-soft: oklch(0.295 0.065 280);
+  --secondary: oklch(0.285 0.04 278);
+  --secondary-foreground: oklch(0.92 0.035 280);
+  --muted: oklch(0.262 0.014 272);
+  --muted-foreground: oklch(0.72 0.02 272);
+  --accent: oklch(0.3 0.05 190);
   --accent-foreground: oklch(0.9 0.06 190);
-  --teal: oklch(0.72 0.1 190);
+  --teal: oklch(0.78 0.11 190);
   --teal-foreground: oklch(0.18 0.03 200);
-  --destructive: oklch(0.68 0.18 25);
+  --destructive: oklch(0.7 0.17 25);
   --destructive-foreground: oklch(0.99 0.01 25);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.7 0.15 277);
-  --chart-1: oklch(0.7 0.15 277);
-  --chart-2: oklch(0.72 0.1 190);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.74 0.14 280);
+  --chart-1: oklch(0.74 0.14 280);
+  --chart-2: oklch(0.78 0.11 190);
   --chart-3: oklch(0.85 0.16 88);
-  --chart-4: oklch(0.68 0.18 25);
-  --chart-5: oklch(0.68 0.14 248);
-  --sidebar: oklch(0.23 0.035 272);
-  --sidebar-foreground: oklch(0.96 0.01 270);
-  --sidebar-primary: oklch(0.7 0.15 277);
-  --sidebar-primary-foreground: oklch(0.18 0.03 272);
-  --sidebar-accent: oklch(0.3 0.06 277);
-  --sidebar-accent-foreground: oklch(0.92 0.04 277);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.7 0.15 277);
+  --chart-4: oklch(0.7 0.17 25);
+  --chart-5: oklch(0.7 0.13 248);
+  --sidebar: oklch(0.212 0.014 272);
+  --sidebar-foreground: oklch(0.95 0.008 272);
+  --sidebar-primary: oklch(0.74 0.14 280);
+  --sidebar-primary-foreground: oklch(0.16 0.04 280);
+  --sidebar-accent: oklch(0.295 0.065 280);
+  --sidebar-accent-foreground: oklch(0.92 0.035 280);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.74 0.14 280);
   --brand-deep: oklch(0.3 0.12 278);
   --brand-deep-foreground: oklch(0.98 0.01 277);
   --status-hadir: oklch(0.65 0.14 155);
@@ -247,15 +249,24 @@
   --status-pulang-awal-foreground: oklch(0.19 0.04 305);
   --status-pulang-awal-soft: oklch(0.31 0.08 305);
   --status-pulang-awal-soft-foreground: oklch(0.9 0.06 305);
-  --gradient-hero: linear-gradient(140deg, oklch(0.34 0.15 278), oklch(0.3 0.13 285) 50%, oklch(0.38 0.09 205) 120%);
-  --gradient-primary: linear-gradient(135deg, oklch(0.62 0.17 277), oklch(0.56 0.17 283));
-  --elevation-soft: 0 2px 8px -2px oklch(0 0 0 / 40%);
-  --elevation-card: 0 10px 30px -14px oklch(0 0 0 / 60%);
-  --elevation-float: 0 12px 40px -12px oklch(0 0 0 / 70%);
-  --elevation-glow: 0 10px 24px -10px oklch(0.7 0.15 277 / 40%);
+  --gradient-hero: linear-gradient(140deg, oklch(0.36 0.15 280), oklch(0.27 0.11 292) 55%, oklch(0.36 0.09 205) 120%);
+  --gradient-primary: linear-gradient(135deg, oklch(0.6 0.18 280), oklch(0.52 0.19 290));
+  --elevation-soft: inset 0 1px 0 oklch(1 0 0 / 4%), 0 2px 8px -2px oklch(0 0 0 / 45%);
+  --elevation-card: inset 0 1px 0 oklch(1 0 0 / 5%), 0 14px 32px -18px oklch(0 0 0 / 75%);
+  --elevation-float: inset 0 1px 0 oklch(1 0 0 / 7%), 0 16px 44px -12px oklch(0 0 0 / 80%);
+  --elevation-glow: 0 10px 26px -10px oklch(0.6 0.18 280 / 55%);
 }
 
 @layer base {
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    border: 0;
+    border-radius: 0.6rem;
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 0.35rem 0.8rem;
+    font-weight: 700;
+  }
   * {
     border-color: var(--color-border);
   }

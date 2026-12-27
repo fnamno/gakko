@@ -7,6 +7,9 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { akunSayaQuery } from "@/lib/akun-saya";
+import { Kosong } from "@/components/Kosong";
+import { PesanGalat } from "@/components/PesanGalat";
+import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { HapusDialog } from "@/components/HapusDialog";
 
@@ -14,7 +17,7 @@ import { PilihFile, Pratinjau } from "@/components/Berkas";
 import { unggah } from "@/lib/lampiran";
 export const Route = createFileRoute("/_authenticated/_app/pengumuman")({ component: Pengumuman });
 
-const kotak = "min-h-12 w-full rounded-xl border bg-card px-3 py-2";
+const kotak = "min-h-12 w-full rounded-xl border border-input bg-card px-4 py-2.5 shadow-soft focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15";
 // Tipe lokal sampai types.ts Supabase dibuat ulang.
 type Baris = { id: string; judul: string; isi: string; tanggal: string; wajib: boolean; jam: string | null; jam_selesai: string | null; lampiran_path?: string | null; dibuat_pada: string | null };
 
@@ -73,7 +76,7 @@ function Pengumuman() {
       <HeaderHalaman judul="Pengumuman" />
       <div className="mx-auto max-w-2xl space-y-4 p-4">
         {kelola && (
-          <form onSubmit={simpan} className="space-y-2 rounded-2xl border bg-card p-4">
+          <form onSubmit={simpan} className="space-y-2 rounded-3xl border bg-card p-4 shadow-card">
             <input name="judul" required placeholder="Nama acara" aria-label="Nama acara" className={kotak} />
             <textarea name="isi" placeholder="Tempat dan keterangan" aria-label="Keterangan" className={kotak} />
             <label className="block text-sm">Tanggal<input name="tanggal" type="date" required className={kotak} /></label>
@@ -83,14 +86,15 @@ function Pengumuman() {
             </div>
             <label className="flex items-center gap-2"><input name="wajib" type="checkbox" /> Orang tua wajib hadir</label>
             <div className="text-sm">Foto (opsional, misalnya lokasi)<PilihFile name="file" label="Foto pengumuman" accept="image/*" className={kotak} /></div>
-            <button className="min-h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground">Umumkan</button>
+            <button className="min-h-12 w-full rounded-xl bg-gradient-primary font-semibold text-primary-foreground shadow-glow transition-transform active:scale-[0.97]">Umumkan</button>
           </form>
         )}
-        {q.isError && <p>Pengumuman gagal dimuat.</p>}
-        {q.data?.length === 0 && <p>Belum ada pengumuman.</p>}
+        {q.isError && <PesanGalat>Pengumuman gagal dimuat.</PesanGalat>}
+        {q.isPending && <DaftarMemuat baris={3} />}
+        {q.data?.length === 0 && <Kosong judul="Belum ada pengumuman" keterangan="Acara sekolah akan tampil di sini." />}
         <AnimatePresence initial={false}>
           {q.data?.map((p) => (
-            <motion.article layout key={p.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className="rounded-2xl border bg-card p-4">
+            <motion.article layout key={p.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className="rounded-3xl border bg-card p-4 shadow-card">
               <p className="text-sm font-semibold text-primary">{p.wajib ? "Wajib hadir" : "Boleh hadir"}, {sisaHari(p.tanggal).toLowerCase()}</p>
               <h2 className="font-bold">{p.judul}</h2>
               <p className="text-sm">

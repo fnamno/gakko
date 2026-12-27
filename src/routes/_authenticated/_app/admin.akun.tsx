@@ -14,6 +14,7 @@ import { LABEL_PERAN } from "@/lib/akun";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { TombolTambah } from "@/components/JudulHalaman";
 import { ImporAkunDialog } from "@/components/ImporAkunDialog";
+import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { PesanGalat } from "@/components/PesanGalat";
 import { motion } from "framer-motion";
 import { muncul } from "@/lib/gerak";
@@ -159,7 +160,7 @@ function AkunPage() {
       {q.isError ? (
         <PesanGalat>Daftar akun gagal dimuat.</PesanGalat>
       ) : q.isPending ? (
-        <p>Memuat…</p>
+        <DaftarMemuat />
       ) : tampil.length === 0 ? (
         <Kosong judul={kata || kelasId ? "Tidak ada yang cocok" : "Belum ada akun"} keterangan={kata || kelasId ? "Coba kata kunci atau kelas lain." : "Tekan “Tambah akun” untuk membuat akun guru atau murid."} />
       ) : (

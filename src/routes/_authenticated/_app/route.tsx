@@ -27,12 +27,13 @@ const BERANDA = { to: "/beranda", label: "Beranda", icon: Home } as const;
 const TUGAS = { to: "/tugas", label: "Tugas", icon: NotebookPen } as const;
 const INFO = { to: "/pengumuman", label: "Info", icon: Megaphone } as const;
 const ATUR = { to: "/pengaturan", label: "Pengaturan", icon: Settings } as const;
-const PIMPINAN = [BERANDA, { to: "/rekap", label: "Rekap", icon: History }, INFO, ATUR] as const;
+const REKAP = { to: "/rekap", label: "Rekap", icon: History } as const;
+const PIMPINAN = [BERANDA, REKAP, INFO, ATUR] as const;
 const MENU = {
   kepala_sekolah: PIMPINAN,
   kesiswaan: PIMPINAN,
-  admin: [BERANDA, { to: "/admin/akun", label: "Akun", icon: Users }, { to: "/admin/kelas", label: "Kelas", icon: School }, { to: "/admin/pelajaran", label: "Pelajaran", icon: BookOpen }, INFO, ATUR],
-  guru: [BERANDA, { to: "/absensi", label: "Absensi", icon: ClipboardCheck }, TUGAS, INFO, ATUR],
+  admin: [BERANDA, REKAP, { to: "/admin/akun", label: "Akun", icon: Users }, { to: "/admin/kelas", label: "Kelas", icon: School }, { to: "/admin/pelajaran", label: "Pelajaran", icon: BookOpen }, INFO, ATUR],
+  guru: [BERANDA, { to: "/absensi", label: "Absensi", icon: ClipboardCheck }, REKAP, TUGAS, INFO, ATUR],
   murid: [BERANDA, { to: "/absen-mandiri", label: "Absen", icon: Camera }, { to: "/riwayat", label: "Riwayat", icon: History }, TUGAS, ATUR],
   orang_tua: [BERANDA, { to: "/anak", label: "Anak", icon: Users }, INFO, ATUR],
 } as const;

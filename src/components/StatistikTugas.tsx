@@ -1,3 +1,4 @@
+import { PesanGalat } from "@/components/PesanGalat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -30,7 +31,7 @@ export const AngkaTugas = ({ s }: { s?: Statistik | undefined }) => (
 
 export function StatistikTugas({ userId, guru }: { userId: string; guru: boolean }) {
   const q = useQuery(statistikQuery(userId));
-  if (q.isError) return <p>Statistik tugas gagal dimuat.</p>;
+  if (q.isError) return <PesanGalat>Statistik tugas gagal dimuat.</PesanGalat>;
   if (!q.data?.length) return null;
   if (!guru) return <AngkaTugas s={q.data[0]} />;
   return (

@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
+import { Kosong } from "@/components/Kosong";
+import { PesanGalat } from "@/components/PesanGalat";
+import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { HapusDialog } from "@/components/HapusDialog";
 
@@ -15,8 +18,8 @@ import { StatistikTugas } from "@/components/StatistikTugas";
 
 export const Route = createFileRoute("/_authenticated/_app/tugas")({ component: Tugas });
 
-const kotak = "min-h-12 w-full rounded-xl border bg-card px-3 py-2";
-const tombol = "min-h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground disabled:opacity-50";
+const kotak = "min-h-12 w-full rounded-xl border border-input bg-card px-4 py-2.5 shadow-soft focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15";
+const tombol = "min-h-12 w-full rounded-xl bg-gradient-primary font-semibold text-primary-foreground shadow-glow transition-transform active:scale-[0.97] disabled:opacity-50";
 const waktu = (s: string) => new Date(s).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
 
 function Isian({ judul, bantuan, children }: { judul: string; bantuan: string; children: ReactNode }) {
@@ -136,7 +139,7 @@ function Tugas() {
       <HeaderHalaman judul="Tugas" />
       <div className="mx-auto max-w-2xl space-y-4 p-4">
       {guru && (
-        <form onSubmit={beri} className="space-y-4 rounded-2xl border bg-card p-4">
+        <form onSubmit={beri} className="space-y-4 rounded-3xl border bg-card p-4 shadow-card">
           <h2 className="font-bold">Buat tugas baru</h2>
           <Isian judul="1. Kelas dan pelajaran" bantuan="Hanya murid di kelas ini yang menerima tugas.">
             <select name="pelajaran_id" required className={kotak}>
@@ -169,10 +172,11 @@ function Tugas() {
           </button>
         ))}
       </div>
-      {tugas.isError && <p>Tugas gagal dimuat.</p>}
-      {tugas.data?.length === 0 && <p className="text-muted-foreground">Belum ada tugas.</p>}
+      {tugas.isError && <PesanGalat>Tugas gagal dimuat.</PesanGalat>}
+      {tugas.isLoading && <DaftarMemuat baris={3} />}
+      {tugas.data?.length === 0 && <Kosong judul="Belum ada tugas" keterangan="Tugas baru akan tampil di sini." />}
       {tugas.data?.filter((t) => !pilih || t.pelajaran_id === pilih).map((t) => (
-        <article key={t.id} className="space-y-2 rounded-2xl border bg-card p-4">
+        <article key={t.id} className="space-y-2 rounded-3xl border bg-card p-4 shadow-card">
           <h2 className="font-bold">{t.judul}</h2>
           <p className="text-sm text-muted-foreground">{namaLabel(t.pelajaran_id) ?? t.pelajaran?.nama} · batas {t.tenggat}</p>
           {guru && new Date(t.terbit_pada) > new Date() && <p className="text-sm font-semibold text-primary">Terjadwal: {waktu(t.terbit_pada)}</p>}

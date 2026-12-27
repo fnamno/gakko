@@ -3,6 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { Kosong } from "@/components/Kosong";
+import { PesanGalat } from "@/components/PesanGalat";
+import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { akunSayaQuery } from "@/lib/akun-saya";
 import { tanggalHariIni } from "@/lib/absensi";
@@ -10,7 +13,7 @@ import { buka, unggah } from "@/lib/lampiran";
 
 import { PilihFile } from "@/components/Berkas";
 export const Route = createFileRoute("/_authenticated/_app/izin")({ component: Izin });
-const kotak = "min-h-12 w-full rounded-xl border bg-card px-3 py-2";
+const kotak = "min-h-12 w-full rounded-xl border border-input bg-card px-4 py-2.5 shadow-soft focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15";
 type Murid = { id: string; profiles: { nama_lengkap: string } };
 type Surat = { id: string; jenis: string; mulai: string; selesai: string; alasan: string; status: string; lampiran_path: string | null; murid: Murid };
 
@@ -64,20 +67,22 @@ function Izin() {
     <main>
       <HeaderHalaman judul={wali ? "Wali kelas: izin dan sakit" : "Surat izin dan sakit"} />
       <div className="mx-auto max-w-2xl space-y-3 p-4 pb-28">
-        {q.isError && <p>Data gagal dimuat.</p>}
-        {wali && q.data?.murid.length === 0 ? <p>Anda belum menjadi wali kelas.</p> : (
-          <form onSubmit={kirim} className="space-y-2 rounded-2xl border bg-card p-4">
+        {q.isError && <PesanGalat>Data gagal dimuat.</PesanGalat>}
+        {q.isPending && <DaftarMemuat baris={2} />}
+        {wali && q.data?.murid.length === 0 ? <Kosong judul="Bukan wali kelas" keterangan="Anda belum menjadi wali kelas." /> : (
+          <form onSubmit={kirim} className="space-y-2 rounded-3xl border bg-card p-4 shadow-card">
             {wali && <select name="murid" required aria-label="Murid" className={kotak}>{q.data?.murid.map((m) => <option key={m.id} value={m.id}>{m.profiles.nama_lengkap}</option>)}</select>}
             <select name="jenis" aria-label="Jenis" className={kotak}><option value="izin">Izin</option><option value="sakit">Sakit</option></select>
             <label className="block text-sm">Mulai<input name="mulai" type="date" required defaultValue={tanggalHariIni()} className={kotak} /></label>
             <label className="block text-sm">Sampai<input name="selesai" type="date" required defaultValue={tanggalHariIni()} className={kotak} /></label>
             <textarea name="alasan" required placeholder="Alasan" aria-label="Alasan" className={kotak} />
             <div className="text-sm">Foto surat (opsional)<PilihFile name="file" label="Foto surat" accept="image/*,.pdf" className={kotak} /></div>
-            <button className="min-h-12 w-full rounded-xl bg-primary font-semibold text-primary-foreground">{wali ? "Catat izin" : "Ajukan"}</button>
+            <button className="min-h-12 w-full rounded-xl bg-gradient-primary font-semibold text-primary-foreground shadow-glow transition-transform active:scale-[0.97]">{wali ? "Catat izin" : "Ajukan"}</button>
           </form>
         )}
+        {q.data?.surat.length === 0 && <Kosong judul="Belum ada surat" keterangan="Surat izin dan sakit akan tampil di sini." />}
         {q.data?.surat.map((s) => (
-          <article key={s.id} className="space-y-1 rounded-2xl border bg-card p-4">
+          <article key={s.id} className="space-y-1 rounded-3xl border bg-card p-4 shadow-card">
             <p className="font-bold">{s.murid?.profiles.nama_lengkap}: {s.jenis}, {s.status}</p>
             <p className="text-sm text-muted-foreground">{s.mulai} sampai {s.selesai}</p>
             <p>{s.alasan}</p>

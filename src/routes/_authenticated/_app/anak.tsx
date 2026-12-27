@@ -4,6 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { DAFTAR_STATUS, LABEL_STATUS } from "@/lib/absensi";
 
+import { DaftarMemuat } from "@/components/HalamanMemuat";
+import { HeaderHalaman } from "@/components/HeaderHalaman";
+import { Kosong } from "@/components/Kosong";
+import { PesanGalat } from "@/components/PesanGalat";
 import { ringkasanAbsensi } from "@/lib/ringkasan";
 import { Angka, AngkaTugas, statistikQuery } from "@/components/StatistikTugas";
 
@@ -26,11 +30,12 @@ function Anak() {
   });
   const tugas = useQuery(statistikQuery(user.id));
   return (
-    <main className="mx-auto max-w-2xl space-y-4 p-4 pb-28">
-      <h1 className="text-2xl font-bold">Anak saya</h1>
-      {q.isPending && <p>Memuat…</p>}
-      {q.isError && <p>Data gagal dimuat.</p>}
-      {q.data?.length === 0 && <p>Belum ada anak yang terhubung. Hubungi admin.</p>}
+    <main>
+      <HeaderHalaman judul="Anak saya" />
+      <div className="mx-auto max-w-2xl space-y-4 px-4 py-5">
+      {q.isPending && <DaftarMemuat baris={2} />}
+      {q.isError && <PesanGalat>Data gagal dimuat.</PesanGalat>}
+      {q.data?.length === 0 && <Kosong judul="Belum ada anak" keterangan="Belum ada anak yang terhubung. Hubungi admin." />}
       {q.data?.map((a) => (
         <section key={a.id} className="space-y-3 rounded-3xl border bg-card p-4 shadow-card">
           <div className="flex items-center gap-3">
@@ -40,9 +45,10 @@ function Anak() {
           <h3 className="font-bold">Kehadiran</h3>
           <Angka isi={DAFTAR_STATUS.map((s) => [LABEL_STATUS[s], a.ringkas[s]])} />
           <h3 className="font-bold">Tugas</h3>
-          {tugas.isError ? <p>Statistik tugas gagal dimuat.</p> : <AngkaTugas s={tugas.data?.find((t) => t.murid_id === a.id)} />}
+          {tugas.isError ? <PesanGalat>Statistik tugas gagal dimuat.</PesanGalat> : <AngkaTugas s={tugas.data?.find((t) => t.murid_id === a.id)} />}
         </section>
       ))}
+      </div>
     </main>
   );
 }

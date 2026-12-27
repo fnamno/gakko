@@ -6,6 +6,8 @@ import tsConfigPaths from "vite-tsconfig-paths";
 import path from "node:path";
 
 export default defineConfig({
+  // Dengarkan di semua antarmuka agar alamat Local dan Network sama-sama muncul.
+  server: { host: true },
   plugins: [
     tsConfigPaths({
       projects: ["./tsconfig.json"],

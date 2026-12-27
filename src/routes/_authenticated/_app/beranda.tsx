@@ -78,7 +78,11 @@ function Beranda() {
         <motion.div {...muncul()}>
           <KartuSambutan nama={data.profil?.nama_lengkap ?? "Pengguna"} peran={data.peran ? LABEL_PERAN[data.peran] : undefined} induk={data.profil ? String(data.profil.nomor_induk) : undefined} />
         </motion.div>
-        <h2 className="mb-4 mt-7 text-lg font-extrabold">{data.peran === "admin" ? "Kelola sekolah" : data.peran === "orang_tua" ? "Anak saya" : "Menu saya"}</h2>
+        {data.peran === "admin" || data.peran === "orang_tua" ? (
+          <h2 className="mb-4 mt-7 text-lg font-extrabold">{data.peran === "admin" ? "Kelola sekolah" : "Anak saya"}</h2>
+        ) : (
+          <div className="mt-6" />
+        )}
         <nav className="grid gap-3 sm:grid-cols-2" aria-label="Pilihan beranda">
           {menu.map(({ to, label, Ikon }, i) => (
             <motion.div key={to} {...muncul(i + 1)}>
