@@ -98,6 +98,14 @@ describe.skipIf(!URL_UJI)("pagination dan RPC", () => {
     expect(await (daftarGuruQuery.queryFn as any)()).toHaveLength(2);
   });
 
+  test("filter kelas pada akun murid dilakukan di server", async () => {
+    sebagai(1);
+    const cari = (kelasId: string, halaman = 0) => (daftarAkunQuery("", "murid", halaman, kelasId).queryFn as any)();
+    expect((await cari("11111111-1111-1111-1111-111111111111")).total).toBe(2100);
+    expect(await cari("99999999-9999-9999-9999-999999999999")).toEqual({ akun: [], total: 0 });
+    expect(await cari("11111111-1111-1111-1111-111111111111", 99)).toEqual({ akun: [], total: 2100 });
+  });
+
   test("anon tidak boleh memanggil RPC", async () => {
     sebagai(null);
     for (const [nama, arg] of [

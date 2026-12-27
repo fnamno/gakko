@@ -109,7 +109,7 @@
 :root {
   --radius: 1rem;
   /* GAKKO: indigo + teal di atas putih kebiruan */
-  --background: oklch(0.982 0.008 260);
+  --background: oklch(1 0 0);
   --foreground: oklch(0.23 0.045 272);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.23 0.045 272);
@@ -178,7 +178,7 @@
 }
 
 .dark {
-  --background: oklch(0.18 0.03 272);
+  --background: oklch(0.16 0 0);
   --foreground: oklch(0.96 0.01 270);
   --card: oklch(0.23 0.035 272);
   --card-foreground: oklch(0.96 0.01 270);

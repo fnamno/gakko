@@ -31,8 +31,6 @@ function PilihFoto({ kunci, judul }: { kunci: Kunci; judul: string }) {
   );
 }
 
-const WARNA = [["Bawaan", null], ["Biru", "250"], ["Hijau", "150"], ["Toska", "195"], ["Ungu", "305"], ["Merah", "25"], ["Jingga", "55"], ["Merah muda", "350"]] as const;
-
 function GeserGambar() {
   const latar = useTampilan("latar-kartu");
   const [x = 50, y = 50] = (useTampilan("posisi-kartu") ?? "50% 50%").split(" ").map(parseFloat);
@@ -57,7 +55,6 @@ function GeserGambar() {
 }
 
 function Pengaturan() {
-  const warna = useTampilan("warna");
   const tema = useTampilan("tema") ?? "terang";
   return (
     <main>
@@ -72,16 +69,6 @@ function Pengaturan() {
         </div>
         <PilihFoto kunci="latar-kartu" judul="Latar kartu sambutan" />
         <GeserGambar />
-        <div className="space-y-3 rounded-3xl border bg-card p-4">
-          <h2 className="font-bold">Warna utama</h2>
-          <div className="flex flex-wrap gap-2">
-            {WARNA.map(([nama, h]) => (
-              <button key={nama} type="button" aria-label={nama} title={nama} aria-pressed={warna === h} onClick={() => simpanTampilan("warna", h)}
-                className="size-12 rounded-full border-4 border-card aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-foreground"
-                style={{ background: `oklch(0.55 0.18 ${h ?? 277})` }} />
-            ))}
-          </div>
-        </div>
         <Perizinan />
       </section>
     </main>

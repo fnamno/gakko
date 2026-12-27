@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { punyaPeran } from "@/lib/sesi";
 import { DAFTAR_STATUS, LABEL_STATUS, formatTanggal, type StatusHadir } from "@/lib/absensi";
 import { ambilSemua } from "@/lib/ambil-semua";
 import { ringkasanAbsensi } from "@/lib/ringkasan";
@@ -60,8 +61,7 @@ export const Route = createFileRoute("/_authenticated/_app/riwayat")({
     ],
   }),
   beforeLoad: async ({ context }) => {
-    const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "murid" });
-    if (!data) throw redirect({ to: "/beranda" });
+    if (!(await punyaPeran(context.queryClient, context.user.id, "murid"))) throw redirect({ to: "/beranda" });
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(riwayatSayaQuery(context.user.id)),
   component: RiwayatPage,

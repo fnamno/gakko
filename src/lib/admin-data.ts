@@ -26,22 +26,24 @@ const rpcAkun = (cari: string, peran: Peran | null, opsi?: { count: "exact" }) =
     .order("nama_lengkap")
     .order("id");
 
-export const daftarAkunQuery = (cari: string, peran: Peran | null, halaman: number) =>
+export const daftarAkunQuery = (cari: string, peran: Peran | null, halaman: number, kelasId: string | null = null) =>
   queryOptions({
-    queryKey: ["admin", "akun", cari, peran, halaman],
+    queryKey: ["admin", "akun", cari, peran, halaman, kelasId],
     queryFn: async (): Promise<{ akun: Akun[]; total: number }> => {
       const dari = halaman * AKUN_PER_HALAMAN;
-      const { data, error, count } = await rpcAkun(cari, peran, { count: "exact" }).range(
+      const dasar = rpcAkun(cari, peran, { count: "exact" });
+      const { data, error, count } = await (kelasId ? dasar.eq("kelas_id", kelasId) : dasar).range(
         dari,
         dari + AKUN_PER_HALAMAN - 1,
       );
       // Halaman di luar jangkauan (data berkurang): kembalikan kosong beserta total terbaru.
       if (error?.code === "PGRST103") {
-        const hitung = await supabase.rpc(
+        const semua = supabase.rpc(
           "cari_akun",
           { _cari: cari, ...(peran && { _peran: peran }) },
           { count: "exact", head: true },
         );
+        const hitung = await (kelasId ? semua.eq("kelas_id", kelasId) : semua);
         if (hitung.error) throw hitung.error;
         return { akun: [], total: hitung.count ?? 0 };
       }

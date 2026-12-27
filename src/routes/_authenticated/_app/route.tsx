@@ -1,6 +1,6 @@
 import { PantauPengumuman } from "@/components/PantauPengumuman";
-import { useRef } from "react";
-import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-router";
+import { useEffect, useRef } from "react";
+import { createFileRoute, Link, Outlet, useLocation, useRouter } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { MotionConfig, motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +12,7 @@ import { akunSayaQuery } from "@/lib/akun-saya";
 import { LABEL_PERAN } from "@/lib/akun";
 import { SPRING_NAV, TRANSISI_HALAMAN } from "@/lib/gerak";
 import { Logo } from "@/components/Logo";
+import { NavBawah } from "@/components/NavBawah";
 import { HalamanMemuat } from "@/components/HalamanMemuat";
 import { Button } from "@/components/ui/button";
 import { useKeluar } from "@/hooks/use-keluar";
@@ -59,6 +60,16 @@ function AppLayout() {
   const arah = aktifIndex === -1 || prevIndexRef.current === -1 || aktifIndex === prevIndexRef.current ? 0 : aktifIndex > prevIndexRef.current ? 1 : -1;
   prevIndexRef.current = aktifIndex;
 
+  // Siapkan kode dan data semua menu di latar agar perpindahan terasa langsung.
+  const router = useRouter();
+  const daftarTujuan = dasar.map((m) => m.to).join(" ");
+  useEffect(() => {
+    const t = setTimeout(() => {
+      for (const to of daftarTujuan.split(" ")) void router.preloadRoute({ to }).catch(() => {});
+    }, 800);
+    return () => clearTimeout(t);
+  }, [router, daftarTujuan]);
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="app-shell min-h-dvh bg-background">
@@ -104,21 +115,7 @@ function AppLayout() {
             <><PantauPengumuman /><Outlet /></>
           </motion.div>
         </div>
-        <nav className="fixed inset-x-3 z-40 flex items-center gap-1 rounded-full border bg-card/95 p-1.5 shadow-float backdrop-blur-xl md:hidden" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }} aria-label="Navigasi bawah">
-          {menu.map(({ to, label, icon: Icon }) => {
-            const aktif = pathname === to || pathname.startsWith(`${to}/`);
-            return (
-              <motion.div layout transition={SPRING_NAV} key={to} className={aktif ? "shrink-0" : "min-w-0 flex-1"}>
-                <Link to={to} aria-label={label} className={`relative flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold active:scale-95 ${aktif ? "px-4 text-primary" : "text-muted-foreground"}`}>
-                  {aktif && <motion.span layoutId="nav-pil" transition={SPRING_NAV} className="absolute inset-0 rounded-full bg-primary-soft" aria-hidden="true" />}
-                  <Icon className="relative size-6 shrink-0" />
-                  {aktif && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="relative whitespace-nowrap">{label}</motion.span>}
-                  {!aktif && to === "/tugas" && !!baru && <span className="absolute right-1 top-1 size-2.5 rounded-full bg-destructive" />}
-                </Link>
-              </motion.div>
-            );
-          })}
-        </nav>
+        <NavBawah menu={menu} aktif={aktifIndex} titikTugas={!!baru} />
       </div>
     </MotionConfig>
   );

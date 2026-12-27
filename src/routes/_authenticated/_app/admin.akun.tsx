@@ -8,10 +8,12 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { AKUN_PER_HALAMAN, daftarAkunQuery, daftarKelasQuery, type Akun, type Kelas } from "@/lib/admin-data";
-import { anakOrangTua, aturAnak, buatAkun, resetSandi, ubahAkun } from "@/lib/admin.functions";
+import { anakOrangTua, aturAnak, buatAkun, hapusAkun, resetSandi, ubahAkun } from "@/lib/admin.functions";
 import { SkemaAkunBaru, SkemaResetSandi, pesanGalat } from "@/lib/admin-skema";
 import { LABEL_PERAN } from "@/lib/akun";
-import { JudulHalaman, TombolTambah } from "@/components/JudulHalaman";
+import { HeaderHalaman } from "@/components/HeaderHalaman";
+import { TombolTambah } from "@/components/JudulHalaman";
+import { ImporAkunDialog } from "@/components/ImporAkunDialog";
 import { PesanGalat } from "@/components/PesanGalat";
 import { motion } from "framer-motion";
 import { muncul } from "@/lib/gerak";
@@ -61,10 +63,13 @@ function AkunPage() {
   const [filter, setFilter] = useState<Filter>("semua");
   const [cari, setCari] = useState("");
   const [tambahBuka, setTambahBuka] = useState(false);
+  const [imporBuka, setImporBuka] = useState(false);
   const [dipilih, setDipilih] = useState<Akun | null>(null);
 
   const [halaman, setHalaman] = useState(0);
   const [kata, setKata] = useState("");
+  const [kelasPilih, setKelasPilih] = useState("");
+  const kelasId = filter === "murid" && kelasPilih ? kelasPilih : null;
 
   // Tunda pencarian agar tidak meminta ke server di setiap ketikan.
   useEffect(() => {
@@ -76,7 +81,7 @@ function AkunPage() {
   }, [cari]);
 
   const q = useQuery({
-    ...daftarAkunQuery(kata, filter === "semua" ? null : filter, halaman),
+    ...daftarAkunQuery(kata, filter === "semua" ? null : filter, halaman, kelasId),
     placeholderData: keepPreviousData,
   });
   const tampil = q.data?.akun ?? [];
@@ -89,9 +94,14 @@ function AkunPage() {
   }, [halaman, q.data, q.isPlaceholderData, jumlahHalaman]);
 
   return (
-    <div className="space-y-4">
-      <JudulHalaman judul="Akun" keterangan="Guru, murid, dan admin sekolah" aksi={<TombolTambah label="Tambah akun" onClick={() => setTambahBuka(true)} />} />
-      <div className="md:hidden"><TombolTambah label="Tambah akun" onClick={() => setTambahBuka(true)} /></div>
+    <>
+      <HeaderHalaman judul="Akun" />
+      <section className="mx-auto max-w-3xl space-y-4 px-4 py-6 sm:px-6">
+      <div className="flex justify-end empty:hidden"><TombolTambah label="Tambah akun" onClick={() => setTambahBuka(true)} /></div>
+
+      <Button type="button" variant="outline" className="h-11 w-full" onClick={() => setImporBuka(true)}>
+        Impor CSV
+      </Button>
 
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -126,12 +136,32 @@ function AkunPage() {
         ))}
       </div>
 
+      {filter === "murid" && (
+        <motion.div {...muncul()}>
+          <NativeSelect
+            aria-label="Cari menurut kelas"
+            value={kelasPilih}
+            onChange={(e) => {
+              setKelasPilih(e.target.value);
+              setHalaman(0);
+            }}
+          >
+            <option value="">Semua kelas</option>
+            {kelas.map((k) => (
+              <option key={k.id} value={k.id}>
+                Kelas {k.nama} · {k.tahun_ajaran}
+              </option>
+            ))}
+          </NativeSelect>
+        </motion.div>
+      )}
+
       {q.isError ? (
         <PesanGalat>Daftar akun gagal dimuat.</PesanGalat>
       ) : q.isPending ? (
         <p>Memuat…</p>
       ) : tampil.length === 0 ? (
-        <Kosong judul="Belum ada akun" keterangan="Tekan “Tambah akun” untuk membuat akun guru atau murid." />
+        <Kosong judul={kata || kelasId ? "Tidak ada yang cocok" : "Belum ada akun"} keterangan={kata || kelasId ? "Coba kata kunci atau kelas lain." : "Tekan “Tambah akun” untuk membuat akun guru atau murid."} />
       ) : (
         <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
           {tampil.map((a) => (
@@ -173,9 +203,11 @@ function AkunPage() {
         </nav>
       )}
 
+      <ImporAkunDialog buka={imporBuka} tutup={() => setImporBuka(false)} kelas={kelas} />
       <TambahAkunDialog buka={tambahBuka} setBuka={setTambahBuka} kelas={kelas} />
       <DetailAkunDialog akun={dipilih} tutup={() => setDipilih(null)} kelas={kelas} />
-    </div>
+      </section>
+    </>
   );
 }
 
@@ -328,7 +360,7 @@ function DetailAkunDialog({
   const isi = useTerakhir(akun);
   return (
     <Dialog open={!!akun} onOpenChange={(b) => !b && tutup()}>
-      <DialogContent>
+      <DialogContent className="max-h-[85vh] overflow-y-auto">
         {isi && <DetailIsi key={isi.id} akun={isi} kelas={kelas} tutup={tutup} />}
       </DialogContent>
     </Dialog>
@@ -437,7 +469,64 @@ function DetailIsi({ akun, kelas, tutup }: { akun: Akun; kelas: Kelas[]; tutup: 
           <p className="rounded-xl bg-muted p-3 text-sm">Kata sandi baru: <b className="select-all break-all">{tersimpan}</b><br />Catat sekarang, setelah ditutup tidak bisa dilihat lagi.</p>
         )}
       </form>
+
+      <HapusAkun akun={akun} tutup={tutup} />
     </>
+  );
+}
+
+function HapusAkun({ akun, tutup }: { akun: Akun; tutup: () => void }) {
+  const qc = useQueryClient();
+  const hapus = useServerFn(hapusAkun);
+  const [buka, setBuka] = useState(false);
+  const [ketik, setKetik] = useState("");
+  const [sibuk, setSibuk] = useState(false);
+
+  async function jalankan() {
+    setSibuk(true);
+    try {
+      const h = await hapus({ data: { user_id: akun.id } });
+      if (!h.ok) return void toast.error(h.pesan);
+      toast.success(`Akun ${akun.nama_lengkap} dihapus.`);
+      await qc.invalidateQueries({ queryKey: ["admin"] });
+      tutup();
+    } catch {
+      toast.error("Akun gagal dihapus.");
+    } finally {
+      setSibuk(false);
+    }
+  }
+
+  return (
+    <section className="space-y-3 border-t pt-5">
+      {!buka ? (
+        <Button type="button" variant="outline" className="w-full text-destructive" onClick={() => setBuka(true)}>
+          Hapus akun
+        </Button>
+      ) : (
+        <>
+          <p className="text-sm text-destructive">
+            Akun ini dihapus permanen dan tidak bisa dikembalikan.
+            {akun.peran === "murid" && " Seluruh absensi, pengumpulan tugas, dan pengajuan izinnya ikut terhapus."}
+            {akun.peran === "guru" && " Pelajaran yang diampunya menjadi tanpa guru."}
+          </p>
+          <Label htmlFor="hapus-konfirmasi">Ketik {akun.nomor_induk} untuk memastikan</Label>
+          <Input id="hapus-konfirmasi" autoComplete="off" value={ketik} onChange={(e) => setKetik(e.target.value)} className="h-11" />
+          <Button
+            type="button"
+            variant="destructive"
+            className="w-full"
+            disabled={ketik.trim() !== akun.nomor_induk || sibuk}
+            onClick={jalankan}
+          >
+            {sibuk ? "Menghapus…" : "Hapus permanen"}
+          </Button>
+          <Button type="button" variant="ghost" className="w-full" onClick={() => (setBuka(false), setKetik(""))}>
+            Batal
+          </Button>
+        </>
+      )}
+    </section>
   );
 }
 

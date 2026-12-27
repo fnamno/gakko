@@ -7,7 +7,8 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { daftarGuruQuery, daftarKelasQuery, pesanDb, type Kelas } from "@/lib/admin-data";
-import { JudulHalaman, TombolTambah } from "@/components/JudulHalaman";
+import { HeaderHalaman } from "@/components/HeaderHalaman";
+import { TombolTambah } from "@/components/JudulHalaman";
 import { PesanGalat } from "@/components/PesanGalat";
 import { motion } from "framer-motion";
 import { muncul } from "@/lib/gerak";
@@ -65,9 +66,10 @@ function KelasPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <JudulHalaman judul="Kelas" keterangan="Daftar kelas sekolah" aksi={<TombolTambah label="Tambah kelas" onClick={() => setForm("baru")} />} />
-      <div className="md:hidden"><TombolTambah label="Tambah kelas" onClick={() => setForm("baru")} /></div>
+    <>
+      <HeaderHalaman judul="Kelas" />
+      <section className="mx-auto max-w-3xl space-y-4 px-4 py-6 sm:px-6">
+      <div className="flex justify-end empty:hidden"><TombolTambah label="Tambah kelas" onClick={() => setForm("baru")} /></div>
 
       {kelas.length === 0 ? (
         <Kosong judul="Belum ada kelas" keterangan="Buat kelas dulu, lalu masukkan murid ke kelasnya." />
@@ -116,7 +118,8 @@ function KelasPage() {
         onBatal={() => setHapus(null)}
         onHapus={hapusKelas}
       />
-    </div>
+      </section>
+    </>
   );
 }
 

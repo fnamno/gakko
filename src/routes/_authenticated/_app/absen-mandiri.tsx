@@ -5,6 +5,7 @@ import { Camera, CheckCircle2, MapPin, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import { punyaPeran } from "@/lib/sesi";
 import { LABEL_STATUS, WARNA_STATUS } from "@/lib/absensi";
 import { ambilLokasi, formatJam, kecilkanFoto } from "@/lib/lokasi";
 import { cn } from "@/lib/utils";
@@ -39,8 +40,7 @@ export const Route = createFileRoute("/_authenticated/_app/absen-mandiri")({
     ],
   }),
   beforeLoad: async ({ context }) => {
-    const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "murid" });
-    if (!data) throw redirect({ to: "/beranda" });
+    if (!(await punyaPeran(context.queryClient, context.user.id, "murid"))) throw redirect({ to: "/beranda" });
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(sesiTerbukaQuery(context.user.id)),
   component: AbsenMandiriPage,

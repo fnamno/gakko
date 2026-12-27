@@ -1,6 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SkemaAkunBaru, SkemaResetSandi } from "./admin-skema";
+import { simpanAkun } from "./buat-akun";
+import { hapusSatuAkun } from "./hapus-akun";
+import type { DataImpor } from "./impor-csv";
+import type { BalasanImpor } from "./jalankan-impor";
+import { sandiAcak } from "./sandi-acak";
 import { DOMAIN_SINTETIS, SANDI_LEMAH, keEmailLogin, normalisasiNomorInduk } from "./akun";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -18,60 +23,33 @@ export const buatAkun = createServerFn({ method: "POST" })
     });
     if (!isAdmin) return { ok: false, pesan: "Hanya admin yang boleh membuat akun." };
 
-    const nomor = normalisasiNomorInduk(data.nomor_induk);
-    if (nomor.length < 3) return { ok: false, pesan: "Nomor induk tidak valid." };
-
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const r = await simpanAkun(supabaseAdmin, data);
+    return r.status === "dibuat" ? { ok: true } : { ok: false, pesan: r.pesan };
+  });
 
-    const { data: ada } = await supabaseAdmin
-      .from("profiles")
-      .select("id")
-      .eq("nomor_induk", nomor)
-      .maybeSingle();
-    if (ada) return { ok: false, pesan: `Nomor induk ${nomor} sudah dipakai.` };
+/** Satu baris impor CSV. Sandi dibuat di server, dikembalikan sekali, dan tidak pernah dicatat di log. */
+export const imporAkun = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  // Sandi dari client diabaikan; isian lain divalidasi dengan aturan yang sama seperti formulir.
+  .inputValidator((input: DataImpor) => SkemaAkunBaru.parse({ ...input, sandi: sandiAcak() }))
+  .handler(async ({ data, context }): Promise<BalasanImpor> => {
+    const admin = await pastikanAdmin(context);
+    const r = await simpanAkun(admin, data);
+    if (r.status === "dibuat") return { status: "dibuat", sandi: data.sandi };
+    if (r.status === "ada") return { status: "ada" };
+    if (r.status === "batas") return { status: "batas" };
+    return { status: "gagal", pesan: r.pesan };
+  });
 
-    let anakId: string | null = null;
-    if (data.peran === "orang_tua") {
-      const induk = normalisasiNomorInduk(data.nomor_induk_anak ?? "");
-      const { data: anak } = await supabaseAdmin.from("profiles").select("id, murid!murid_profile_id_fkey(id)").eq("nomor_induk", induk).maybeSingle();
-      const m = Array.isArray(anak?.murid) ? anak.murid[0] : anak?.murid;
-      if (!m) return { ok: false, pesan: "Murid dengan nomor induk itu tidak ditemukan." };
-      anakId = m.id;
-    }
-
-    const { data: dibuat, error } = await supabaseAdmin.auth.admin.createUser({
-      email: keEmailLogin(nomor),
-      password: data.sandi,
-      email_confirm: true,
-      user_metadata: { nama_lengkap: data.nama_lengkap, nomor_induk: nomor },
-    });
-    if (error?.code === "weak_password") {
-      return { ok: false as const, pesan: SANDI_LEMAH };
-    }
-    if (error || !dibuat.user) {
-      console.error(error);
-      return { ok: false, pesan: "Akun tidak dapat dibuat. Periksa isian Anda." };
-    }
-    const uid = dibuat.user.id;
-
-    const { error: peranError } = await supabaseAdmin
-      .from("user_roles")
-      .insert({ user_id: uid, role: data.peran });
-    const { error: muridError } =
-      data.peran === "murid"
-        ? await supabaseAdmin.from("murid").insert({ profile_id: uid, kelas_id: data.kelas_id })
-        : { error: null };
-
-    const { error: waliError } = anakId
-      ? await supabaseAdmin.from("orang_tua_murid").insert({ orang_tua_id: uid, murid_id: anakId })
-      : { error: null };
-
-    if (peranError || muridError || waliError) {
-      console.error(peranError ?? muridError ?? waliError);
-      await supabaseAdmin.auth.admin.deleteUser(uid);
-      return { ok: false, pesan: "Akun gagal disimpan. Coba lagi." };
-    }
-    return { ok: true };
+export const hapusAkun = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { user_id: string }) => z.object({ user_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }): Promise<Hasil> => {
+    const admin = await pastikanAdmin(context);
+    // Juga menjamin selalu tersisa minimal satu admin.
+    if (data.user_id === context.userId) return { ok: false, pesan: "Akun sendiri tidak bisa dihapus." };
+    return (await hapusSatuAkun(admin, data.user_id)) ? { ok: true } : { ok: false, pesan: "Akun gagal dihapus. Coba lagi." };
   });
 
 export const resetSandi = createServerFn({ method: "POST" })

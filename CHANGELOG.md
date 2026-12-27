@@ -4,6 +4,21 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.3.00` — 27 Desember 2026
+
+### Ditambahkan
+- **Navigasi bawah gestur geser (`NavBawah.tsx`, `geser-nav.ts`):** mendukung tap maupun geser jari untuk berpindah antar menu dengan animasi dan umpan balik haptik.
+- **Impor akun massal via CSV (`ImporAkunDialog.tsx`, `impor-csv.ts`, `jalankan-impor.ts`, `sandi-acak.ts`, `csv.ts`):** admin dapat mengimpor daftar akun guru/murid/orang tua dari CSV lengkap dengan generator kata sandi acak dan ekspor hasil.
+- **Kelola buat & hapus akun (`buat-akun.ts`, `hapus-akun.ts`):** pemisahan logika dan penambahan fitur hapus akun di admin.
+- **Pengelompokan mapel / MGMP (`mgmp.ts`):** pengelompokan pelajaran berdasarkan nama mata pelajaran di halaman `admin.pelajaran.tsx`.
+- **Caching sesi & peran (`sesi.ts`):** `penggunaMasuk()` (cache 1 menit) dan `punyaPeran()` (cache 5 menit) agar perpindahan menu lebih cepat tanpa menunggu verifikasi jaringan ulang.
+- **Unit test:** `buat-akun.test.ts`, `hapus-akun.test.ts`, `impor-csv.test.ts`, `fitur-ui.test.ts`, serta pembaruan `pagination.db.test.ts`.
+
+### Diubah
+- Pembaruan tampilan dan alur pada `admin.akun.tsx`, `admin.kelas.tsx`, `admin.pelajaran.tsx`, `admin.tsx`, `admin-data.ts`, `admin.functions.ts`, `absensi.tsx`, `absen-mandiri.tsx`, `riwayat.tsx`, `pengaturan.tsx`, `tampilan.ts`, `route.tsx`, `_authenticated/route.tsx`, dan `styles.css`.
+
+---
+
 ## `0.2.60` — 26 Desember 2026
 
 ### Ditambahkan

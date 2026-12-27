@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Camera, MapPin, Save } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { punyaPeran } from "@/lib/sesi";
 import {
   DAFTAR_STATUS,
   LABEL_STATUS,
@@ -114,8 +115,7 @@ export const Route = createFileRoute("/_authenticated/_app/absensi")({
     ],
   }),
   beforeLoad: async ({ context }) => {
-    const { data } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "guru" });
-    if (!data) throw redirect({ to: "/beranda" });
+    if (!(await punyaPeran(context.queryClient, context.user.id, "guru"))) throw redirect({ to: "/beranda" });
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(pelajaranSayaQuery(context.user.id)),
   component: AbsensiPage,
