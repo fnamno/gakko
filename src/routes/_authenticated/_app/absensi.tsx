@@ -24,6 +24,7 @@ import { OverlayBerhasil } from "@/components/Gerak";
 import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { PesanGalat } from "@/components/PesanGalat";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
+import { RiwayatAbsensi } from "@/components/RiwayatAbsensi";
 import { Kosong } from "@/components/Kosong";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -75,7 +76,7 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
         supabase
           .from("sesi_absensi")
           .select(
-            "id, sesi_mandiri(aktif, radius_m, dibuka_pada, berakhir_pada), catatan_absensi(murid_id, status, cara, foto_path, jarak_m, waktu_absen)",
+            "id, sesi_mandiri(aktif, radius_m, dibuka_pada, berakhir_pada), catatan_absensi(murid_id, status, cara, foto_path, jarak_m, waktu_absen), riwayat_perubahan_absensi(murid_id)",
           )
           .eq("pelajaran_id", pelajaranId)
           .eq("tanggal", tanggal)
@@ -99,7 +100,8 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
         : null;
       const izinnya: Record<string, StatusHadir> = {};
       for (const i of (izin.data ?? []) as { murid_id: string; jenis: StatusHadir }[]) izinnya[i.murid_id] = i.jenis;
-      return { izin: izinnya, murid: daftar, sesiId: sesi.data?.id ?? null, tersimpan, mandiri };
+      const dikoreksi = new Set((sesi.data?.riwayat_perubahan_absensi ?? []).map((r) => r.murid_id));
+      return { dikoreksi, izin: izinnya, murid: daftar, sesiId: sesi.data?.id ?? null, tersimpan, mandiri };
     },
   });
 
@@ -175,6 +177,7 @@ function AbsensiPage() {
 function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasId: string; tanggal: string }) {
   const { user } = Route.useRouteContext();
   const queryClient = useQueryClient();
+  const [lihat, setLihat] = useState<BarisMurid | null>(null);
   const q = useQuery({
     ...lembarQuery(pelajaranId, kelasId, tanggal),
     // Saat absen mandiri dibuka, daftar diperbarui otomatis agar murid yang baru absen langsung terlihat.
@@ -309,6 +312,8 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
         Tandai semua hadir
       </Button>
 
+      <RiwayatAbsensi sesiId={q.data.sesiId} murid={lihat} tutup={() => setLihat(null)} />
+
       <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
         {murid.map((m, i) => {
           const c = tersimpan[m.murid_id];
@@ -318,7 +323,19 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
               <div className="flex items-center gap-3">
                 {sendiri && c.foto_path && <FotoMini path={c.foto_path} nama={m.nama} />}
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold leading-tight">{m.nama}</p>
+                  <button
+                    type="button"
+                    onClick={() => setLihat(m)}
+                    className="text-left font-semibold leading-tight underline decoration-dotted underline-offset-4"
+                    aria-label={`Riwayat perubahan ${m.nama}`}
+                  >
+                    {m.nama}
+                  </button>
+                  {q.data.dikoreksi.has(m.murid_id) && (
+                    <span className="ml-2 inline-block rounded-full bg-primary-soft px-2 py-0.5 align-middle text-[0.65rem] font-bold text-primary">
+                      Dikoreksi
+                    </span>
+                  )}
                   <p className="text-xs text-muted-foreground">No. induk {m.nomor_induk}</p>
                   {q.data.izin[m.murid_id] && <p className="text-xs font-semibold text-primary">Surat {q.data.izin[m.murid_id]} disetujui wali kelas</p>}
                   {sendiri && (

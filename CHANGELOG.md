@@ -4,6 +4,21 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.3.10` — 27 Desember 2026
+
+### Ditambahkan
+- **Audit log perubahan absensi (`RiwayatAbsensi.tsx`):** dialog riwayat perubahan status per murid pada halaman absensi guru (`absensi.tsx`), menampilkan status lama → baru, nama pengubah, dan waktu perubahan.
+- Pengujian database untuk riwayat perubahan absensi (`src/test/db/riwayat.db.test.ts`, `riwayat.seed.sql`).
+
+### Diubah
+- Sinkronisasi `src/integrations/supabase/types.ts` untuk tabel `riwayat_perubahan_absensi` serta RPC `riwayat_absensi()` dan `boleh_lihat_riwayat()`.
+
+### Database
+- Jalankan migrasi [`20270102000000_riwayat_perubahan_absensi.sql`](./supabase/migrations/20270102000000_riwayat_perubahan_absensi.sql):
+  - Tabel `riwayat_perubahan_absensi` (hanya ditulis oleh trigger `catatan_absensi_riwayat` saat kolom `status` berubah), RLS baca untuk guru pengampu, wali kelas, dan pimpinan, serta RPC `riwayat_absensi()`.
+
+---
+
 ## `0.3.00` — 27 Desember 2026
 
 ### Ditambahkan

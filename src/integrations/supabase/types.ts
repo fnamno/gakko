@@ -347,6 +347,58 @@ export type Database = {
         }
         Relationships: []
       }
+      riwayat_perubahan_absensi: {
+        Row: {
+          catatan_id: string
+          dibuat_pada: string
+          diubah_oleh: string | null
+          id: string
+          murid_id: string
+          sesi_id: string
+          status_baru: Database["public"]["Enums"]["status_hadir"]
+          status_lama: Database["public"]["Enums"]["status_hadir"]
+        }
+        Insert: {
+          catatan_id: string
+          dibuat_pada?: string
+          diubah_oleh?: string | null
+          id?: string
+          murid_id: string
+          sesi_id: string
+          status_baru: Database["public"]["Enums"]["status_hadir"]
+          status_lama: Database["public"]["Enums"]["status_hadir"]
+        }
+        Update: {
+          catatan_id?: string
+          dibuat_pada?: string
+          diubah_oleh?: string | null
+          id?: string
+          murid_id?: string
+          sesi_id?: string
+          status_baru?: Database["public"]["Enums"]["status_hadir"]
+          status_lama?: Database["public"]["Enums"]["status_hadir"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "riwayat_perubahan_absensi_catatan_id_fkey"
+            columns: ["catatan_id"]
+            referencedRelation: "catatan_absensi"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "riwayat_perubahan_absensi_murid_id_fkey"
+            columns: ["murid_id"]
+            referencedRelation: "murid"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "riwayat_perubahan_absensi_sesi_id_fkey"
+            columns: ["sesi_id"]
+            referencedRelation: "sesi_absensi"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sesi_absensi: {
         Row: {
           created_at: string
@@ -510,6 +562,10 @@ export type Database = {
       }
       admin_sudah_ada: { Args: Record<PropertyKey, never>; Returns: boolean }
       boleh_lihat_tugas: { Args: { _pel: string }; Returns: boolean }
+      boleh_lihat_riwayat: {
+        Args: { _murid_id: string; _sesi_id: string }
+        Returns: boolean
+      }
       cari_akun: {
         Args: { _cari?: string; _peran?: string }
         Returns: {
@@ -584,6 +640,16 @@ export type Database = {
           izin: number
           murid_id: string
           sakit: number
+        }[]
+      }
+      riwayat_absensi: {
+        Args: { _murid_id: string; _sesi_id: string }
+        Returns: {
+          dibuat_pada: string
+          id: string
+          nama_pengubah: string
+          status_baru: Database["public"]["Enums"]["status_hadir"]
+          status_lama: Database["public"]["Enums"]["status_hadir"]
         }[]
       }
       sesi_mandiri_saya: {
