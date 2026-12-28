@@ -286,6 +286,7 @@ function TambahAkunDialog({
               <Button
                 key={p}
                 type="button"
+                variant="outline"
                 role="radio"
                 aria-checked={peran === p}
                 onClick={() => setPeran(p)}

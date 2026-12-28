@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Kosong } from "@/components/Kosong";
 import { PesanGalat } from "@/components/PesanGalat";
 import { DaftarMemuat } from "@/components/HalamanMemuat";
+import { NativeSelect } from "@/components/ui/native-select";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { akunSayaQuery } from "@/lib/akun-saya";
 import { tanggalHariIni } from "@/lib/absensi";
@@ -71,8 +72,8 @@ function Izin() {
         {q.isPending && <DaftarMemuat baris={2} />}
         {wali && q.data?.murid.length === 0 ? <Kosong judul="Bukan wali kelas" keterangan="Anda belum menjadi wali kelas." /> : (
           <form onSubmit={kirim} className="space-y-2 rounded-3xl border bg-card p-4 shadow-card">
-            {wali && <select name="murid" required aria-label="Murid" className={kotak}>{q.data?.murid.map((m) => <option key={m.id} value={m.id}>{m.profiles.nama_lengkap}</option>)}</select>}
-            <select name="jenis" aria-label="Jenis" className={kotak}><option value="izin">Izin</option><option value="sakit">Sakit</option></select>
+            {wali && <NativeSelect name="murid" required aria-label="Murid">{q.data?.murid.map((m) => <option key={m.id} value={m.id}>{m.profiles.nama_lengkap}</option>)}</NativeSelect>}
+            <NativeSelect name="jenis" aria-label="Jenis"><option value="izin">Izin</option><option value="sakit">Sakit</option></NativeSelect>
             <label className="block text-sm">Mulai<input name="mulai" type="date" required defaultValue={tanggalHariIni()} className={kotak} /></label>
             <label className="block text-sm">Sampai<input name="selesai" type="date" required defaultValue={tanggalHariIni()} className={kotak} /></label>
             <textarea name="alasan" required placeholder="Alasan" aria-label="Alasan" className={kotak} />

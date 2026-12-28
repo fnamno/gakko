@@ -364,3 +364,8 @@
   .app-content { padding-bottom: 2rem; }
   .attendance-actions { bottom: 1rem; }
 }
+
+/* Tanpa fill-mode: transform hilang setelah selesai, jadi tombol melayang tetap menempel di layar. */
+.halaman-masuk { animation: halaman-masuk 0.18s var(--ease-lembut); }
+@keyframes halaman-masuk { from { opacity: 0; transform: translate3d(var(--geser, 0), 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .halaman-masuk { animation: none; } }

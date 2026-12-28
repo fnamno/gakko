@@ -9,7 +9,7 @@ import { getar, SPRING_NAV } from "@/lib/gerak";
 type Menu = { to: string; label: string; icon: LucideIcon };
 const AMBANG_GESER = 10;
 // Geseran beruntun hanya membuka tujuan terakhir.
-const JEDA_BUKA_MS = 250;
+const JEDA_BUKA_MS = 180;
 
 /** Navigasi bawah: bisa ditekan, atau digeser lalu dilepas pada menu tujuan. */
 export function NavBawah({
@@ -30,8 +30,6 @@ export function NavBawah({
   const tunda = useRef<ReturnType<typeof setTimeout>>(undefined);
   const urutan = useRef(0);
   const tampil = sorot ?? tujuan ?? aktif;
-  // Label baru muncul setelah geseran berhenti dan halaman terbuka, agar menu tidak bergoyang.
-  const bergerak = sorot !== null || tujuan !== null;
 
   useEffect(() => () => clearTimeout(tunda.current), []);
 
@@ -84,7 +82,7 @@ export function NavBawah({
 
   return (
     <nav
-      className="fixed inset-x-3 z-40 flex touch-none select-none items-center gap-0.5 rounded-full border bg-card/95 p-1.5 shadow-float backdrop-blur-xl md:hidden"
+      className="fixed inset-x-3 z-40 flex touch-none select-none items-center gap-0.5 rounded-full border bg-card p-1.5 shadow-float md:hidden"
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
       aria-label="Navigasi bawah"
       onPointerDown={(e) => {
@@ -112,7 +110,7 @@ export function NavBawah({
             layout
             transition={SPRING_NAV}
             key={to}
-            className={pilih && !bergerak ? "shrink-0" : "min-w-0 flex-1"}
+            className={pilih ? "shrink-0" : "min-w-0 flex-1"}
           >
             <Link
               to={to}
@@ -123,7 +121,7 @@ export function NavBawah({
                 batalkan();
                 setTujuan(null);
               }}
-              className={`relative flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold active:scale-95 ${pilih ? (bergerak ? "text-primary" : "px-4 text-primary") : "text-muted-foreground"}`}
+              className={`relative flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold active:scale-95 ${pilih ? "px-4 text-primary" : "text-muted-foreground"}`}
             >
               {pilih && (
                 <motion.span
@@ -134,7 +132,7 @@ export function NavBawah({
                 />
               )}
               <Icon className="relative size-6 shrink-0" />
-              {pilih && !bergerak && (
+              {pilih && (
                 <motion.span
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}

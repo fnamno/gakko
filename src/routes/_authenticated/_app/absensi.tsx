@@ -397,7 +397,7 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
         })}
       </ul>
 
-      <div className="attendance-actions bg-card/95 backdrop-blur-xl">
+      <div className="attendance-actions bg-card">
         <div className="grid gap-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
           <p className="min-w-0 text-center text-xs font-semibold text-muted-foreground sm:text-left">
             {DAFTAR_STATUS.map((s) => `${LABEL_STATUS[s]} ${ringkas[s]}`).join(" · ")}

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Kosong } from "@/components/Kosong";
 import { PesanGalat } from "@/components/PesanGalat";
 import { DaftarMemuat } from "@/components/HalamanMemuat";
+import { NativeSelect } from "@/components/ui/native-select";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { HapusDialog } from "@/components/HapusDialog";
 
@@ -142,9 +143,9 @@ function Tugas() {
         <form onSubmit={beri} className="space-y-4 rounded-3xl border bg-card p-4 shadow-card">
           <h2 className="font-bold">Buat tugas baru</h2>
           <Isian judul="1. Kelas dan pelajaran" bantuan="Hanya murid di kelas ini yang menerima tugas.">
-            <select name="pelajaran_id" required className={kotak}>
+            <NativeSelect name="pelajaran_id" required aria-label="Kelas dan pelajaran">
               {pelajaran.data?.map((p) => <option key={p.id} value={p.id}>{p.nama} · {p.kelas?.nama}</option>)}
-            </select>
+            </NativeSelect>
           </Isian>
           <Isian judul="2. Judul" bantuan="Singkat dan jelas, misalnya: Latihan pecahan halaman 20.">
             <input name="judul" required className={kotak} />

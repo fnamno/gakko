@@ -4,6 +4,18 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.3.40` — 28 Desember 2026
+
+### Ditambahkan
+- **Komponen pilihan kustom (`NativeSelect`):** dialog pilihan bergaya aplikasi menggantikan popup bawaan perangkat sambil tetap menjaga kompatibilitas `<select>` (nilai, `onChange`, `required`, `FormData`, reset formulir), disertai unit test `src/test/pilihan.test.tsx`.
+- **Menu Izin otomatis untuk wali kelas (`route.tsx`):** guru yang menjadi wali kelas otomatis mendapat pintasan menu `/izin`.
+
+### Diubah
+- Penyetelan kurva & durasi animasi (`gerak.ts`, `NavBawah.tsx`, `styles.css`) agar terasa lebih cepat dan halus.
+- Pemakaian `NativeSelect` dan penyesuaian tampilan di `HeaderHalaman.tsx`, `absensi.tsx`, `admin.akun.tsx`, `izin.tsx`, dan `tugas.tsx`.
+
+---
+
 ## `0.3.30` — 27 Desember 2026
 
 ### Ditambahkan
