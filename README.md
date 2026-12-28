@@ -71,21 +71,28 @@ SUPABASE_SERVICE_ROLE_KEY=<service-role-key>
 ### 4. Migrasi Database Supabase
 Lakukan migrasi database sesuai panduan di bagian [Migrasi Database (Supabase)](#migrasi-database-supabase) di bawah ini sebelum menjalankan aplikasi.
 
-### 5. Jalankan Development Server
+### 5. Build & Jalankan Aplikasi (Preview)
+Aplikasi dijalankan dari hasil *build* produksi. Jalankan `npm run build` terlebih dahulu; menjalankan `npm run preview` saja tanpa *build* akan gagal atau menampilkan versi lama.
+
 ```bash
 # Muat variabel .env ke shell agar terbaca oleh SSR
 set -a && source .env && set +a
 
-# Jalankan server
-npm run dev
+# Build lalu jalankan preview
+npm run build && npm run preview
 ```
+
+Secara bawaan, `preview` berjalan di `http://localhost:4173` (buka `http://localhost:4173/auth`). Karena `vite.config.ts` mengatur `server: { host: true }`, alamat `Network:` juga dapat muncul untuk akses dari perangkat lain di jaringan yang sama.
 
 Untuk memaksa alamat & port tertentu (misalnya di **Android / Termux**):
 ```bash
-npm run dev -- --host 127.0.0.1 --port 3000
+set -a && source .env && set +a
+npm run build && npm run preview -- --host 127.0.0.1 --port 3000
 ```
 
 Buka alamat `Local:` yang muncul di terminal (contoh: `http://127.0.0.1:3000/auth`).
+
+> **Catatan:** Setiap kali ada perubahan pada kode atau file `.env`, hentikan server terlebih dahulu (`Ctrl+C`), lalu jalankan `build` dan `preview` ulang.
 
 ### 6. Buat Akun Admin Pertama
 Saat database masih kosong (belum memiliki akun admin), halaman `/auth` akan menyediakan formulir untuk membuat **akun admin pertama**. Setelah admin dibuat, semua akun guru, murid, dan orang tua dikelola melalui menu **Akun** oleh admin.
