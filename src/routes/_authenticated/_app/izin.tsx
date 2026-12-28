@@ -8,6 +8,7 @@ import { PesanGalat } from "@/components/PesanGalat";
 import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
+import { TabWali } from "@/components/TabWali";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { akunSayaQuery } from "@/lib/akun-saya";
 import { tanggalHariIni } from "@/lib/absensi";
@@ -69,6 +70,7 @@ function Izin() {
     <main>
       <HeaderHalaman judul={wali ? "Wali kelas: izin dan sakit" : "Surat izin dan sakit"} />
       <div className="mx-auto max-w-2xl space-y-3 p-4 pb-28">
+        {wali && !!q.data?.murid.length && <TabWali />}
         {q.isError && <PesanGalat>Data gagal dimuat.</PesanGalat>}
         {q.isPending && <DaftarMemuat baris={2} />}
         {wali && q.data?.murid.length === 0 ? <Kosong judul="Bukan wali kelas" keterangan="Anda belum menjadi wali kelas." /> : (

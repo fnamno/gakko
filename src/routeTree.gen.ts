@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/_app/route'
+import { Route as AuthenticatedGantiSandiRouteImport } from './routes/_authenticated/ganti-sandi'
 import { Route as AuthenticatedAppAbsenMandiriRouteImport } from './routes/_authenticated/_app/absen-mandiri'
 import { Route as AuthenticatedAppAbsensiRouteImport } from './routes/_authenticated/_app/absensi'
 import { Route as AuthenticatedAppAdminRouteImport } from './routes/_authenticated/_app/admin'
@@ -22,6 +23,7 @@ import { Route as AuthenticatedAppIzinRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAppPengaturanRouteImport } from './routes/_authenticated/_app/pengaturan'
 import { Route as AuthenticatedAppPengumumanRouteImport } from './routes/_authenticated/_app/pengumuman'
 import { Route as AuthenticatedAppRekapRouteImport } from './routes/_authenticated/_app/rekap'
+import { Route as AuthenticatedAppResetSandiRouteImport } from './routes/_authenticated/_app/reset-sandi'
 import { Route as AuthenticatedAppRiwayatRouteImport } from './routes/_authenticated/_app/riwayat'
 import { Route as AuthenticatedAppTugasRouteImport } from './routes/_authenticated/_app/tugas'
 import { Route as AuthenticatedAppAdminIndexRouteImport } from './routes/_authenticated/_app/admin.index'
@@ -45,6 +47,11 @@ const AuthRoute = AuthRouteImport.update({
 } as any)
 const AuthenticatedAppRouteRoute = AuthenticatedAppRouteRouteImport.update({
   id: '/_app',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGantiSandiRoute = AuthenticatedGantiSandiRouteImport.update({
+  id: '/ganti-sandi',
+  path: '/ganti-sandi',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAppAbsenMandiriRoute =
@@ -95,6 +102,12 @@ const AuthenticatedAppRekapRoute = AuthenticatedAppRekapRouteImport.update({
   path: '/rekap',
   getParentRoute: () => AuthenticatedAppRouteRoute,
 } as any)
+const AuthenticatedAppResetSandiRoute =
+  AuthenticatedAppResetSandiRouteImport.update({
+    id: '/reset-sandi',
+    path: '/reset-sandi',
+    getParentRoute: () => AuthenticatedAppRouteRoute,
+  } as any)
 const AuthenticatedAppRiwayatRoute = AuthenticatedAppRiwayatRouteImport.update({
   id: '/riwayat',
   path: '/riwayat',
@@ -133,6 +146,7 @@ const AuthenticatedAppAdminPelajaranRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/ganti-sandi': typeof AuthenticatedGantiSandiRoute
   '/absen-mandiri': typeof AuthenticatedAppAbsenMandiriRoute
   '/absensi': typeof AuthenticatedAppAbsensiRoute
   '/admin': typeof AuthenticatedAppAdminRouteWithChildren
@@ -142,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/pengaturan': typeof AuthenticatedAppPengaturanRoute
   '/pengumuman': typeof AuthenticatedAppPengumumanRoute
   '/rekap': typeof AuthenticatedAppRekapRoute
+  '/reset-sandi': typeof AuthenticatedAppResetSandiRoute
   '/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/tugas': typeof AuthenticatedAppTugasRoute
   '/admin/akun': typeof AuthenticatedAppAdminAkunRoute
@@ -152,6 +167,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/ganti-sandi': typeof AuthenticatedGantiSandiRoute
   '/absen-mandiri': typeof AuthenticatedAppAbsenMandiriRoute
   '/absensi': typeof AuthenticatedAppAbsensiRoute
   '/anak': typeof AuthenticatedAppAnakRoute
@@ -160,6 +176,7 @@ export interface FileRoutesByTo {
   '/pengaturan': typeof AuthenticatedAppPengaturanRoute
   '/pengumuman': typeof AuthenticatedAppPengumumanRoute
   '/rekap': typeof AuthenticatedAppRekapRoute
+  '/reset-sandi': typeof AuthenticatedAppResetSandiRoute
   '/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/tugas': typeof AuthenticatedAppTugasRoute
   '/admin/akun': typeof AuthenticatedAppAdminAkunRoute
@@ -173,6 +190,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/_app': typeof AuthenticatedAppRouteRouteWithChildren
+  '/_authenticated/ganti-sandi': typeof AuthenticatedGantiSandiRoute
   '/_authenticated/_app/absen-mandiri': typeof AuthenticatedAppAbsenMandiriRoute
   '/_authenticated/_app/absensi': typeof AuthenticatedAppAbsensiRoute
   '/_authenticated/_app/admin': typeof AuthenticatedAppAdminRouteWithChildren
@@ -182,6 +200,7 @@ export interface FileRoutesById {
   '/_authenticated/_app/pengaturan': typeof AuthenticatedAppPengaturanRoute
   '/_authenticated/_app/pengumuman': typeof AuthenticatedAppPengumumanRoute
   '/_authenticated/_app/rekap': typeof AuthenticatedAppRekapRoute
+  '/_authenticated/_app/reset-sandi': typeof AuthenticatedAppResetSandiRoute
   '/_authenticated/_app/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/_authenticated/_app/tugas': typeof AuthenticatedAppTugasRoute
   '/_authenticated/_app/admin/akun': typeof AuthenticatedAppAdminAkunRoute
@@ -194,6 +213,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/ganti-sandi'
     | '/absen-mandiri'
     | '/absensi'
     | '/admin'
@@ -203,6 +223,7 @@ export interface FileRouteTypes {
     | '/pengaturan'
     | '/pengumuman'
     | '/rekap'
+    | '/reset-sandi'
     | '/riwayat'
     | '/tugas'
     | '/admin/akun'
@@ -213,6 +234,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/ganti-sandi'
     | '/absen-mandiri'
     | '/absensi'
     | '/anak'
@@ -221,6 +243,7 @@ export interface FileRouteTypes {
     | '/pengaturan'
     | '/pengumuman'
     | '/rekap'
+    | '/reset-sandi'
     | '/riwayat'
     | '/tugas'
     | '/admin/akun'
@@ -233,6 +256,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/_app'
+    | '/_authenticated/ganti-sandi'
     | '/_authenticated/_app/absen-mandiri'
     | '/_authenticated/_app/absensi'
     | '/_authenticated/_app/admin'
@@ -242,6 +266,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/pengaturan'
     | '/_authenticated/_app/pengumuman'
     | '/_authenticated/_app/rekap'
+    | '/_authenticated/_app/reset-sandi'
     | '/_authenticated/_app/riwayat'
     | '/_authenticated/_app/tugas'
     | '/_authenticated/_app/admin/akun'
@@ -284,6 +309,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedAppRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ganti-sandi': {
+      id: '/_authenticated/ganti-sandi'
+      path: '/ganti-sandi'
+      fullPath: '/ganti-sandi'
+      preLoaderRoute: typeof AuthenticatedGantiSandiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/_app/absen-mandiri': {
@@ -347,6 +379,13 @@ declare module '@tanstack/react-router' {
       path: '/rekap'
       fullPath: '/rekap'
       preLoaderRoute: typeof AuthenticatedAppRekapRouteImport
+      parentRoute: typeof AuthenticatedAppRouteRoute
+    }
+    '/_authenticated/_app/reset-sandi': {
+      id: '/_authenticated/_app/reset-sandi'
+      path: '/reset-sandi'
+      fullPath: '/reset-sandi'
+      preLoaderRoute: typeof AuthenticatedAppResetSandiRouteImport
       parentRoute: typeof AuthenticatedAppRouteRoute
     }
     '/_authenticated/_app/riwayat': {
@@ -423,6 +462,7 @@ interface AuthenticatedAppRouteRouteChildren {
   AuthenticatedAppPengaturanRoute: typeof AuthenticatedAppPengaturanRoute
   AuthenticatedAppPengumumanRoute: typeof AuthenticatedAppPengumumanRoute
   AuthenticatedAppRekapRoute: typeof AuthenticatedAppRekapRoute
+  AuthenticatedAppResetSandiRoute: typeof AuthenticatedAppResetSandiRoute
   AuthenticatedAppRiwayatRoute: typeof AuthenticatedAppRiwayatRoute
   AuthenticatedAppTugasRoute: typeof AuthenticatedAppTugasRoute
 }
@@ -437,6 +477,7 @@ const AuthenticatedAppRouteRouteChildren: AuthenticatedAppRouteRouteChildren = {
   AuthenticatedAppPengaturanRoute: AuthenticatedAppPengaturanRoute,
   AuthenticatedAppPengumumanRoute: AuthenticatedAppPengumumanRoute,
   AuthenticatedAppRekapRoute: AuthenticatedAppRekapRoute,
+  AuthenticatedAppResetSandiRoute: AuthenticatedAppResetSandiRoute,
   AuthenticatedAppRiwayatRoute: AuthenticatedAppRiwayatRoute,
   AuthenticatedAppTugasRoute: AuthenticatedAppTugasRoute,
 }
@@ -448,10 +489,12 @@ const AuthenticatedAppRouteRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAppRouteRoute: typeof AuthenticatedAppRouteRouteWithChildren
+  AuthenticatedGantiSandiRoute: typeof AuthenticatedGantiSandiRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAppRouteRoute: AuthenticatedAppRouteRouteWithChildren,
+  AuthenticatedGantiSandiRoute: AuthenticatedGantiSandiRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SkemaAkunBaru, SkemaResetSandi } from "./admin-skema";
 import { simpanAkun } from "./buat-akun";
+import { bolehResetSandi } from "./reset-sandi";
 import { hapusSatuAkun } from "./hapus-akun";
 import type { DataImpor } from "./impor-csv";
 import type { BalasanImpor } from "./jalankan-impor";
@@ -60,9 +61,11 @@ export const resetSandi = createServerFn({ method: "POST" })
       _user_id: context.userId,
       _role: "admin",
     });
-    if (!isAdmin) return { ok: false, pesan: "Hanya admin yang boleh mereset kata sandi." };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (!(await bolehResetSandi(supabaseAdmin, context.userId, !!isAdmin, data.user_id))) {
+      return { ok: false, pesan: "Hanya admin atau wali kelas murid ini yang boleh mereset sandi." };
+    }
     const { error } = await supabaseAdmin.auth.admin.updateUserById(data.user_id, {
       password: data.sandi,
     });
@@ -70,6 +73,12 @@ export const resetSandi = createServerFn({ method: "POST" })
     if (error) {
       console.error(error);
       return { ok: false, pesan: "Kata sandi gagal diganti. Coba lagi." };
+    }
+    // Setelah sandi berubah, agar sidik yang dicatat adalah sidik sandi baru.
+    const tandai = await supabaseAdmin.from("profiles").update({ harus_ganti_sandi: true }).eq("id", data.user_id);
+    if (tandai.error) {
+      console.error(tandai.error);
+      return { ok: false, pesan: "Sandi diganti, tetapi penandaan gagal. Ulangi reset." };
     }
     return { ok: true };
   });

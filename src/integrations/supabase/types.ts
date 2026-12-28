@@ -328,6 +328,7 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          harus_ganti_sandi: boolean
           id: string
           nama_lengkap: string
           nomor_induk: string
@@ -335,12 +336,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          harus_ganti_sandi?: boolean
           id: string
           nama_lengkap: string
           nomor_induk: string
         }
         Update: {
           created_at?: string
+          harus_ganti_sandi?: boolean
           id?: string
           nama_lengkap?: string
           nomor_induk?: string
@@ -653,6 +656,10 @@ export type Database = {
           status_baru: Database["public"]["Enums"]["status_hadir"]
           status_lama: Database["public"]["Enums"]["status_hadir"]
         }[]
+      }
+      selesai_ganti_sandi: {
+        Args: never
+        Returns: boolean
       }
       sesi_mandiri_saya: {
         Args: Record<PropertyKey, never>

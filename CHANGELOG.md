@@ -4,6 +4,22 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.3.60` — 28 Desember 2026
+
+### Ditambahkan
+- **Wajib ganti kata sandi (`/ganti-sandi`):** akun baru maupun akun yang kata sandinya direset wajib mengganti kata sandi awal sebelum mengakses menu lain (`wajib-sandi.ts`, `ganti-sandi.tsx`).
+- **Reset sandi murid oleh wali kelas (`/reset-sandi`):** wali kelas dapat mereset kata sandi murid di kelas perwaliannya (`ResetSandiMurid.tsx`, `reset-sandi.ts`, `murid-wali.ts`, `TabWali.tsx`, `wali.ts`).
+- Pengujian database untuk mekanisme wajib ganti sandi (`src/test/db/sandi.db.test.ts`, `sandi.seed.sql`, dan pembaruan `stub.sql`).
+
+### Diubah
+- Pembaruan `admin-pertama.functions.ts`, `admin.functions.ts`, `absensi.tsx`, `beranda.tsx`, `izin.tsx`, `route.tsx`, `routeTree.gen.ts`, dan sinkronisasi `types.ts`.
+
+### Database
+- Jalankan migrasi [`20270104000000_wajib_ganti_sandi.sql`](./supabase/migrations/20270104000000_wajib_ganti_sandi.sql):
+  - Kolom `harus_ganti_sandi` pada `profiles`, tabel `sidik_sandi_awal` + trigger `profiles_sidik_sandi`, serta RPC `selesai_ganti_sandi()`.
+
+---
+
 ## `0.3.50` — 28 Desember 2026
 
 ### Ditambahkan

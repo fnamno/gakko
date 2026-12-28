@@ -57,5 +57,9 @@ export const buatAdminPertama = createServerFn({ method: "POST" })
       };
     }
 
+    // Admin pertama memilih sandinya sendiri. Galat di sini hanya berarti ia diminta menggantinya.
+    const bebas = await supabaseAdmin.from("profiles").update({ harus_ganti_sandi: false }).eq("id", dibuat.user.id);
+    if (bebas.error) console.error(bebas.error);
+
     return { ok: true as const, nomor_induk: nomor };
   });

@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { BookOpen, Camera, ChevronRight, ClipboardCheck, History, LogOut, School, Users } from "lucide-react";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { BookOpen, Camera, ChevronRight, ClipboardCheck, History, LogOut, School, Users, KeyRound } from "lucide-react";
 
 import { akunSayaQuery } from "@/lib/akun-saya";
 import { motion } from "framer-motion";
 import { muncul } from "@/lib/gerak";
 import { LABEL_PERAN, type Peran } from "@/lib/akun";
+import { kelasWaliQuery } from "@/lib/wali";
 import { useKeluar } from "@/hooks/use-keluar";
 import { KartuSambutan } from "@/components/KartuSambutan";
 import { Logo } from "@/components/Logo";
@@ -51,7 +52,7 @@ const MENU_LAIN = {
     { to: "/anak", label: "Perkembangan anak", Ikon: Users },
     { to: "/pengumuman", label: "Pengumuman acara", Ikon: BookOpen },
   ],
-  guru: [{ to: "/absensi", label: "Isi absensi", Ikon: ClipboardCheck }, REKAP, { to: "/izin", label: "Wali kelas: izin", Ikon: School }],
+  guru: [{ to: "/absensi", label: "Isi absensi", Ikon: ClipboardCheck }, REKAP, { to: "/izin", label: "Wali kelas: cek izin siswa", Ikon: School }, { to: "/reset-sandi", label: "Wali kelas: reset sandi", Ikon: KeyRound }],
   murid: [
     { to: "/absen-mandiri", label: "Absen sekarang", Ikon: Camera },
     { to: "/riwayat", label: "Riwayat kehadiran", Ikon: History },
@@ -64,7 +65,11 @@ function Beranda() {
   const { data } = useSuspenseQuery(akunSayaQuery(user.id));
   const keluar = useKeluar();
 
-  const menu = data.peran === "admin" ? MENU_ADMIN : data.peran ? MENU_LAIN[data.peran] : [];
+  const wali = !!useQuery({ ...kelasWaliQuery(user.id), enabled: data.peran === "guru" }).data?.length;
+  // Menu wali kelas hanya untuk guru yang menjadi wali.
+  const menu = (data.peran === "admin" ? MENU_ADMIN : data.peran ? MENU_LAIN[data.peran] : []).filter(
+    (m) => wali || data.peran !== "guru" || (m.to !== "/izin" && m.to !== "/reset-sandi"),
+  );
   return (
     <main>
       <header className="bar-atas border-b bg-card px-4 sm:px-6">

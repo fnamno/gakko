@@ -1,6 +1,6 @@
 import { PantauPengumuman } from "@/components/PantauPengumuman";
 import { useEffect, useRef, type CSSProperties } from "react";
-import { createFileRoute, Link, Outlet, useLocation, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation, useRouter, redirect } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { MotionConfig, motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,8 +16,13 @@ import { NavBawah } from "@/components/NavBawah";
 import { HalamanMemuat } from "@/components/HalamanMemuat";
 import { Button } from "@/components/ui/button";
 import { useKeluar } from "@/hooks/use-keluar";
+import { kelasWaliQuery } from "@/lib/wali";
+import { wajibGantiSandi } from "@/lib/wajib-sandi";
 
 export const Route = createFileRoute("/_authenticated/_app")({
+  beforeLoad: async ({ context }) => {
+    if (await wajibGantiSandi(context.queryClient, context.user.id)) throw redirect({ to: "/ganti-sandi", replace: true });
+  },
   loader: ({ context }) => context.queryClient.ensureQueryData(akunSayaQuery(context.user.id)),
   pendingComponent: HalamanMemuat,
   component: AppLayout,
@@ -26,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/_app")({
 const BERANDA = { to: "/beranda", label: "Beranda", icon: Home } as const;
 const TUGAS = { to: "/tugas", label: "Tugas", icon: NotebookPen } as const;
 const INFO = { to: "/pengumuman", label: "Info", icon: Megaphone } as const;
-const IZIN = { to: "/izin", label: "Izin", icon: MailCheck } as const;
+const IZIN = { to: "/izin", label: "Wali", icon: MailCheck } as const;
 const ATUR = { to: "/pengaturan", label: "Pengaturan", icon: Settings } as const;
 const REKAP = { to: "/rekap", label: "Rekap", icon: History } as const;
 const PIMPINAN = [BERANDA, REKAP, INFO, ATUR] as const;
@@ -55,22 +60,14 @@ function AppLayout() {
       return (jumlah as { jumlah: number }[]).filter((x) => x.jumlah === 0).length;
     },
   }).data;
-  const wali = useQuery({
-    queryKey: ["wali", user.id],
-    enabled: data.peran === "guru",
-    staleTime: 5 * 60_000,
-    queryFn: async () => {
-      const { count, error } = await supabase.from("kelas").select("id", { count: "exact", head: true }).eq("wali_kelas_id", user.id);
-      if (error) throw error;
-      return !!count;
-    },
-  }).data;
+  const wali = !!useQuery({ ...kelasWaliQuery(user.id), enabled: data.peran === "guru" }).data?.length;
   type ItemMenu = (typeof MENU)[keyof typeof MENU][number] | typeof IZIN | typeof BERANDA | typeof ATUR;
   const awal: readonly ItemMenu[] = data.peran ? MENU[data.peran] : [BERANDA, ATUR];
   // Wali kelas mendapat menu Izin tepat sebelum Info.
   const dasar: readonly ItemMenu[] = wali ? awal.flatMap<ItemMenu>((m) => (m.to === INFO.to ? [IZIN, m] : [m])) : awal;
   const menu = dasar.map((m) => (m.to === "/tugas" && baru ? { ...m, label: `Tugas (${baru})` } : m));
-  const aktifIndex = menu.findIndex((m) => pathname === m.to || pathname.startsWith(`${m.to}/`));
+  const jalur = pathname === "/reset-sandi" ? IZIN.to : pathname;
+  const aktifIndex = menu.findIndex((m) => jalur === m.to || jalur.startsWith(`${m.to}/`));
   const prevIndexRef = useRef(aktifIndex);
   const arah = aktifIndex === -1 || prevIndexRef.current === -1 || aktifIndex === prevIndexRef.current ? 0 : aktifIndex > prevIndexRef.current ? 1 : -1;
   prevIndexRef.current = aktifIndex;
@@ -93,7 +90,7 @@ function AppLayout() {
           <p className="mt-10 px-3 text-xs font-bold uppercase text-muted-foreground">Sekolah saya</p>
           <nav className="mt-3 space-y-2" aria-label="Menu utama">
             {menu.map(({ to, label, icon: Icon }) => {
-              const aktif = pathname === to || pathname.startsWith(`${to}/`);
+              const aktif = jalur === to || jalur.startsWith(`${to}/`);
               return (
                 <Link
                   key={to}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Camera, Check, ChevronDown, MapPin, Save } from "lucide-react";
+import { Camera, Check, ChevronDown, KeyRound, MapPin, Save } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { punyaPeran } from "@/lib/sesi";
@@ -25,6 +25,8 @@ import { OverlayBerhasil } from "@/components/Gerak";
 import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { PesanGalat } from "@/components/PesanGalat";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
+import { ResetSandiMurid } from "@/components/ResetSandiMurid";
+import { kelasWaliQuery } from "@/lib/wali";
 import { RiwayatAbsensi } from "@/components/RiwayatAbsensi";
 import { Kosong } from "@/components/Kosong";
 import { Button } from "@/components/ui/button";
@@ -55,7 +57,7 @@ const pelajaranSayaQuery = (userId: string) =>
     },
   });
 
-type BarisMurid = { murid_id: string; nama: string; nomor_induk: string };
+type BarisMurid = { murid_id: string; profil_id: string; nama: string; nomor_induk: string };
 type CatatanTersimpan = {
   status: StatusHadir;
   cara: string;
@@ -73,7 +75,7 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
     queryKey: ["guru", "lembar", pelajaranId, tanggal],
     queryFn: async () => {
       const [murid, sesi, izin] = await Promise.all([
-        supabase.from("murid").select("id, profil:profiles!murid_profile_id_fkey(nama_lengkap, nomor_induk)").eq("kelas_id", kelasId),
+        supabase.from("murid").select("id, profile_id, profil:profiles!murid_profile_id_fkey(nama_lengkap, nomor_induk)").eq("kelas_id", kelasId),
         supabase
           .from("sesi_absensi")
           .select(
@@ -89,7 +91,7 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
       const daftar: BarisMurid[] = murid.data
         .map((m) => {
           const p = satu(m.profil);
-          return { murid_id: m.id, nama: p?.nama_lengkap ?? "-", nomor_induk: p?.nomor_induk ?? "" };
+          return { murid_id: m.id, profil_id: m.profile_id, nama: p?.nama_lengkap ?? "-", nomor_induk: p?.nomor_induk ?? "" };
         })
         .sort((a, b) => a.nama.localeCompare(b.nama, "id"));
       const tersimpan: Record<string, CatatanTersimpan> = {};
@@ -180,6 +182,8 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
   const queryClient = useQueryClient();
   const [lihat, setLihat] = useState<BarisMurid | null>(null);
   const [pilih, setPilih] = useState<BarisMurid | null>(null);
+  const [resetUntuk, setResetUntuk] = useState<BarisMurid | null>(null);
+  const waliKelas = !!useQuery(kelasWaliQuery(user.id)).data?.includes(kelasId);
   const q = useQuery({
     ...lembarQuery(pelajaranId, kelasId, tanggal),
     // Saat absen mandiri dibuka, daftar diperbarui otomatis agar murid yang baru absen langsung terlihat.
@@ -347,6 +351,8 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
         </DialogContent>
       </Dialog>
 
+      <ResetSandiMurid murid={resetUntuk} tutup={() => setResetUntuk(null)} />
+
       <RiwayatAbsensi sesiId={q.data.sesiId} murid={lihat} tutup={() => setLihat(null)} />
 
       <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-card">
@@ -366,6 +372,16 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
                   >
                     {m.nama}
                   </button>
+                  {waliKelas && (
+                    <button
+                      type="button"
+                      onClick={() => setResetUntuk(m)}
+                      aria-label={`Reset sandi ${m.nama}`}
+                      className="ml-1 inline-grid size-9 place-items-center rounded-full align-middle text-muted-foreground active:scale-90"
+                    >
+                      <KeyRound className="size-4" aria-hidden="true" />
+                    </button>
+                  )}
                   {q.data.dikoreksi.has(m.murid_id) && (
                     <span className="ml-2 inline-block rounded-full bg-primary-soft px-2 py-0.5 align-middle text-[0.65rem] font-bold text-primary">
                       Dikoreksi
