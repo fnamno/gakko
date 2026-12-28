@@ -10,6 +10,7 @@ import { akunSayaQuery } from "@/lib/akun-saya";
 import { Kosong } from "@/components/Kosong";
 import { PesanGalat } from "@/components/PesanGalat";
 import { DaftarMemuat } from "@/components/HalamanMemuat";
+import { Input } from "@/components/ui/input";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { HapusDialog } from "@/components/HapusDialog";
 
@@ -79,10 +80,10 @@ function Pengumuman() {
           <form onSubmit={simpan} className="space-y-2 rounded-3xl border bg-card p-4 shadow-card">
             <input name="judul" required placeholder="Nama acara" aria-label="Nama acara" className={kotak} />
             <textarea name="isi" placeholder="Tempat dan keterangan" aria-label="Keterangan" className={kotak} />
-            <label className="block text-sm">Tanggal<input name="tanggal" type="date" required className={kotak} /></label>
+            <label className="block text-sm">Tanggal<Input name="tanggal" type="date" required /></label>
             <div className="grid grid-cols-2 gap-2">
-              <label className="text-sm">Jam mulai<input name="jam" type="time" className={kotak} /></label>
-              <label className="text-sm">Jam selesai<input name="jam_selesai" type="time" className={kotak} /></label>
+              <label className="text-sm">Jam mulai<Input name="jam" type="time" /></label>
+              <label className="text-sm">Jam selesai<Input name="jam_selesai" type="time" /></label>
             </div>
             <label className="flex items-center gap-2"><input name="wajib" type="checkbox" /> Orang tua wajib hadir</label>
             <div className="text-sm">Foto (opsional, misalnya lokasi)<PilihFile name="file" label="Foto pengumuman" accept="image/*" className={kotak} /></div>

@@ -1,9 +1,14 @@
 import * as React from "react";
 
+import { InputWaktu } from "@/components/ui/input-waktu";
 import { cn } from "@/lib/utils";
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
   ({ className, type, ...props }, ref) => {
+    // Tanggal dan jam memakai pemilih sendiri, bukan popup bawaan HP.
+    if (type === "date" || type === "time" || type === "datetime-local") {
+      return <InputWaktu ref={ref} type={type} className={className} {...props} />;
+    }
     return (
       <input
         type={type}

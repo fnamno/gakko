@@ -4,6 +4,17 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.3.50` — 28 Desember 2026
+
+### Ditambahkan
+- **Pemilih tanggal & jam kustom (`InputWaktu`, `kalender.ts`):** dialog kalender & pemilih jam/menit bergaya aplikasi menggantikan popup bawaan perangkat untuk `Input` bertipe `date`, `time`, dan `datetime-local` (tetap mendukung `FormData`, `onChange`, dan batas `min`/`max`).
+- Unit test `src/test/input-waktu.test.tsx` untuk `InputWaktu` dan `kisiBulan()`.
+
+### Diubah
+- Memakai `Input` (pemilih waktu kustom) pada formulir di `izin.tsx`, `pengumuman.tsx`, dan `tugas.tsx`.
+
+---
+
 ## `0.3.40` — 28 Desember 2026
 
 ### Ditambahkan

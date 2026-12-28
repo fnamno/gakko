@@ -6,6 +6,7 @@ import { Kosong } from "@/components/Kosong";
 import { PesanGalat } from "@/components/PesanGalat";
 import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { HapusDialog } from "@/components/HapusDialog";
 
@@ -157,10 +158,10 @@ function Tugas() {
             <PilihFile name="file" className={kotak} />
           </Isian>
           <Isian judul="5. Jadwal kirim (opsional)" bantuan="Kosongkan untuk kirim sekarang. Isi tanggal dan jam agar murid baru melihatnya saat itu.">
-            <input name="terbit" type="datetime-local" className={kotak} />
+            <Input name="terbit" type="datetime-local" />
           </Isian>
           <Isian judul="6. Batas pengumpulan" bantuan="Tanggal terakhir murid diharapkan mengumpulkan.">
-            <input name="tenggat" type="date" required className={kotak} />
+            <Input name="tenggat" type="date" required />
           </Isian>
           <button disabled={sibuk} className={tombol}>Simpan tugas</button>
         </form>

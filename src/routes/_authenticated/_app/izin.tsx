@@ -7,6 +7,7 @@ import { Kosong } from "@/components/Kosong";
 import { PesanGalat } from "@/components/PesanGalat";
 import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { akunSayaQuery } from "@/lib/akun-saya";
 import { tanggalHariIni } from "@/lib/absensi";
@@ -74,8 +75,8 @@ function Izin() {
           <form onSubmit={kirim} className="space-y-2 rounded-3xl border bg-card p-4 shadow-card">
             {wali && <NativeSelect name="murid" required aria-label="Murid">{q.data?.murid.map((m) => <option key={m.id} value={m.id}>{m.profiles.nama_lengkap}</option>)}</NativeSelect>}
             <NativeSelect name="jenis" aria-label="Jenis"><option value="izin">Izin</option><option value="sakit">Sakit</option></NativeSelect>
-            <label className="block text-sm">Mulai<input name="mulai" type="date" required defaultValue={tanggalHariIni()} className={kotak} /></label>
-            <label className="block text-sm">Sampai<input name="selesai" type="date" required defaultValue={tanggalHariIni()} className={kotak} /></label>
+            <label className="block text-sm">Mulai<Input name="mulai" type="date" required defaultValue={tanggalHariIni()} /></label>
+            <label className="block text-sm">Sampai<Input name="selesai" type="date" required defaultValue={tanggalHariIni()} /></label>
             <textarea name="alasan" required placeholder="Alasan" aria-label="Alasan" className={kotak} />
             <div className="text-sm">Foto surat (opsional)<PilihFile name="file" label="Foto surat" accept="image/*,.pdf" className={kotak} /></div>
             <button className="min-h-12 w-full rounded-xl bg-gradient-primary font-semibold text-primary-foreground shadow-glow transition-transform active:scale-[0.97]">{wali ? "Catat izin" : "Ajukan"}</button>
