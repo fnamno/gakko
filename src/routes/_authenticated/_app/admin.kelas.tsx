@@ -1,12 +1,13 @@
 import { useTerakhir } from "@/hooks/use-terakhir";
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { daftarGuruQuery, daftarKelasQuery, pesanDb, type Kelas } from "@/lib/admin-data";
+import { jurusanAktifQuery, jurusanQuery, namaKelasJurusan, TINGKAT } from "@/lib/jurusan";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { TombolTambah } from "@/components/JudulHalaman";
 import { PesanGalat } from "@/components/PesanGalat";
@@ -105,6 +106,7 @@ function KelasPage() {
               key={isiForm === "baru" ? "baru" : isiForm.id}
               awal={isiForm === "baru" ? null : isiForm}
               guru={guru}
+              kelas={kelas}
               selesai={() => setForm(null)}
             />
           )}
@@ -126,9 +128,11 @@ function KelasPage() {
 function KelasForm({
   awal,
   guru,
+  kelas,
   selesai,
 }: {
   awal: Kelas | null;
+  kelas: Kelas[];
   guru: { id: string; nama_lengkap: string }[];
   selesai: () => void;
 }) {
@@ -138,14 +142,29 @@ function KelasForm({
   const [wali, setWali] = useState(awal?.wali_kelas_id ?? "");
   const [memuat, setMemuat] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
+  const pakaiJurusan = useQuery(jurusanAktifQuery).data === true;
+  const daftarJurusan = useQuery({ ...jurusanQuery, enabled: pakaiJurusan }).data ?? [];
+  const [jurusanId, setJurusanId] = useState(awal?.jurusan_id ?? "");
+  const tingkatAwal = TINGKAT.find((t) => awal?.nama.startsWith(`${t} `));
+  const [tingkat, setTingkat] = useState<string>(tingkatAwal ?? "X");
+  const jurusan = pakaiJurusan ? daftarJurusan.find((j) => j.id === jurusanId) : undefined;
+  // Saat diubah tanpa mengganti jurusan, tingkat, atau tahun, nama lama dipertahankan.
+  const tetap = !!awal && awal.jurusan_id === jurusanId && tingkatAwal === tingkat && awal.tahun_ajaran === tahun.trim();
+  const namaOtomatis = jurusan
+    ? tetap
+      ? awal.nama
+      : namaKelasJurusan(tingkat, jurusan.singkatan, kelas.filter((k) => k.tahun_ajaran === tahun.trim() && k.id !== awal?.id).map((k) => k.nama))
+    : null;
 
   async function kirim(e: FormEvent) {
     e.preventDefault();
-    if (!nama.trim()) return setGalat("Nama kelas wajib diisi.");
+    const namaPakai = namaOtomatis ?? nama.trim();
+    if (!namaPakai) return setGalat("Nama kelas wajib diisi.");
     if (!/^\d{4}\/\d{4}$/.test(tahun.trim())) return setGalat("Tahun ajaran ditulis seperti 2026/2027.");
     setGalat(null);
     setMemuat(true);
-    const isi = { nama: nama.trim(), tahun_ajaran: tahun.trim(), wali_kelas_id: wali || null };
+    // Saat jurusan nonaktif, kolom jurusan tidak disentuh.
+    const isi = { nama: namaPakai, tahun_ajaran: tahun.trim(), wali_kelas_id: wali || null, ...(pakaiJurusan && { jurusan_id: jurusan?.id ?? null }) };
     const { error } = awal
       ? await supabase.from("kelas").update(isi).eq("id", awal.id)
       : await supabase.from("kelas").insert(isi);
@@ -162,10 +181,42 @@ function KelasForm({
         <DialogTitle>{awal ? "Ubah kelas" : "Tambah kelas"}</DialogTitle>
       </DialogHeader>
       <form onSubmit={kirim} className="space-y-4">
+        {pakaiJurusan && (
+          <div className="space-y-2">
+            <Label htmlFor="kelas-jurusan">Jurusan</Label>
+            <NativeSelect id="kelas-jurusan" value={jurusanId} onChange={(e) => setJurusanId(e.target.value)}>
+              <option value="">Tanpa jurusan</option>
+              {daftarJurusan.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.singkatan} — {j.nama}
+                </option>
+              ))}
+            </NativeSelect>
+            {daftarJurusan.length === 0 && <p className="text-xs text-muted-foreground">Belum ada jurusan. Tambahkan di menu Jurusan.</p>}
+          </div>
+        )}
+        {jurusan ? (
+          <>
+            <div className="space-y-2">
+              <Label htmlFor="kelas-tingkat">Tingkat</Label>
+              <NativeSelect id="kelas-tingkat" value={tingkat} onChange={(e) => setTingkat(e.target.value)}>
+                {TINGKAT.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
+            <p className="rounded-xl bg-primary-soft px-4 py-3 text-sm font-semibold text-primary">
+              Nama kelas: <span className="text-lg font-extrabold">{namaOtomatis}</span>
+            </p>
+          </>
+        ) : (
         <div className="space-y-2">
           <Label htmlFor="kelas-nama">Nama kelas</Label>
           <Input id="kelas-nama" placeholder="Contoh: 7A" value={nama} onChange={(e) => setNama(e.target.value)} className="h-11" />
         </div>
+        )}
         <div className="space-y-2">
           <Label htmlFor="kelas-tahun">Tahun ajaran</Label>
           <Input id="kelas-tahun" placeholder="2026/2027" value={tahun} onChange={(e) => setTahun(e.target.value)} className="h-11" />

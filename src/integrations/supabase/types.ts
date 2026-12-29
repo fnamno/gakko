@@ -66,10 +66,47 @@ export type Database = {
           },
         ]
       }
+      jurusan: {
+        Row: {
+          created_at: string
+          id: string
+          nama: string
+          singkatan: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          nama: string
+          singkatan: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          nama?: string
+          singkatan?: string
+        }
+        Relationships: []
+      }
+      pengaturan_sekolah: {
+        Row: {
+          id: boolean
+          jurusan_aktif: boolean
+        }
+        Insert: {
+          id?: boolean
+          jurusan_aktif?: boolean
+        }
+        Update: {
+          id?: boolean
+          jurusan_aktif?: boolean
+        }
+        Relationships: []
+      }
       kelas: {
         Row: {
           created_at: string
           id: string
+          jurusan_id: string | null
           nama: string
           tahun_ajaran: string
           wali_kelas_id: string | null
@@ -78,6 +115,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          jurusan_id?: string | null
           nama: string
           tahun_ajaran: string
           wali_kelas_id?: string | null
@@ -85,6 +123,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          jurusan_id?: string | null
           nama?: string
           tahun_ajaran?: string
           wali_kelas_id?: string | null

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { indeksDariX } from "./geser-nav";
-import { CONTOH_IMPOR, KOLOM, validasiImpor } from "./impor-csv";
+import { contohImpor, KOLOM, validasiImpor } from "./impor-csv";
 import { kelompokkanMapel } from "./mgmp";
 
 it("geser nav: posisi jari dipetakan ke menu dan dibatasi di tepi", () => {
@@ -27,7 +27,7 @@ it("MGMP: nama disatukan tanpa membedakan huruf, guru dan kelas dihitung unik", 
 });
 
 it("contoh impor memuat semua peran dan lolos validasi", () => {
-  const teks = [KOLOM, ...CONTOH_IMPOR].map((b) => b.join(",")).join("\n");
+  const teks = [KOLOM, ...contohImpor()].map((b) => b.join(",")).join("\n");
   const r = validasiImpor(teks, [], { buatKelas: true });
   expect(r.gagal).toEqual([]);
   expect(new Set(r.valid.map((v) => v.data.peran))).toEqual(

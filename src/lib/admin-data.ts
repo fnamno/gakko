@@ -59,6 +59,7 @@ export const daftarGuruQuery = queryOptions({
 });
 
 export type Kelas = {
+  jurusan_id: string | null;
   id: string;
   nama: string;
   tahun_ajaran: string;
@@ -74,7 +75,7 @@ export const daftarKelasQuery = queryOptions({
       supabase
         .from("kelas")
         .select(
-          "id, nama, tahun_ajaran, wali_kelas_id, wali:profiles!kelas_wali_kelas_id_fkey(nama_lengkap), murid(count)",
+          "id, nama, tahun_ajaran, wali_kelas_id, jurusan_id, wali:profiles!kelas_wali_kelas_id_fkey(nama_lengkap), murid(count)",
         )
         .order("tahun_ajaran", { ascending: false })
         .order("nama")
@@ -86,6 +87,7 @@ export const daftarKelasQuery = queryOptions({
       nama: k.nama,
       tahun_ajaran: k.tahun_ajaran,
       wali_kelas_id: k.wali_kelas_id,
+      jurusan_id: k.jurusan_id,
       wali_nama: satu(k.wali)?.nama_lengkap ?? null,
       jumlah_murid: satu(k.murid as unknown as { count: number }[])?.count ?? 0,
     }));

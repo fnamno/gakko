@@ -30,6 +30,8 @@ export function NavBawah({
   const tunda = useRef<ReturnType<typeof setTimeout>>(undefined);
   const urutan = useRef(0);
   const tampil = sorot ?? tujuan ?? aktif;
+  // Delapan menu (admin) perlu ruang lebih agar ikonnya tidak berdempetan.
+  const padat = menu.length >= 8;
 
   useEffect(() => () => clearTimeout(tunda.current), []);
 
@@ -82,7 +84,7 @@ export function NavBawah({
 
   return (
     <nav
-      className="fixed inset-x-3 z-40 flex touch-none select-none items-center gap-0.5 rounded-full border bg-card p-1.5 shadow-float md:hidden"
+      className={`fixed z-40 flex touch-none select-none items-center rounded-full border bg-card shadow-float md:hidden ${padat ? "inset-x-1.5 gap-0 p-1" : "inset-x-3 gap-0.5 p-1.5"}`}
       style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
       aria-label="Navigasi bawah"
       onPointerDown={(e) => {
@@ -121,7 +123,7 @@ export function NavBawah({
                 batalkan();
                 setTujuan(null);
               }}
-              className={`relative flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold active:scale-95 ${pilih ? "px-4 text-primary" : "text-muted-foreground"}`}
+              className={`relative flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold active:scale-95 ${pilih ? `${padat ? "px-3" : "px-4"} text-primary` : "text-muted-foreground"}`}
             >
               {pilih && (
                 <motion.span

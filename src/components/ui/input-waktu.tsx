@@ -76,7 +76,7 @@ export const InputWaktu = React.forwardRef<HTMLInputElement, React.ComponentProp
     const kecil = "grid size-11 place-items-center rounded-xl border bg-card font-bold active:scale-95";
 
     return (
-      <span className="relative block">
+      <span className="relative block w-full min-w-0">
         <button
           type="button"
           id={id}

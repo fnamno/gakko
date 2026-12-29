@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
@@ -18,12 +18,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { imporAkun } from "@/lib/admin.functions";
 import { unduhCsv } from "@/lib/csv";
 import {
-  CONTOH_IMPOR,
+  contohImpor,
   KOLOM,
   pasangKelas,
   validasiImpor,
   type KelasBaru,
 } from "@/lib/impor-csv";
+import { jurusanAktifQuery, jurusanQuery } from "@/lib/jurusan";
 import { jalankanImpor, type HasilBaris } from "@/lib/jalankan-impor";
 
 const PENJELASAN = [
@@ -41,6 +42,10 @@ const PENJELASAN = [
     "Wajib untuk murid, ditulis nama|tahun_ajaran, contoh 7A|2026/2027. Kosongkan untuk peran lain.",
   ],
   [
+    "jurusan",
+    "Opsional, hanya untuk murid bila fitur jurusan aktif: tulis singkatannya, contoh TJKT, dengan kelas seperti X TJKT 1|2026/2027. Kosongkan bila tidak pakai jurusan.",
+  ],
+  [
     "nomor_induk_anak",
     "Wajib untuk orang_tua: nomor induk muridnya (satu anak; anak lain ditambahkan dari detail akun). Kosongkan untuk peran lain.",
   ],
@@ -48,10 +53,10 @@ const PENJELASAN = [
 
 type Pratinjau = ReturnType<typeof validasiImpor>;
 
-async function buatKelasBaru({ nama, tahun_ajaran }: KelasBaru) {
+async function buatKelasBaru({ nama, tahun_ajaran, jurusan_id }: KelasBaru) {
   const baru = await supabase
     .from("kelas")
-    .insert({ nama, tahun_ajaran })
+    .insert({ nama, tahun_ajaran, ...(jurusan_id && { jurusan_id }) })
     .select("id")
     .single();
   if (!baru.error) return baru.data.id;
@@ -78,6 +83,9 @@ export function ImporAkunDialog({
   kelas: Kelas[];
 }) {
   const queryClient = useQueryClient();
+  const jurusanAktif = useQuery({ ...jurusanAktifQuery, enabled: buka }).data === true;
+  const daftarJurusan = useQuery({ ...jurusanQuery, enabled: buka && jurusanAktif }).data ?? [];
+  const jurusan = { aktif: jurusanAktif, daftar: daftarJurusan };
   const impor = useServerFn(imporAkun);
   const [pratinjau, setPratinjau] = useState<Pratinjau | null>(null);
   // Sandi hanya hidup di state ini; hilang begitu dialog ditutup.
@@ -103,7 +111,7 @@ export function ImporAkunDialog({
 
   function periksa(isi: string, buatKelas: boolean) {
     try {
-      setPratinjau(validasiImpor(isi, kelas, { buatKelas }));
+      setPratinjau(validasiImpor(isi, kelas, { buatKelas, jurusan }));
     } catch (err) {
       setPratinjau(null);
       toast.error(
@@ -213,7 +221,7 @@ export function ImporAkunDialog({
               onClick={() =>
                 unduhCsv("contoh-impor-semua-peran.csv", [
                   [...KOLOM],
-                  ...CONTOH_IMPOR,
+                  ...contohImpor(jurusan.aktif ? jurusan.daftar[0]?.singkatan : undefined),
                 ])
               }
             >

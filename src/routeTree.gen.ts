@@ -28,6 +28,7 @@ import { Route as AuthenticatedAppRiwayatRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAppTugasRouteImport } from './routes/_authenticated/_app/tugas'
 import { Route as AuthenticatedAppAdminIndexRouteImport } from './routes/_authenticated/_app/admin.index'
 import { Route as AuthenticatedAppAdminAkunRouteImport } from './routes/_authenticated/_app/admin.akun'
+import { Route as AuthenticatedAppAdminJurusanRouteImport } from './routes/_authenticated/_app/admin.jurusan'
 import { Route as AuthenticatedAppAdminKelasRouteImport } from './routes/_authenticated/_app/admin.kelas'
 import { Route as AuthenticatedAppAdminPelajaranRouteImport } from './routes/_authenticated/_app/admin.pelajaran'
 
@@ -130,6 +131,12 @@ const AuthenticatedAppAdminAkunRoute =
     path: '/akun',
     getParentRoute: () => AuthenticatedAppAdminRoute,
   } as any)
+const AuthenticatedAppAdminJurusanRoute =
+  AuthenticatedAppAdminJurusanRouteImport.update({
+    id: '/jurusan',
+    path: '/jurusan',
+    getParentRoute: () => AuthenticatedAppAdminRoute,
+  } as any)
 const AuthenticatedAppAdminKelasRoute =
   AuthenticatedAppAdminKelasRouteImport.update({
     id: '/kelas',
@@ -160,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/tugas': typeof AuthenticatedAppTugasRoute
   '/admin/akun': typeof AuthenticatedAppAdminAkunRoute
+  '/admin/jurusan': typeof AuthenticatedAppAdminJurusanRoute
   '/admin/kelas': typeof AuthenticatedAppAdminKelasRoute
   '/admin/pelajaran': typeof AuthenticatedAppAdminPelajaranRoute
   '/admin/': typeof AuthenticatedAppAdminIndexRoute
@@ -180,6 +188,7 @@ export interface FileRoutesByTo {
   '/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/tugas': typeof AuthenticatedAppTugasRoute
   '/admin/akun': typeof AuthenticatedAppAdminAkunRoute
+  '/admin/jurusan': typeof AuthenticatedAppAdminJurusanRoute
   '/admin/kelas': typeof AuthenticatedAppAdminKelasRoute
   '/admin/pelajaran': typeof AuthenticatedAppAdminPelajaranRoute
   '/admin': typeof AuthenticatedAppAdminIndexRoute
@@ -204,6 +213,7 @@ export interface FileRoutesById {
   '/_authenticated/_app/riwayat': typeof AuthenticatedAppRiwayatRoute
   '/_authenticated/_app/tugas': typeof AuthenticatedAppTugasRoute
   '/_authenticated/_app/admin/akun': typeof AuthenticatedAppAdminAkunRoute
+  '/_authenticated/_app/admin/jurusan': typeof AuthenticatedAppAdminJurusanRoute
   '/_authenticated/_app/admin/kelas': typeof AuthenticatedAppAdminKelasRoute
   '/_authenticated/_app/admin/pelajaran': typeof AuthenticatedAppAdminPelajaranRoute
   '/_authenticated/_app/admin/': typeof AuthenticatedAppAdminIndexRoute
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/riwayat'
     | '/tugas'
     | '/admin/akun'
+    | '/admin/jurusan'
     | '/admin/kelas'
     | '/admin/pelajaran'
     | '/admin/'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/riwayat'
     | '/tugas'
     | '/admin/akun'
+    | '/admin/jurusan'
     | '/admin/kelas'
     | '/admin/pelajaran'
     | '/admin'
@@ -270,6 +282,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_app/riwayat'
     | '/_authenticated/_app/tugas'
     | '/_authenticated/_app/admin/akun'
+    | '/_authenticated/_app/admin/jurusan'
     | '/_authenticated/_app/admin/kelas'
     | '/_authenticated/_app/admin/pelajaran'
     | '/_authenticated/_app/admin/'
@@ -416,6 +429,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppAdminAkunRouteImport
       parentRoute: typeof AuthenticatedAppAdminRoute
     }
+    '/_authenticated/_app/admin/jurusan': {
+      id: '/_authenticated/_app/admin/jurusan'
+      path: '/jurusan'
+      fullPath: '/admin/jurusan'
+      preLoaderRoute: typeof AuthenticatedAppAdminJurusanRouteImport
+      parentRoute: typeof AuthenticatedAppAdminRoute
+    }
     '/_authenticated/_app/admin/kelas': {
       id: '/_authenticated/_app/admin/kelas'
       path: '/kelas'
@@ -435,6 +455,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAppAdminRouteChildren {
   AuthenticatedAppAdminAkunRoute: typeof AuthenticatedAppAdminAkunRoute
+  AuthenticatedAppAdminJurusanRoute: typeof AuthenticatedAppAdminJurusanRoute
   AuthenticatedAppAdminKelasRoute: typeof AuthenticatedAppAdminKelasRoute
   AuthenticatedAppAdminPelajaranRoute: typeof AuthenticatedAppAdminPelajaranRoute
   AuthenticatedAppAdminIndexRoute: typeof AuthenticatedAppAdminIndexRoute
@@ -442,6 +463,7 @@ interface AuthenticatedAppAdminRouteChildren {
 
 const AuthenticatedAppAdminRouteChildren: AuthenticatedAppAdminRouteChildren = {
   AuthenticatedAppAdminAkunRoute: AuthenticatedAppAdminAkunRoute,
+  AuthenticatedAppAdminJurusanRoute: AuthenticatedAppAdminJurusanRoute,
   AuthenticatedAppAdminKelasRoute: AuthenticatedAppAdminKelasRoute,
   AuthenticatedAppAdminPelajaranRoute: AuthenticatedAppAdminPelajaranRoute,
   AuthenticatedAppAdminIndexRoute: AuthenticatedAppAdminIndexRoute,

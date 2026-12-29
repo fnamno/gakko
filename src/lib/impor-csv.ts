@@ -6,23 +6,30 @@ export const KOLOM = [
   "nomor_induk",
   "peran",
   "kelas",
+  "jurusan",
   "nomor_induk_anak",
 ] as const;
 
 /** Contoh semua peran yang bisa diimpor. Anak harus merujuk murid di berkas yang sama. */
-export const CONTOH_IMPOR = [
-  ["Sari Dewi", "2027001", "murid", "7A|2026/2027", ""],
-  ["Andi Pratama", "2027002", "murid", "7A|2026/2027", ""],
-  ["Rina Amelia", "2027003", "murid", "8B|2026/2027", ""],
-  ["Budi Santoso", "GR001", "guru", "", ""],
-  ["Siti Aminah", "GR002", "guru", "", ""],
-  ["Agus Setiawan", "GR003", "guru", "", ""],
-  ["Ratna Kusuma", "ORT001", "orang_tua", "", "2027001"],
-  ["Joko Susilo", "ORT002", "orang_tua", "", "2027003"],
-  ["Hendra Wijaya", "KS001", "kepala_sekolah", "", ""],
-  ["Dina Lestari", "KSW001", "kesiswaan", "", ""],
-  ["Fajar Nugroho", "KSW002", "kesiswaan", "", ""],
-];
+export function contohImpor(singkatan?: string) {
+  const s = singkatan ?? "";
+  const k = (n: string, polos: string) => `${s ? `X ${s} ${n}` : polos}|2026/2027`;
+  return [
+    ["Sari Dewi", "2027001", "murid", k("1", "7A"), s, ""],
+    ["Andi Pratama", "2027002", "murid", k("1", "7A"), s, ""],
+    ["Rina Amelia", "2027003", "murid", k("2", "8B"), s, ""],
+    ["Budi Santoso", "GR001", "guru", "", "", ""],
+    ["Siti Aminah", "GR002", "guru", "", "", ""],
+    ["Agus Setiawan", "GR003", "guru", "", "", ""],
+    ["Ratna Kusuma", "ORT001", "orang_tua", "", "", "2027001"],
+    ["Joko Susilo", "ORT002", "orang_tua", "", "", "2027003"],
+    ["Hendra Wijaya", "KS001", "kepala_sekolah", "", "", ""],
+    ["Dina Lestari", "KSW001", "kesiswaan", "", "", ""],
+    ["Fajar Nugroho", "KSW002", "kesiswaan", "", "", ""],
+  ];
+}
+
+export type OpsiJurusan = { aktif: boolean; daftar: { id: string; nama: string; singkatan: string }[] };
 
 export type DataImpor = {
   nama_lengkap: string;
@@ -32,7 +39,7 @@ export type DataImpor = {
   nomor_induk_anak?: string;
 };
 export type BarisValid = { baris: number; data: DataImpor; kelasBaru?: string };
-export type KelasBaru = { kunci: string; nama: string; tahun_ajaran: string };
+export type KelasBaru = { kunci: string; nama: string; tahun_ajaran: string; jurusan_id?: string };
 // Pengisi sementara agar lolos skema; diganti id asli oleh pasangKelas sebelum dikirim.
 const ID_SEMENTARA = "00000000-0000-4000-8000-000000000000";
 export type BarisGagal = {
@@ -76,8 +83,8 @@ export function parseCsv(teks: string): string[][] {
 
 export function validasiImpor(
   teks: string,
-  kelas: { id: string; nama: string; tahun_ajaran: string }[],
-  opsi: { buatKelas?: boolean } = {},
+  kelas: { id: string; nama: string; tahun_ajaran: string; jurusan_id?: string | null }[],
+  opsi: { buatKelas?: boolean; jurusan?: OpsiJurusan } = {},
 ) {
   const [kepala = [], ...isi] = parseCsv(teks);
   const judul = kepala.map((k) => k.trim().toLowerCase());
@@ -124,6 +131,19 @@ export function validasiImpor(
         ? idKelas.get(rapikan(namaKelas))
         : undefined;
     let baru: KelasBaru | undefined;
+    const teksJurusan = ambil("jurusan");
+    let jurusanId: string | undefined;
+    if (teksJurusan) {
+      if (peran !== "murid") return tolak("jurusan hanya untuk murid.");
+      if (!opsi.jurusan?.aktif) return tolak("Fitur jurusan nonaktif. Aktifkan di menu Jurusan atau kosongkan kolomnya.");
+      const cari = teksJurusan.toLowerCase();
+      jurusanId = opsi.jurusan.daftar.find((j) => j.singkatan.toLowerCase() === cari || j.nama.toLowerCase() === cari)?.id;
+      if (!jurusanId) return tolak(`Jurusan "${teksJurusan}" belum ada. Buat dulu di menu Jurusan.`);
+      if (!namaKelas) return tolak("Kolom kelas wajib diisi bila jurusan diisi.");
+      if (kelasId && kelas.find((k) => k.id === kelasId)?.jurusan_id !== jurusanId) {
+        return tolak(`Kelas "${namaKelas}" bukan bagian dari jurusan ${teksJurusan}.`);
+      }
+    }
     if (peran === "murid" && namaKelas && !kelasId) {
       if (!opsi.buatKelas) {
         return tolak(
@@ -138,7 +158,9 @@ export function validasiImpor(
           `Kelas "${namaKelas}" harus ditulis seperti 7A|2026/2027.`,
         );
       }
-      baru = { kunci: rapikan(namaKelas), nama, tahun_ajaran };
+      baru = { kunci: rapikan(namaKelas), nama, tahun_ajaran, ...(jurusanId && { jurusan_id: jurusanId }) };
+      const lain = kelasBaru.get(baru.kunci);
+      if (lain && lain.jurusan_id !== baru.jurusan_id) return tolak(`Kelas "${namaKelas}" diisi dengan jurusan yang berbeda di baris lain.`);
       kelasId = ID_SEMENTARA;
     }
     if (peran !== "orang_tua" && ambil("nomor_induk_anak"))

@@ -4,7 +4,7 @@ import { createFileRoute, Link, Outlet, useLocation, useRouter, redirect } from 
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { MotionConfig, motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
-import { BookOpen, Camera, ClipboardCheck, History, Home, Megaphone, NotebookPen, LogOut, School, Settings, Users, MailCheck } from "lucide-react";
+import { BookOpen, Camera, ClipboardCheck, History, Home, Megaphone, NotebookPen, LogOut, School, Settings, Users, MailCheck, GraduationCap } from "lucide-react";
 
 import "@/lib/tampilan";
 import "@/tema.css";
@@ -38,7 +38,7 @@ const PIMPINAN = [BERANDA, REKAP, INFO, ATUR] as const;
 const MENU = {
   kepala_sekolah: PIMPINAN,
   kesiswaan: PIMPINAN,
-  admin: [BERANDA, REKAP, { to: "/admin/akun", label: "Akun", icon: Users }, { to: "/admin/kelas", label: "Kelas", icon: School }, { to: "/admin/pelajaran", label: "Pelajaran", icon: BookOpen }, INFO, ATUR],
+  admin: [BERANDA, REKAP, { to: "/admin/akun", label: "Akun", icon: Users }, { to: "/admin/kelas", label: "Kelas", icon: School }, { to: "/admin/pelajaran", label: "Pelajaran", icon: BookOpen }, { to: "/admin/jurusan", label: "Jurusan", icon: GraduationCap }, INFO, ATUR],
   guru: [BERANDA, { to: "/absensi", label: "Absensi", icon: ClipboardCheck }, REKAP, TUGAS, INFO, ATUR],
   murid: [BERANDA, { to: "/absen-mandiri", label: "Absen", icon: Camera }, { to: "/riwayat", label: "Riwayat", icon: History }, TUGAS, ATUR],
   orang_tua: [BERANDA, { to: "/anak", label: "Anak", icon: Users }, INFO, ATUR],

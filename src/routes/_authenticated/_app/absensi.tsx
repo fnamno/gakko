@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { queryOptions, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Camera, Check, ChevronDown, KeyRound, MapPin, Save } from "lucide-react";
+import { Camera, Check, ChevronDown, KeyRound, MapPin, Save, Undo2 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { punyaPeran } from "@/lib/sesi";
@@ -27,6 +27,7 @@ import { PesanGalat } from "@/components/PesanGalat";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { ResetSandiMurid } from "@/components/ResetSandiMurid";
 import { kelasWaliQuery } from "@/lib/wali";
+import { Yakin, type Pertanyaan } from "@/components/Yakin";
 import { RiwayatAbsensi } from "@/components/RiwayatAbsensi";
 import { Kosong } from "@/components/Kosong";
 import { Button } from "@/components/ui/button";
@@ -144,7 +145,7 @@ function AbsensiPage() {
           />
         ) : (
           <>
-            <div className="grid gap-3 rounded-2xl border bg-card p-5 shadow-card">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-2xl border bg-card p-5 shadow-card">
               <div className="space-y-2">
                 <Label htmlFor="pelajaran">Pelajaran</Label>
                 <NativeSelect id="pelajaran" value={pelajaranId} onChange={(e) => setPelajaranId(e.target.value)}>
@@ -192,6 +193,7 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
   const [status, setStatus] = useState<Record<string, StatusHadir>>({});
   const diubah = useRef(new Set<string>());
   const [menyimpan, setMenyimpan] = useState(false);
+  const [tanya, setTanya] = useState<Pertanyaan>(null);
   const [berhasil, setBerhasil] = useState(0);
 
   useEffect(() => {
@@ -242,8 +244,6 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
   }
 
   function semuaHadir() {
-    const sebelum = status;
-    const diubahSebelum = new Set(diubah.current);
     const { izin } = q.data!;
     const baru = { ...status };
     for (const m of murid) {
@@ -253,16 +253,32 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
       diubah.current.add(m.murid_id);
     }
     setStatus(baru);
-    toast.info("Semua ditandai hadir. Belum tersimpan.", {
-      action: {
-        label: "Batalkan",
-        onClick: () => {
-          diubah.current = diubahSebelum;
-          setStatus(sebelum);
-        },
-      },
-    });
   }
+
+  function kembalikan() {
+    const { izin } = q.data!;
+    const bawaan: StatusHadir = mandiri ? "alpa" : "hadir";
+    diubah.current.clear();
+    setStatus(Object.fromEntries(murid.map((m) => [m.murid_id, tersimpan[m.murid_id]?.status ?? izin[m.murid_id] ?? bawaan])));
+  }
+
+  const adaPerubahan = murid.some((m) => {
+    const lama = tersimpan[m.murid_id];
+    return diubah.current.has(m.murid_id) && (!lama || status[m.murid_id] !== lama.status);
+  });
+  // Sesi sudah dibuat (mis. lewat absen mandiri) tetapi ada murid yang belum tercatat.
+  const belumTercatat = sesiId ? murid.filter((m) => !tersimpan[m.murid_id]).length : 0;
+  const tombolKembali = (
+    <Button
+      type="button"
+      variant="ghost"
+      className="h-11 w-full"
+      disabled={menyimpan}
+      onClick={() => setTanya({ keterangan: "Perubahan yang belum disimpan akan dibuang.", lanjut: kembalikan })}
+    >
+      <Undo2 /> Kembalikan seperti semula
+    </Button>
+  );
 
   async function simpan() {
     setMenyimpan(true);
@@ -314,9 +330,19 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
         </span>
       </div>
 
-      <Button type="button" variant="outline" className="h-11 w-full" onClick={semuaHadir} disabled={menyimpan}>
-        Tandai semua hadir
-      </Button>
+      <div className="space-y-1">
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 w-full"
+          disabled={menyimpan}
+          onClick={() => setTanya({ keterangan: "Semua murid ditandai hadir, kecuali yang punya surat izin atau sakit.", lanjut: semuaHadir })}
+        >
+          Tandai semua hadir
+        </Button>
+        {adaPerubahan && tombolKembali}
+      </div>
+      <Yakin tanya={tanya} tutup={() => setTanya(null)} />
 
       <Dialog open={!!pilih} onOpenChange={(o) => !o && setPilih(null)}>
         <DialogContent>
@@ -413,16 +439,25 @@ function Lembar({ pelajaranId, kelasId, tanggal }: { pelajaranId: string; kelasI
         })}
       </ul>
 
-      <div className="attendance-actions bg-card">
-        <div className="grid gap-3 px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-          <p className="min-w-0 text-center text-xs font-semibold text-muted-foreground sm:text-left">
-            {DAFTAR_STATUS.map((s) => `${LABEL_STATUS[s]} ${ringkas[s]}`).join(" · ")}
-          </p>
-          <Button size="lg" className="h-12 w-full" onClick={simpan} disabled={menyimpan}>
-            <Save /> {menyimpan ? "Menyimpan…" : sudahTersimpan ? "Simpan perubahan" : "Simpan absensi"}
-          </Button>
+      {(adaPerubahan || belumTercatat > 0) && (
+        <div className="attendance-actions bg-card">
+          <div className="space-y-2 px-4 py-3">
+            <p className="text-center text-xs font-semibold text-muted-foreground">
+              {DAFTAR_STATUS.map((st) => `${LABEL_STATUS[st]} ${ringkas[st]}`).join(" · ")}
+              {belumTercatat > 0 && ` · ${belumTercatat} murid belum tercatat`}
+            </p>
+            <Button
+              size="lg"
+              className="h-12 w-full"
+              disabled={menyimpan}
+              onClick={() => setTanya({ keterangan: "Absensi akan disimpan.", lanjut: () => void simpan() })}
+            >
+              <Save /> {menyimpan ? "Menyimpan…" : sudahTersimpan ? "Simpan perubahan" : "Simpan absensi"}
+            </Button>
+            {adaPerubahan && tombolKembali}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

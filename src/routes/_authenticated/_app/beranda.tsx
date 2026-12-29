@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { BookOpen, Camera, ChevronRight, ClipboardCheck, History, LogOut, School, Users, KeyRound } from "lucide-react";
+import { BookOpen, Camera, ChevronRight, ClipboardCheck, History, LogOut, School, Users, KeyRound, GraduationCap } from "lucide-react";
 
 import { akunSayaQuery } from "@/lib/akun-saya";
 import { motion } from "framer-motion";
@@ -43,6 +43,7 @@ const MENU_ADMIN = [
   { to: "/admin/akun", label: "Kelola akun guru & murid", Ikon: Users },
   { to: "/admin/kelas", label: "Kelola kelas", Ikon: School },
   { to: "/admin/pelajaran", label: "Kelola pelajaran", Ikon: BookOpen },
+  { to: "/admin/jurusan", label: "Kelola jurusan", Ikon: GraduationCap },
 ] as const;
 
 const MENU_LAIN = {

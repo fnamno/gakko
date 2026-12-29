@@ -4,6 +4,22 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.4.00` — 29 Desember 2026
+
+### Ditambahkan
+- **Dukungan Jurusan SMA/SMK (`/admin/jurusan`):** admin dapat mengaktifkan fitur jurusan (`pengaturan_sekolah.jurusan_aktif`), mengelola daftar jurusan & singkatan (`jurusan.ts`, `admin.jurusan.tsx`), serta membuat kelas otomatis berbasis tingkat dan singkatan jurusan (`namaKelasJurusan()`).
+- **Komponen konfirmasi (`Yakin.tsx`):** dialog konfirmasi bersama untuk aksi sensitif.
+- Pengujian unit (`jurusan.test.ts`, pembaruan `fitur-ui.test.ts`) dan pengujian database (`jurusan.db.test.ts`).
+
+### Diubah
+- Pembaruan `admin.kelas.tsx`, `admin-data.ts`, `ImporAkunDialog.tsx`, `impor-csv.ts`, `absensi.tsx`, `beranda.tsx`, `route.tsx`, `NavBawah.tsx`, `input-waktu.tsx`, `native-select.tsx`, `routeTree.gen.ts`, dan sinkronisasi `types.ts`.
+
+### Database
+- Jalankan migrasi [`20270105000000_jurusan.sql`](./supabase/migrations/20270105000000_jurusan.sql):
+  - Tabel `jurusan`, kolom `kelas.jurusan_id` (`on delete restrict`), dan tabel `pengaturan_sekolah` (`jurusan_aktif`) beserta kebijakan RLS.
+
+---
+
 ## `0.3.60` — 28 Desember 2026
 
 ### Ditambahkan

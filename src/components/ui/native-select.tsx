@@ -6,6 +6,17 @@ import { cn } from "@/lib/utils";
 
 type Opsi = { value: string; label: string; disabled: boolean };
 
+/** "Mata pelajaran — Kelas" ditampilkan dua baris agar nama kelas yang panjang tidak melebar. */
+function Label({ teks, potong }: { teks: string; potong?: boolean }) {
+  const [utama, ...sisa] = teks.split(" — ");
+  return (
+    <span className="min-w-0 flex-1">
+      <span className={cn("block", potong ? "truncate" : "break-words")}>{utama}</span>
+      {sisa.length > 0 && <span className="block break-words text-sm font-medium text-muted-foreground">{sisa.join(" — ")}</span>}
+    </span>
+  );
+}
+
 const teks = (n: React.ReactNode): string =>
   React.Children.toArray(n)
     .map((x) => (typeof x === "string" || typeof x === "number" ? String(x) : ""))
@@ -56,7 +67,7 @@ const NativeSelect = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttribu
     }
 
     return (
-      <div className="relative">
+      <div className="relative w-full min-w-0">
         <button
           type="button"
           id={id}
@@ -69,11 +80,11 @@ const NativeSelect = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttribu
             setBuka(true);
           }}
           className={cn(
-            "flex min-h-12 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-input bg-card px-4 text-left text-base shadow-soft transition-[box-shadow,border-color,transform] active:scale-[0.99] focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15 disabled:cursor-not-allowed disabled:opacity-50",
+            "flex min-h-12 w-full min-w-0 items-center justify-between gap-2 rounded-xl border border-input bg-card px-4 py-2 text-left text-base shadow-soft transition-[box-shadow,border-color,transform] active:scale-[0.99] focus-visible:border-primary focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15 disabled:cursor-not-allowed disabled:opacity-50",
             className,
           )}
         >
-          <span className="min-w-0 truncate">{(opsi.find((o) => o.value === nilai) ?? opsi[0])?.label ?? "Belum ada pilihan"}</span>
+          <Label potong teks={(opsi.find((o) => o.value === nilai) ?? opsi[0])?.label ?? "Belum ada pilihan"} />
           <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </button>
         <select
@@ -107,7 +118,7 @@ const NativeSelect = React.forwardRef<HTMLSelectElement, React.SelectHTMLAttribu
                       aktif ? "border-primary bg-primary-soft text-primary" : "bg-card",
                     )}
                   >
-                    <span className="min-w-0 break-words">{o.label}</span>
+                    <Label teks={o.label} />
                     {aktif && <Check className="size-5 shrink-0" aria-hidden="true" />}
                   </button>
                 );
