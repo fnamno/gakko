@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Moon, Sun } from "lucide-react";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
+import { TombolPasang } from "@/components/TombolPasang";
 import { Perizinan } from "@/components/Perizinan";
 import { Button } from "@/components/ui/button";
 import { kecilkan, simpanTampilan, useTampilan, type Kunci } from "@/lib/tampilan";
@@ -69,6 +70,7 @@ function Pengaturan() {
         </div>
         <PilihFoto kunci="latar-kartu" judul="Latar kartu sambutan" />
         <GeserGambar />
+        <TombolPasang lengkap />
         <Perizinan />
       </section>
     </main>

@@ -8,7 +8,10 @@ const baca = (k: Kunci) => {
 
 function pasang() {
   const el = document.documentElement;
-  el.classList.toggle("dark", baca("tema") === "gelap");
+  const gelap = baca("tema") === "gelap";
+  el.classList.toggle("dark", gelap);
+  // Warna bilah status aplikasi terpasang mengikuti header tema.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", gelap ? "#171922" : "#ffffff");
 }
 
 export function simpanTampilan(k: Kunci, v: string | null) {

@@ -4,6 +4,20 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.4.15` — 29 Desember 2026
+
+### Ditambahkan
+- **Dukungan PWA (Progressive Web App):** manifest, ikon aplikasi (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`), halaman fallback `public/offline.html`, konfigurasi Workbox (`src/pwa-config.ts`), pendaftaran service worker (`src/lib/pasang.ts`), tombol pasang aplikasi (`src/components/TombolPasang.tsx`), dan unit test `src/test/pwa.test.ts`.
+- Dependensi build PWA: `vite-plugin-pwa`, `workbox-build`, `workbox-window`.
+
+### Diperbaiki
+- **Build PWA di Termux/Android (`vite.config.ts`):** melewati minifier terser Workbox pada `process.platform === "android"` (`mode: "development"`) agar `npm run build` tidak berhenti mendadak.
+
+### Diubah
+- Pembaruan `src/routes/__root.tsx`, `beranda.tsx`, `pengaturan.tsx`, `src/lib/sesi.ts`, dan `src/lib/tampilan.ts` untuk integrasi PWA dan warna tema.
+
+---
+
 ## `0.4.00` — 29 Desember 2026
 
 ### Ditambahkan

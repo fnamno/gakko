@@ -9,6 +9,8 @@ import type { Peran } from "@/lib/akun";
 export async function penggunaMasuk(qc: QueryClient) {
   const { data } = await supabase.auth.getSession();
   if (!data.session) return null;
+  // Saat offline verifikasi ke server mustahil; jangan lempar ke halaman masuk. Data tetap dijaga RLS.
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return data.session.user;
   return qc
     .fetchQuery({
       queryKey: ["sesi", data.session.user.id],

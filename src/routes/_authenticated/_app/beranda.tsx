@@ -8,6 +8,7 @@ import { muncul } from "@/lib/gerak";
 import { LABEL_PERAN, type Peran } from "@/lib/akun";
 import { kelasWaliQuery } from "@/lib/wali";
 import { useKeluar } from "@/hooks/use-keluar";
+import { TombolPasang } from "@/components/TombolPasang";
 import { KartuSambutan } from "@/components/KartuSambutan";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
@@ -89,6 +90,9 @@ function Beranda() {
         ) : (
           <div className="mt-6" />
         )}
+        <div className="mb-4 empty:hidden">
+          <TombolPasang />
+        </div>
         <nav className="grid gap-3 sm:grid-cols-2" aria-label="Pilihan beranda">
           {menu.map(({ to, label, Ikon }, i) => (
             <motion.div key={to} {...muncul(i + 1)}>
