@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Moon, Sun } from "lucide-react";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
+import { TimKami } from "@/components/TimKami";
 import { TombolPasang } from "@/components/TombolPasang";
 import { Perizinan } from "@/components/Perizinan";
 import { Button } from "@/components/ui/button";
@@ -72,6 +73,7 @@ function Pengaturan() {
         <GeserGambar />
         <TombolPasang lengkap />
         <Perizinan />
+        <TimKami />
       </section>
     </main>
   );

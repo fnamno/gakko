@@ -4,6 +4,18 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.4.35` — 30 Desember 2026
+
+### Ditambahkan
+- **Dialog "Meet the Team" (`TimKami.tsx`):** tombol di halaman `/pengaturan` untuk menampilkan profil tim pengembang (`namnooo`, `tMagics Team`), tautan komunitas Discord, dan aset gambar di `public/tim/` (`discord.svg`, `namnooo.webp`, `tim-tmagics.webp`, `tmagics.webp`), beserta unit test `src/test/tim-kami.test.tsx`.
+- **Branding tMagics di halaman masuk (`auth.tsx`):** logo `tmagics-transparan.webp` (tema terang) dan `tmagics-transparan-gelap.webp` (tema gelap).
+
+### Diubah
+- **PWA precache (`pwa-config.ts`):** menyertakan ekstensi `webp` dan `svg` ke `WORKBOX.globPatterns`.
+- **Logo (`Logo.tsx`):** menyesuaikan token warna varian terang agar tetap kontras dengan `--brand-deep`.
+
+---
+
 ## `0.4.30` — 30 Desember 2026
 
 ### Ditambahkan

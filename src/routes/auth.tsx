@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
-import { ArrowRight, School, ShieldCheck } from "lucide-react";
+import { ArrowRight, School } from "lucide-react";
 import { PesanGalat } from "@/components/PesanGalat";
 
 export const Route = createFileRoute("/auth")({
@@ -68,7 +68,11 @@ function AuthPage() {
             {mode === "masuk" ? "Belum ada admin? Buat akun admin pertama" : "Kembali ke layar masuk"}
           </Button>
         </div>}
-        <div className="mt-8 flex items-center justify-center gap-2 border-t pt-6 text-xs text-muted-foreground"><ShieldCheck className="size-4 text-teal" /> GAKKO · Sekolah Anda, terhubung.</div>
+        <div className="mt-8 flex justify-center border-t pt-6">
+          <img src="/tim/tmagics-transparan.webp" alt="tMagics" className="h-10 w-auto dark:hidden" />
+          {/* Tulisan asli berwarna gelap, jadi tema gelap memakai versi bertulisan putih. */}
+          <img src="/tim/tmagics-transparan-gelap.webp" alt="tMagics" className="hidden h-10 w-auto dark:block" />
+        </div>
       </motion.section>
     </main>
   );

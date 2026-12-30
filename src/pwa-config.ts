@@ -39,7 +39,7 @@ export const MANIFEST = {
  * sengaja tidak punya aturan cache, jadi selalu langsung ke jaringan.
  */
 export const WORKBOX = {
-  globPatterns: ["**/*.{js,css,html,png,ico,webmanifest}"],
+  globPatterns: ["**/*.{js,css,html,png,ico,webmanifest,webp,svg}"],
   navigateFallback: null,
   cleanupOutdatedCaches: true,
   runtimeCaching: [
