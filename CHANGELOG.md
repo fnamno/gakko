@@ -4,6 +4,21 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.4.30` — 30 Desember 2026
+
+### Ditambahkan
+- **Rekap per kelas & kepatuhan guru (`/rekap`):** tab ringkasan tingkat sekolah per kelas (`rekap_kelas`) dan kepatuhan pengisian absensi guru harian (`kepatuhan_guru`), lengkap dengan ekspor CSV (`RekapPimpinan.tsx`, `rekap-pimpinan.ts`, `PilihRentang.tsx`).
+- Pengujian unit (`rekap-pimpinan.test.ts`) serta pengujian DB (`pimpinan.db.test.ts`, `pimpinan.seed.sql`, dan pembaruan `jalankan.sh`).
+
+### Diubah
+- Pembaruan `src/routes/_authenticated/_app/rekap.tsx` dan sinkronisasi `src/integrations/supabase/types.ts` untuk fungsi `rekap_kelas()` dan `kepatuhan_guru()`.
+
+### Database
+- Jalankan migrasi [`20270106000000_rekap_kelas_kepatuhan.sql`](./supabase/migrations/20270106000000_rekap_kelas_kepatuhan.sql):
+  - RPC `rekap_kelas(_awal, _akhir)` dan `kepatuhan_guru(_tanggal)` (`SECURITY INVOKER`, khusus `pimpinan()`).
+
+---
+
 ## `0.4.15` — 29 Desember 2026
 
 ### Ditambahkan

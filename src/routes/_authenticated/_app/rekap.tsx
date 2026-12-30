@@ -7,7 +7,9 @@ import { ambilSemua } from "@/lib/ambil-semua";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { DAFTAR_STATUS, LABEL_STATUS, WARNA_STATUS_LEMBUT, formatTanggal, type StatusHadir } from "@/lib/absensi";
 import { unduhCsv } from "@/lib/csv";
-import { PRASETEL, rentangPrasetel, type Rentang } from "@/lib/rentang";
+import { rentangPrasetel, type Rentang } from "@/lib/rentang";
+import { PilihRentang } from "@/components/PilihRentang";
+import { KepatuhanGuru, PerKelas } from "@/components/RekapPimpinan";
 import { muncul } from "@/lib/gerak";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -17,14 +19,13 @@ import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { Kosong } from "@/components/Kosong";
 import { PesanGalat } from "@/components/PesanGalat";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 
 export const Route = createFileRoute("/_authenticated/_app/rekap")({ component: Rekap });
 type Baris = { status: StatusHadir; murid: { profiles: { nama_lengkap: string; nomor_induk: string } | null; kelas: { nama: string } | null } | null; sesi: { tanggal: string; pelajaran: { nama: string } | null } };
 type RekapMurid = { murid_id: string; nama: string; nomor_induk: string; kelas_id: string | null; kelas: string } & Record<StatusHadir, number>;
 const PER_MUAT = 50;
+const TAB_REKAP = [["murid", "Per murid"], ["kelas", "Per kelas"], ["guru", "Kepatuhan guru"]] as const;
 
 export const rekapQuery = (awal: string, akhir: string, kelas?: string) => ({
   queryKey: ["rekap", awal, akhir, kelas ?? ""],
@@ -47,6 +48,17 @@ export function ambilRincian(awal: string, akhir: string, kelas?: string) {
 }
 
 function Rekap() {
+  const [tab, setTab] = useState<(typeof TAB_REKAP)[number][0]>("murid");
+  // Hanya untuk menampilkan tab; datanya sendiri dijaga di database.
+  const pimpinan = useQuery({
+    queryKey: ["pimpinan"],
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("pimpinan");
+      if (error) throw error;
+      return !!data;
+    },
+  }).data;
   const [rentang, setRentang] = useState<Rentang>(() => rentangPrasetel("Pekan ini"));
   const [kelas, setKelas] = useState<{ id: string; nama: string }>();
   const [mengunduh, setMengunduh] = useState(false);
@@ -99,28 +111,27 @@ function Rekap() {
     <main>
       <HeaderHalaman judul="Rekap absensi" />
       <section className="mx-auto max-w-2xl space-y-4 px-4 py-5">
+        {pimpinan && (
+          <div className="grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1" role="tablist">
+            {TAB_REKAP.map(([v, label]) => (
+              <button
+                key={v}
+                type="button"
+                role="tab"
+                aria-selected={tab === v}
+                onClick={() => setTab(v)}
+                className={cn("min-h-11 rounded-xl px-1 text-sm font-bold transition-colors", tab === v ? "bg-card text-primary shadow-soft" : "text-muted-foreground")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {tab !== "guru" && (
         <motion.div {...muncul()} className="space-y-3 rounded-3xl border bg-card p-4 shadow-card">
-          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Rentang cepat">
-            {PRASETEL.map((p) => {
-              const r = rentangPrasetel(p);
-              const aktif = r.awal === awal && r.akhir === akhir;
-              return (
-                <Button key={p} type="button" size="sm" variant={aktif ? "default" : "outline"} aria-pressed={aktif} onClick={() => atur(r)}>
-                  {p}
-                </Button>
-              );
-            })}
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div className="min-w-0 space-y-1">
-              <Label htmlFor="rekap-awal">Dari</Label>
-              <Input id="rekap-awal" type="date" className="px-2 text-sm" value={awal} onChange={(e) => e.target.value && atur({ awal: e.target.value, akhir })} />
-            </div>
-            <div className="min-w-0 space-y-1">
-              <Label htmlFor="rekap-akhir">Sampai</Label>
-              <Input id="rekap-akhir" type="date" className="px-2 text-sm" value={akhir} onChange={(e) => e.target.value && atur({ awal, akhir: e.target.value })} />
-            </div>
-          </div>
+          <PilihRentang rentang={rentang} atur={atur} />
+          {tab === "murid" && (
           <NativeSelect
             aria-label="Kelas"
             value={kelas?.id ?? ""}
@@ -139,9 +150,15 @@ function Rekap() {
                 </option>
               ))}
           </NativeSelect>
+          )}
         </motion.div>
+        )}
 
-        {!sah ? (
+        {tab === "kelas" ? (
+          <PerKelas rentang={rentang} />
+        ) : tab === "guru" ? (
+          <KepatuhanGuru />
+        ) : !sah ? (
           <PesanGalat>Tanggal “Dari” harus sebelum atau sama dengan “Sampai”.</PesanGalat>
         ) : q.isError ? (
           <PesanGalat>Rekap gagal dimuat.</PesanGalat>

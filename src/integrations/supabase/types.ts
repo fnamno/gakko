@@ -647,6 +647,10 @@ export type Database = {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number }
         Returns: number
       }
+      kepatuhan_guru: {
+        Args: { _tanggal: string }
+        Returns: Json
+      }
       klaim_admin_pertama: {
         Args: { _user_id: string }
         Returns: boolean
@@ -669,6 +673,10 @@ export type Database = {
       putuskan_izin: {
         Args: { _id: string; _setuju: boolean }
         Returns: undefined
+      }
+      rekap_kelas: {
+        Args: { _akhir: string; _awal: string }
+        Returns: Json
       }
       rekap_pekan: {
         Args: { _akhir: string; _awal: string; _kelas?: string }

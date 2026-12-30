@@ -14,7 +14,7 @@ siapkan() { # $1: seed tambahan (opsional)
 }
 siapkan
 
-definer=$(q -d gakko_uji -tA -c "select count(*) from pg_proc where proname in ('cari_akun','ringkasan_absensi','jumlah_pengumpulan','rekap_pekan') and prosecdef")
+definer=$(q -d gakko_uji -tA -c "select count(*) from pg_proc where proname in ('cari_akun','ringkasan_absensi','jumlah_pengumpulan','rekap_pekan','rekap_kelas','kepatuhan_guru') and prosecdef")
 [ "$definer" = 0 ] || { echo "Ada RPC SECURITY DEFINER"; exit 1; }
 
 conf=$(mktemp)

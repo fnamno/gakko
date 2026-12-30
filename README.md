@@ -2,7 +2,7 @@
 
 Aplikasi web absensi digital *mobile-first* untuk satu sekolah, dirancang ringkas, cepat, dan nyaman digunakan di HP maupun desktop.
 
-**Versi:** `0.4.15` · [Riwayat Perubahan](./CHANGELOG.md)
+**Versi:** `0.4.30` · [Riwayat Perubahan](./CHANGELOG.md)
 
 ---
 
@@ -124,6 +124,7 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
 | **15** | [`20270103000001_agregat_status_baru.sql`](./supabase/migrations/20270103000001_agregat_status_baru.sql) | Memperbarui RPC `ringkasan_absensi()` dan `rekap_pekan()` untuk menyertakan `terlambat` dan `pulang_awal`. |
 | **16** | [`20270104000000_wajib_ganti_sandi.sql`](./supabase/migrations/20270104000000_wajib_ganti_sandi.sql) | Kolom `harus_ganti_sandi` pada `profiles`, tabel `sidik_sandi_awal` + trigger `profiles_sidik_sandi`, dan RPC `selesai_ganti_sandi()` untuk mewajibkan ganti sandi awal/reset. |
 | **17** | [`20270105000000_jurusan.sql`](./supabase/migrations/20270105000000_jurusan.sql) | Tabel `jurusan`, kolom `kelas.jurusan_id`, dan tabel `pengaturan_sekolah` (`jurusan_aktif`) beserta RLS. |
+| **18** | [`20270106000000_rekap_kelas_kepatuhan.sql`](./supabase/migrations/20270106000000_rekap_kelas_kepatuhan.sql) | RPC `rekap_kelas()` dan `kepatuhan_guru()` (`SECURITY INVOKER`) untuk rekap tingkat sekolah per kelas serta pemantauan kepatuhan pengisian absensi guru. |
 
 ### Cara Menjalankan Migrasi
 
@@ -147,10 +148,11 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
    - **#15** `20270103000001_agregat_status_baru.sql`
    - **#16** `20270104000000_wajib_ganti_sandi.sql`
    - **#17** `20270105000000_jurusan.sql`
+   - **#18** `20270106000000_rekap_kelas_kepatuhan.sql`
 
 > **Sudah punya database lama?**
-> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → … → #17**).
-> - Jika Anda memperbarui dari versi **0.3.60**, cukup jalankan **#17** (`20270105000000_jurusan.sql`).
+> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → … → #18**).
+> - Jika Anda memperbarui dari versi **0.4.15**, cukup jalankan **#18** (`20270106000000_rekap_kelas_kepatuhan.sql`).
 
 #### Opsi B: Lewat Supabase CLI
 Jika Anda sudah menginstal dan menautkan proyek dengan Supabase CLI:
@@ -201,7 +203,7 @@ gakko/
 │   └── tema.css             # Pengaturan tema terang/gelap & latar kustom
 ├── supabase/
 │   ├── config.toml          # Konfigurasi proyek Supabase
-│   └── migrations/          # 17 file migrasi SQL berurutan
+│   └── migrations/          # 18 file migrasi SQL berurutan
 ├── .env.example             # Template variabel lingkungan
 ├── CHANGELOG.md             # Riwayat perubahan versi
 └── package.json
