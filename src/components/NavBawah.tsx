@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { motion } from "framer-motion";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { motion, useMotionValue, useSpring, useTransform, useVelocity } from "framer-motion";
 import type { LucideIcon } from "lucide-react";
 
 import { indeksDariX } from "@/lib/geser-nav";
@@ -8,97 +8,115 @@ import { getar, SPRING_NAV } from "@/lib/gerak";
 
 type Menu = { to: string; label: string; icon: LucideIcon };
 const AMBANG_GESER = 10;
-// Geseran beruntun hanya membuka tujuan terakhir.
-const JEDA_BUKA_MS = 180;
+const PEGAS_LENSA = { stiffness: 700, damping: 42, mass: 0.6 };
 
-/** Navigasi bawah: bisa ditekan, atau digeser lalu dilepas pada menu tujuan. */
-export function NavBawah({
-  menu,
-  aktif,
-  titikTugas,
-}: {
-  menu: Menu[];
-  aktif: number;
-  titikTugas: boolean;
-}) {
+/** Navigasi bawah: tekan untuk pindah, atau geser dengan lensa berlabel lalu lepas. */
+export function NavBawah({ menu, aktif, titikTugas }: { menu: Menu[]; aktif: number; titikTugas: boolean }) {
   const navigate = useNavigate();
+  const router = useRouter();
   const awal = useRef<number | null>(null);
   const tergeser = useRef(false);
+  const bar = useRef<HTMLElement>(null);
+  const kaca = useRef<HTMLDivElement>(null);
+  const jariX = useRef(0);
   const [sorot, setSorot] = useState<number | null>(null);
   // Sorotan bertahan di tujuan selama halamannya belum terbuka, agar tidak melompat balik.
   const [tujuan, setTujuan] = useState<number | null>(null);
-  const tunda = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const urutan = useRef(0);
-  const tampil = sorot ?? tujuan ?? aktif;
+  const tampil = tujuan ?? aktif;
+  const geser = sorot !== null;
   // Delapan menu (admin) perlu ruang lebih agar ikonnya tidak berdempetan.
   const padat = menu.length >= 8;
 
-  useEffect(() => () => clearTimeout(tunda.current), []);
+  // Hanya transform yang dianimasikan, jadi lensa tetap ringan di HP.
+  const x = useMotionValue(0);
+  const xHalus = useSpring(x, PEGAS_LENSA);
+  const laju = useVelocity(xHalus);
+  // Makin cepat digeser, lensa makin melar seperti cairan.
+  const melarX = useTransform(laju, [-1800, 0, 1800], [1.22, 1, 1.22]);
+  const melarY = useTransform(laju, [-1800, 0, 1800], [0.9, 1, 0.9]);
 
-  function batalkan() {
-    clearTimeout(tunda.current);
-    urutan.current++;
-  }
+  useEffect(() => setTujuan(null), [aktif]);
 
-  function jadwalkan(i: number) {
+  // Data halaman disiapkan sejak jari menyentuh, agar perpindahan terasa langsung.
+  const siapkan = (i: number) => {
+    const m = menu[i];
+    if (m) void router.preloadRoute({ to: m.to }).catch(() => {});
+  };
+
+  function buka(i: number) {
     const m = menu[i];
     if (!m) return;
-    batalkan();
     setTujuan(i);
-    const ke = urutan.current;
-    tunda.current = setTimeout(() => {
-      void navigate({ to: m.to }).finally(() => {
-        if (ke === urutan.current) setTujuan(null);
-      });
-    }, JEDA_BUKA_MS);
+    void navigate({ to: m.to }).finally(() => setTujuan(null));
   }
 
-  const indeks = (e: PointerEvent<HTMLElement>) => {
+  // Lensa mengikuti jari tanpa pernah terpotong tepi layar, selebar apa pun labelnya.
+  function jepit() {
+    const nav = bar.current?.getBoundingClientRect();
+    if (!nav) return 0;
+    // 1.22 = lebar maksimum saat lensa melar.
+    const separuh = ((kaca.current?.offsetWidth ?? 88) / 2) * 1.22 + 4;
+    return Math.min(window.innerWidth - separuh, Math.max(separuh, jariX.current)) - nav.left;
+  }
+
+  const letak = (e: PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     return indeksDariX(e.clientX, r.left, r.width, menu.length);
   };
 
+  // Lebar lensa berubah saat label muncul, jadi posisinya dihitung ulang.
+  useEffect(() => {
+    if (sorot !== null) x.set(jepit());
+  }, [sorot]);
+
   function gerak(e: PointerEvent<HTMLElement>) {
     if (awal.current === null) return;
-    if (!tergeser.current && Math.abs(e.clientX - awal.current) < AMBANG_GESER)
-      return;
+    if (!tergeser.current && Math.abs(e.clientX - awal.current) < AMBANG_GESER) return;
+    const i = letak(e);
+    jariX.current = e.clientX;
+    const posisi = jepit();
     if (!tergeser.current) {
       tergeser.current = true;
-      batalkan();
       e.currentTarget.setPointerCapture(e.pointerId);
+      x.jump(posisi);
+      xHalus.jump(posisi);
     }
-    const i = indeks(e);
+    x.set(posisi);
     if (i !== sorot) {
       setSorot(i);
+      siapkan(i);
       getar(8);
     }
   }
 
-  function lepas(e: PointerEvent<HTMLElement>) {
-    if (awal.current !== null && tergeser.current) {
-      jadwalkan(indeks(e));
-    }
+  function selesai() {
     awal.current = null;
     setSorot(null);
   }
 
+  const lensa = sorot === null ? undefined : menu[sorot];
+
   return (
     <nav
-      className={`fixed z-40 flex touch-none select-none items-center rounded-full border bg-card shadow-float md:hidden ${padat ? "inset-x-1.5 gap-0 p-1" : "inset-x-3 gap-0.5 p-1.5"}`}
-      style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
+      ref={bar}
+      className={`kaca-bar fixed z-40 flex touch-none select-none items-center rounded-full md:hidden ${padat ? "inset-x-1.5 p-1.5" : "inset-x-3 gap-0.5 p-2"}`}
+      style={{ bottom: "calc(1.5rem + env(safe-area-inset-bottom))", WebkitTouchCallout: "none" }}
       aria-label="Navigasi bawah"
+      onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
         awal.current = e.clientX;
         tergeser.current = false;
+        siapkan(letak(e));
       }}
       onPointerMove={gerak}
-      onPointerUp={lepas}
-      onPointerCancel={() => {
-        awal.current = null;
-        setSorot(null);
-        // Geseran dibatalkan sistem: tujuan yang tertunda tetap dibuka.
-        if (tergeser.current && tujuan !== null) jadwalkan(tujuan);
+      onPointerUp={() => {
+        if (tergeser.current && sorot !== null) buka(sorot);
+        selesai();
       }}
+      onPointerLeave={() => {
+        if (!tergeser.current) selesai();
+      }}
+      onPointerCancel={selesai}
       onClickCapture={(e) => {
         // Klik susulan setelah menggeser tidak boleh membuka menu awal.
         if (tergeser.current) e.preventDefault();
@@ -106,43 +124,25 @@ export function NavBawah({
       }}
     >
       {menu.map(({ to, label, icon: Icon }, i) => {
-        const pilih = i === tampil;
+        // Saat digeser semua menu sama lebar, agar ikonnya tidak berdesakan.
+        const pilih = !geser && i === tampil;
         return (
-          <motion.div
-            layout
-            transition={SPRING_NAV}
-            key={to}
-            className={pilih ? "shrink-0" : "min-w-0 flex-1"}
-          >
+          <motion.div layout="position" transition={SPRING_NAV} key={to} className={pilih ? "shrink-0" : "min-w-0 flex-1"}>
             <Link
               to={to}
+              data-i={i}
               aria-label={label}
               draggable={false}
               onClick={() => {
-                if (tergeser.current) return;
-                batalkan();
-                setTujuan(null);
+                if (!tergeser.current) setTujuan(i);
               }}
-              className={`relative flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold active:scale-95 ${pilih ? `${padat ? "px-3" : "px-4"} text-primary` : "text-muted-foreground"}`}
+              className={`relative flex h-14 items-center justify-center gap-2 rounded-full text-[0.9375rem] font-semibold ${pilih ? `${padat ? "px-3" : "px-5"} text-primary` : "text-muted-foreground"} ${sorot === i ? "opacity-0" : ""}`}
             >
               {pilih && (
-                <motion.span
-                  layoutId="nav-pil"
-                  transition={SPRING_NAV}
-                  className="absolute inset-0 rounded-full bg-primary-soft"
-                  aria-hidden="true"
-                />
+                <motion.span layoutId="nav-pil" transition={SPRING_NAV} className="lensa absolute inset-0 rounded-full" aria-hidden="true" />
               )}
-              <Icon className="relative size-6 shrink-0" />
-              {pilih && (
-                <motion.span
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="relative whitespace-nowrap"
-                >
-                  {label}
-                </motion.span>
-              )}
+              <Icon className={`relative shrink-0 ${padat ? "size-6" : "size-7"}`} />
+              {pilih && <span className="relative whitespace-nowrap">{label}</span>}
               {!pilih && to === "/tugas" && titikTugas && (
                 <span className="absolute right-1 top-1 size-2.5 rounded-full bg-destructive" />
               )}
@@ -150,6 +150,23 @@ export function NavBawah({
           </motion.div>
         );
       })}
+      {lensa && (
+        // Lensa sengaja lebih tinggi dari bar, sehingga menyembul keluar.
+        <motion.div className="pointer-events-none absolute left-0 top-1/2 flex w-0 justify-center" style={{ x: xHalus }} aria-hidden="true">
+          <motion.div className="absolute -translate-y-1/2" style={{ scaleX: melarX, scaleY: melarY }}>
+            <motion.div
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={SPRING_NAV}
+              ref={kaca}
+              className="lensa-kaca flex h-[5.5rem] min-w-[5.5rem] items-center justify-center gap-2 whitespace-nowrap rounded-full px-6"
+            >
+              <lensa.icon className="size-10 shrink-0" />
+              <span className="text-base font-bold">{lensa.label}</span>
+            </motion.div>
+          </motion.div>
+        </motion.div>
+      )}
     </nav>
   );
 }

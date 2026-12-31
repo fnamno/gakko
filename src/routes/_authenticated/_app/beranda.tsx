@@ -1,17 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { BookOpen, Camera, ChevronRight, ClipboardCheck, History, LogOut, School, Users, KeyRound, GraduationCap } from "lucide-react";
+import { BookOpen, Camera, ChevronRight, ClipboardCheck, History, School, Users, KeyRound, GraduationCap } from "lucide-react";
 
 import { akunSayaQuery } from "@/lib/akun-saya";
 import { motion } from "framer-motion";
 import { muncul } from "@/lib/gerak";
 import { LABEL_PERAN, type Peran } from "@/lib/akun";
 import { kelasWaliQuery } from "@/lib/wali";
-import { useKeluar } from "@/hooks/use-keluar";
 import { TombolPasang } from "@/components/TombolPasang";
 import { KartuSambutan } from "@/components/KartuSambutan";
-import { Logo } from "@/components/Logo";
-import { Button } from "@/components/ui/button";
+import { PulauBeranda } from "@/components/PulauBeranda";
 
 export const Route = createFileRoute("/_authenticated/_app/beranda")({
   head: () => ({
@@ -65,7 +63,6 @@ const MENU_LAIN = {
 function Beranda() {
   const { user } = Route.useRouteContext();
   const { data } = useSuspenseQuery(akunSayaQuery(user.id));
-  const keluar = useKeluar();
 
   const wali = !!useQuery({ ...kelasWaliQuery(user.id), enabled: data.peran === "guru" }).data?.length;
   // Menu wali kelas hanya untuk guru yang menjadi wali.
@@ -74,12 +71,8 @@ function Beranda() {
   );
   return (
     <main>
-      <header className="bar-atas border-b bg-card px-4 sm:px-6">
-        <div className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-          <Logo />
-          <Button variant="ghost" size="sm" onClick={keluar} className="md:hidden"><LogOut /> Keluar</Button>
-          <span className="hidden text-sm font-semibold text-muted-foreground md:block">Sekolah saya</span>
-        </div>
+      <header className="bar-atas px-4">
+        <PulauBeranda />
       </header>
       <section className="mx-auto max-w-3xl px-4 py-7 sm:px-6">
         <motion.div {...muncul()}>
@@ -93,12 +86,13 @@ function Beranda() {
         <div className="mb-4 empty:hidden">
           <TombolPasang />
         </div>
-        <nav className="grid gap-3 sm:grid-cols-2" aria-label="Pilihan beranda">
+        {/* Daftar berkelompok ala Pengaturan iOS. */}
+        <nav className="divide-y overflow-hidden rounded-3xl bg-card shadow-soft empty:hidden" aria-label="Pilihan beranda">
           {menu.map(({ to, label, Ikon }, i) => (
             <motion.div key={to} {...muncul(i + 1)}>
-              <Link to={to} className="group grid min-h-28 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-2xl border bg-card p-5 shadow-card transition-[transform,box-shadow] hover:shadow-float active:scale-[0.98]">
-                <span className={i % 2 === 0 ? "grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary" : "grid size-12 shrink-0 place-items-center rounded-2xl bg-accent text-teal"}><Ikon className="size-6" /></span>
-                <span className="min-w-0 break-words font-bold">{label}</span>
+              <Link to={to} className="grid min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 active:bg-muted">
+                <span className={i % 2 === 0 ? "grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground" : "grid size-10 shrink-0 place-items-center rounded-xl bg-teal text-teal-foreground"}><Ikon className="size-5" /></span>
+                <span className="min-w-0 break-words font-semibold">{label}</span>
                 <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
               </Link>
             </motion.div>

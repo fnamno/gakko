@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 const DISCORD = "https://discord.gg/QtTuZyf3k";
 const ANGGOTA = [
   { foto: "/tim/namnooo.webp", nama: "namnooo", peran: ["Developer", "CEO tMagics"] },
+  { foto: "/tim/imsmouth.webp", nama: "ImSmouth", peran: ["Developer", "Helps some issues and codes"] },
   { foto: "/tim/tim-tmagics.webp", nama: "tMagics Team", peran: ["Tester", "some helps for the app"] },
 ];
 

@@ -1,4 +1,67 @@
-.bar-atas { padding-top: calc(env(safe-area-inset-top) + 1.75rem); padding-bottom: 1rem; }
+/* Bar atas melayang: hanya Dynamic Island yang terlihat, konten bergulir di bawahnya. */
+.bar-atas { position: sticky; top: 0; z-index: 30; padding-top: calc(env(safe-area-inset-top) + 0.75rem); padding-bottom: 0.5rem; pointer-events: none; }
+.bar-atas > * { pointer-events: auto; }
+
+/* Warna ala iOS: latar abu muda dengan kartu putih; mode gelap hitam pekat. */
+html:root { --background: oklch(0.964 0.003 286); --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; }
+html.dark { --background: oklch(0 0 0); --card: oklch(0.215 0.004 286); --muted: oklch(0.26 0.004 286); --muted-foreground: oklch(0.72 0.008 286); --border: oklch(1 0 0 / 9%); --input: oklch(1 0 0 / 16%); }
+
+/* Ruang untuk bar bawah yang lebih besar dan lebih tinggi. */
+.app-shell .app-content { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+.app-shell .attendance-actions { bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) {
+  .app-shell .app-content { padding-bottom: 2rem; }
+  .app-shell .attendance-actions { bottom: 1rem; }
+}
+
 body { transition: background-color .3s, color .3s; }
 .ada-latar body { background-image: linear-gradient(color-mix(in oklab, var(--background) 72%, transparent), color-mix(in oklab, var(--background) 72%, transparent)), var(--latar); background-size: cover; background-position: center; background-attachment: fixed; }
 .ada-latar .app-shell, .ada-latar .app-shell main { background: transparent; }
+
+/* Perpindahan halaman lebih lembut. */
+.halaman-masuk { animation-duration: 0.36s; }
+
+/* Liquid glass. Blur hanya pada bar melayang agar gulir tetap ringan. */
+html:not(.ada-latar):not(.dark) body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-image:
+    radial-gradient(60vmax 45vmax at 0% 0%, oklch(0.75 0.13 280 / 30%), transparent 70%),
+    radial-gradient(55vmax 45vmax at 100% 35%, oklch(0.8 0.11 200 / 28%), transparent 70%),
+    radial-gradient(60vmax 50vmax at 20% 100%, oklch(0.8 0.12 340 / 22%), transparent 70%);
+}
+.app-shell { background: transparent; }
+.app-shell .bg-card {
+  background-color: color-mix(in oklab, var(--card) 66%, transparent);
+  border-color: oklch(1 0 0 / 60%);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 70%), 0 8px 22px -16px oklch(0.3 0.1 272 / 35%);
+}
+.dark .app-shell .bg-card { background-color: var(--card); border-color: oklch(1 0 0 / 8%); box-shadow: inset 0 1px 0 oklch(1 0 0 / 6%); }
+.app-shell .attendance-actions.bg-card { -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); }
+
+.kaca-bar {
+  background: linear-gradient(180deg, oklch(1 0 0 / 92%), oklch(1 0 0 / 84%));
+  -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: inset 0 1px 1px oklch(1 0 0 / 95%), inset 0 -1px 1px oklch(1 0 0 / 55%), 0 0 0 1px oklch(0 0 0 / 6%), 0 14px 34px -14px oklch(0 0 0 / 35%);
+}
+.dark .kaca-bar {
+  background: linear-gradient(180deg, oklch(0.34 0.004 286 / 92%), oklch(0.26 0.004 286 / 88%));
+  box-shadow: inset 0 1px 1px oklch(1 0 0 / 28%), inset 0 -1px 1px oklch(1 0 0 / 12%), 0 0 0 1px oklch(1 0 0 / 8%), 0 16px 36px -14px oklch(0 0 0 / 90%);
+}
+/* Penanda menu terpilih. */
+.lensa { background: color-mix(in oklab, var(--foreground) 8%, var(--card)); }
+.dark .lensa { background: oklch(0.17 0.004 286 / 88%); }
+/* Lensa geser: kaca netral tanpa pinggiran warna, ikon mengikuti warna utama. */
+.lensa-kaca {
+  color: var(--primary);
+  background: linear-gradient(180deg, oklch(1 0 0 / 97%), oklch(0.95 0.008 280 / 92%));
+  box-shadow: inset 0 1px 1px oklch(1 0 0), inset 0 -6px 12px -8px oklch(0.55 0.1 280 / 35%), 0 0 0 1px oklch(0 0 0 / 7%), 0 12px 28px -10px oklch(0 0 0 / 40%);
+}
+.dark .lensa-kaca {
+  color: white;
+  background: linear-gradient(180deg, oklch(0.46 0.012 280 / 96%), oklch(0.33 0.012 280 / 94%));
+  box-shadow: inset 0 1px 1px oklch(1 0 0 / 40%), inset 0 -6px 12px -8px oklch(1 0 0 / 30%), 0 0 0 1px oklch(1 0 0 / 14%), 0 12px 28px -10px oklch(0 0 0 / 90%);
+}
+.kaca-pulau { box-shadow: inset 0 1px 1px oklch(1 0 0 / 55%), inset 0 -8px 16px -12px oklch(1 0 0 / 45%), 0 0 0 1px oklch(1 0 0 / 18%), 0 14px 32px -12px oklch(0 0 0 / 55%); }
+@media (prefers-reduced-transparency: reduce) {
+  .kaca-bar, .dark .kaca-bar, .app-shell .bg-card { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

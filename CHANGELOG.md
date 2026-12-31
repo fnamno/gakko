@@ -4,6 +4,20 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.5.00` — 31 Desember 2026
+
+### Ditambahkan
+- **Antarmuka Dynamic Island (`DynamicIsland.tsx`, `PulauBeranda.tsx`):** header kapsul melayang dengan animasi transisi ala Dynamic Island pada beranda (menampilkan logo GAKKO dan kredit tMagics) serta seluruh halaman lainnya (`HeaderHalaman.tsx`).
+- **Editor latar & zoom kustom (`EditorLatar.tsx`, `GambarLatar.tsx`, `src/lib/latar.ts`):** mendukung geser posisi satu jari dan cubit dua jari untuk zoom pada latar kartu sambutan maupun latar Dynamic Island secara terpisah atau disamakan (`samakan-latar`).
+- **Profil tim `ImSmouth` (`TimKami.tsx`):** menambahkan `ImSmouth` beserta foto `public/tim/imsmouth.webp` ke dialog *Meet the Team*.
+
+### Diubah
+- **Tema Liquid Glass & gaya iOS (`src/tema.css`, `src/lib/tampilan.ts`):** bar atas melayang (*sticky*), latar abu muda ala iOS (`#f2f2f7`) pada mode terang dan hitam pekat (`#000000`) pada mode gelap, kartu semi-transparan dengan gradien latar, serta penyesuaian warna `meta[name="theme-color"]`.
+- **Navigasi bawah kapsul (`NavBawah.tsx`):** efek lensa kaca cair yang mengikuti gerakan jari, melar dinamis berdasarkan kecepatan geser, dan *preload* rute saat disentuh.
+- **Halaman beranda & pengaturan (`beranda.tsx`, `pengaturan.tsx`):** daftar menu beranda bergaya grup iOS, pemindahan tombol **Keluar** (mobile) ke halaman `/pengaturan`, serta integrasi `EditorLatar` dan sakelar *"Samakan latar kapsul dengan kartu"*.
+
+---
+
 ## `0.4.60` — 31 Desember 2026
 
 ### Ditambahkan

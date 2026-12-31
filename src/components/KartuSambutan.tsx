@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { useTampilan } from "@/lib/tampilan";
+import { GambarLatar } from "@/components/GambarLatar";
+import { useLatar } from "@/lib/latar";
 
 export function KartuSambutan({ nama, peran, induk }: { nama: string; peran?: string | undefined; induk?: string | undefined }) {
-  const latar = useTampilan("latar-kartu");
-  const posisi = useTampilan("posisi-kartu") ?? "50% 50%";
+  const latar = useLatar("kartu");
   const [kini, setKini] = useState<Date | null>(null);
   useEffect(() => {
     setKini(new Date());
@@ -11,10 +11,8 @@ export function KartuSambutan({ nama, peran, induk }: { nama: string; peran?: st
     return () => clearInterval(t);
   }, []);
   return (
-    <div
-      className="relative flex aspect-[2/1] min-h-52 w-full flex-col justify-between overflow-hidden rounded-[2rem] bg-hero bg-cover bg-center p-6 text-white shadow-card"
-      style={latar ? { backgroundImage: `url("${latar}")`, backgroundPosition: posisi } : undefined}
-    >
+    <div className="relative flex aspect-[2/1] min-h-52 w-full flex-col justify-between overflow-hidden rounded-[2rem] bg-hero p-6 text-white shadow-card">
+      <GambarLatar {...latar} />
       <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/20 to-black/50" aria-hidden="true" />
       <div className="relative">
         <p className="text-sm font-medium">Halo, selamat datang</p>

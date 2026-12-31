@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-export type Kunci = "tema" | "latar-kartu" | "posisi-kartu";
+export type Kunci = "tema" | "samakan-latar" | `${"latar" | "posisi" | "zoom"}-${"kartu" | "pulau"}`;
 const pendengar = new Set<() => void>();
 const baca = (k: Kunci) => {
   try { return localStorage.getItem(`gakko:${k}`); } catch { return null; }
@@ -10,8 +10,8 @@ function pasang() {
   const el = document.documentElement;
   const gelap = baca("tema") === "gelap";
   el.classList.toggle("dark", gelap);
-  // Warna bilah status aplikasi terpasang mengikuti header tema.
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", gelap ? "#171922" : "#ffffff");
+  // Warna bilah status aplikasi terpasang mengikuti latar halaman.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", gelap ? "#000000" : "#f2f2f7");
 }
 
 export function simpanTampilan(k: Kunci, v: string | null) {
