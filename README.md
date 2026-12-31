@@ -126,7 +126,7 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
 | **17** | [`20270105000000_jurusan.sql`](./supabase/migrations/20270105000000_jurusan.sql) | Tabel `jurusan`, kolom `kelas.jurusan_id`, dan tabel `pengaturan_sekolah` (`jurusan_aktif`) beserta RLS. |
 | **18** | [`20270106000000_rekap_kelas_kepatuhan.sql`](./supabase/migrations/20270106000000_rekap_kelas_kepatuhan.sql) | RPC `rekap_kelas()` dan `kepatuhan_guru()` (`SECURITY INVOKER`) untuk rekap tingkat sekolah per kelas serta pemantauan kepatuhan pengisian absensi guru. |
 | **19** | [`20270107000000_arsip_akun.sql`](./supabase/migrations/20270107000000_arsip_akun.sql) | Arsip akun (`profiles.nonaktif`, `akun_aktif()`, policy restriktif & trigger `catatan_absensi_akun_aktif`), larangan `delete`/`truncate` absensi oleh klien, serta `on delete restrict` pada `sesi_absensi.pelajaran_id`. |
-| **20** | [`20270108000000_anak_orang_tua.sql`](./supabase/migrations/20270108000000_anak_orang_tua.sql) | RPC `riwayat_anak()` serta policy RLS `pengajuan_izin` untuk peran orang tua (lihat & ajukan izin/sakit anak). |
+| **20** | [`20270108000000_anak_orang_tua.sql`](./supabase/migrations/20270108000000_anak_orang_tua.sql) | RPC `riwayat_anak()` (`SECURITY DEFINER`) dan kebijakan RLS pada `pengajuan_izin` agar orang tua dapat melihat riwayat kehadiran dan mengajukan izin/sakit anak. |
 
 ### Cara Menjalankan Migrasi
 
@@ -218,3 +218,10 @@ gakko/
 ## Teknologi
 
 TanStack Start, TanStack Router, TanStack Query, React 19, TypeScript, Tailwind CSS 4, Radix UI (`shadcn/ui`), Framer Motion, Supabase, Vite 8, Vitest.
+
+---
+
+## Kontributor
+
+- [@fnamno](https://github.com/fnamno) — Pembuat & pengelola utama
+- [@ImSmouth](https://github.com/ImSmouth) — Kontributor (perluasan halaman `/anak` untuk orang tua pada `v0.4.60`)

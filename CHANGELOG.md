@@ -7,16 +7,16 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 ## `0.4.60` — 31 Desember 2026
 
 ### Ditambahkan
-- **Perluasan halaman `/anak` untuk orang tua (`RiwayatAnak.tsx`, `IzinAnak.tsx`, PR #20):**
-  - Riwayat kehadiran anak per tanggal dan pelajaran (dengan tombol muat bertahap *Tampilkan lebih lama*).
-  - Formulir pengajuan surat izin atau sakit langsung oleh orang tua beserta lampiran dan daftar status pengajuan.
+- **Perluasan halaman `/anak` untuk orang tua** oleh [@ImSmouth](https://github.com/ImSmouth) ([PR #20](https://github.com/fnamno/gakko/pull/20), menutup [#18](https://github.com/fnamno/gakko/issues/18)):
+  - **Riwayat kehadiran anak (`RiwayatAnak.tsx`):** menampilkan riwayat kehadiran anak per tanggal dan pelajaran dengan muat bertahap (*"Tampilkan lebih lama"*).
+  - **Pengajuan izin/sakit oleh orang tua (`IzinAnak.tsx`):** orang tua dapat mengajukan surat izin/sakit beserta lampiran dan memantau status pengajuannya.
 
 ### Diubah
-- Pembaruan `src/routes/_authenticated/_app/anak.tsx` dan sinkronisasi `src/integrations/supabase/types.ts` untuk RPC `riwayat_anak()`.
+- Memperbarui `src/routes/_authenticated/_app/anak.tsx` dan menyinkronkan `src/integrations/supabase/types.ts` untuk RPC `riwayat_anak()`.
 
 ### Database
 - Jalankan migrasi [`20270108000000_anak_orang_tua.sql`](./supabase/migrations/20270108000000_anak_orang_tua.sql):
-  - RPC `riwayat_anak(_murid)` (`SECURITY DEFINER`) dan kebijakan RLS `pengajuan_izin` (`"wali lihat izin anak"`, `"wali ajukan izin anak"`).
+  - RPC `riwayat_anak(_murid)` (`SECURITY DEFINER`) dengan cek `wali_dari_murid()` dan kebijakan RLS baca/ajukan izin untuk orang tua.
 
 ---
 
