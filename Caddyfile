@@ -1,0 +1,6 @@
+# DOMAIN diambil dari .env (lihat DEPLOY.md). Sertifikat HTTPS diurus Caddy otomatis.
+# Tanpa Docker: ganti app:3000 dengan 127.0.0.1:3000.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}

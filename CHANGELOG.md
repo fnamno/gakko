@@ -4,6 +4,17 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.4.40` — 31 Desember 2026
+
+### Ditambahkan
+- **Konfigurasi deploy produksi (`DEPLOY.md`, `Dockerfile`, `docker-compose.yml`, `Caddyfile`, `.dockerignore`):** dukungan deploy ke VPS/domain publik dengan HTTPS otomatis via Caddy.
+- **Server produksi (`server.mjs`, `scripts/cek-bundle.mjs`, `src/lib/http-produksi.ts`):** server Node mandiri untuk hasil build SSR, pemeriksaan bundle sebelum jalan, endpoint `/healthz`, serta header keamanan (`strict-transport-security`, `x-content-type-options`, `referrer-policy`).
+
+### Diubah
+- **`src/server.ts`:** menerapkan `cekSehat()` dan `beriHeaderKeamanan()` pada seluruh respons SSR & error.
+
+---
+
 ## `0.4.35` — 30 Desember 2026
 
 ### Ditambahkan
