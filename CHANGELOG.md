@@ -4,6 +4,22 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.4.60` — 31 Desember 2026
+
+### Ditambahkan
+- **Perluasan halaman `/anak` untuk orang tua (`RiwayatAnak.tsx`, `IzinAnak.tsx`, PR #20):**
+  - Riwayat kehadiran anak per tanggal dan pelajaran (dengan tombol muat bertahap *Tampilkan lebih lama*).
+  - Formulir pengajuan surat izin atau sakit langsung oleh orang tua beserta lampiran dan daftar status pengajuan.
+
+### Diubah
+- Pembaruan `src/routes/_authenticated/_app/anak.tsx` dan sinkronisasi `src/integrations/supabase/types.ts` untuk RPC `riwayat_anak()`.
+
+### Database
+- Jalankan migrasi [`20270108000000_anak_orang_tua.sql`](./supabase/migrations/20270108000000_anak_orang_tua.sql):
+  - RPC `riwayat_anak(_murid)` (`SECURITY DEFINER`) dan kebijakan RLS `pengajuan_izin` (`"wali lihat izin anak"`, `"wali ajukan izin anak"`).
+
+---
+
 ## `0.4.50` — 31 Desember 2026
 
 ### Ditambahkan

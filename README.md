@@ -2,7 +2,7 @@
 
 Aplikasi web absensi digital *mobile-first* untuk satu sekolah, dirancang ringkas, cepat, dan nyaman digunakan di HP maupun desktop.
 
-**Versi:** `0.4.50` · [Riwayat Perubahan](./CHANGELOG.md) · [Panduan Deploy](./DEPLOY.md)
+**Versi:** `0.4.60` · [Riwayat Perubahan](./CHANGELOG.md) · [Panduan Deploy](./DEPLOY.md)
 
 ---
 
@@ -126,6 +126,7 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
 | **17** | [`20270105000000_jurusan.sql`](./supabase/migrations/20270105000000_jurusan.sql) | Tabel `jurusan`, kolom `kelas.jurusan_id`, dan tabel `pengaturan_sekolah` (`jurusan_aktif`) beserta RLS. |
 | **18** | [`20270106000000_rekap_kelas_kepatuhan.sql`](./supabase/migrations/20270106000000_rekap_kelas_kepatuhan.sql) | RPC `rekap_kelas()` dan `kepatuhan_guru()` (`SECURITY INVOKER`) untuk rekap tingkat sekolah per kelas serta pemantauan kepatuhan pengisian absensi guru. |
 | **19** | [`20270107000000_arsip_akun.sql`](./supabase/migrations/20270107000000_arsip_akun.sql) | Arsip akun (`profiles.nonaktif`, `akun_aktif()`, policy restriktif & trigger `catatan_absensi_akun_aktif`), larangan `delete`/`truncate` absensi oleh klien, serta `on delete restrict` pada `sesi_absensi.pelajaran_id`. |
+| **20** | [`20270108000000_anak_orang_tua.sql`](./supabase/migrations/20270108000000_anak_orang_tua.sql) | RPC `riwayat_anak()` serta policy RLS `pengajuan_izin` untuk peran orang tua (lihat & ajukan izin/sakit anak). |
 
 ### Cara Menjalankan Migrasi
 
@@ -151,10 +152,11 @@ Semua file migrasi berada di folder `supabase/migrations/` dan **wajib dijalanka
    - **#17** `20270105000000_jurusan.sql`
    - **#18** `20270106000000_rekap_kelas_kepatuhan.sql`
    - **#19** `20270107000000_arsip_akun.sql`
+   - **#20** `20270108000000_anak_orang_tua.sql`
 
 > **Sudah punya database lama?**
-> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → … → #19**).
-> - Jika Anda memperbarui dari versi **0.4.40**, cukup jalankan **#19** (`20270107000000_arsip_akun.sql`).
+> - Jika skema dasar (`profiles`, `kelas`, `murid`, `absensi`, dll.) **sudah ada**, **lewati #1** dan jalankan hanya migrasi yang belum pernah dijalankan (**#2 → … → #20**).
+> - Jika Anda memperbarui dari versi **0.4.50**, cukup jalankan **#20** (`20270108000000_anak_orang_tua.sql`).
 
 #### Opsi B: Lewat Supabase CLI
 Jika Anda sudah menginstal dan menautkan proyek dengan Supabase CLI:
@@ -205,7 +207,7 @@ gakko/
 │   └── tema.css             # Pengaturan tema terang/gelap & latar kustom
 ├── supabase/
 │   ├── config.toml          # Konfigurasi proyek Supabase
-│   └── migrations/          # 19 file migrasi SQL berurutan
+│   └── migrations/          # 20 file migrasi SQL berurutan
 ├── .env.example             # Template variabel lingkungan
 ├── CHANGELOG.md             # Riwayat perubahan versi
 └── package.json
