@@ -4,6 +4,24 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.4.50` — 31 Desember 2026
+
+### Ditambahkan
+- **Arsip akun & jejak audit utuh (`HapusAkun.tsx`, `nonaktif.ts`, `routes/nonaktif.tsx`):** akun yang sudah memiliki catatan tidak langsung dihapus permanen melainkan diarsipkan (`nonaktif = true`); akun nonaktif diarahkan ke halaman `/nonaktif` dan ditolak di tingkat RLS/trigger.
+- Pengujian database arsip akun (`src/test/db/arsip.db.test.ts`) dan pembaruan `hapus-akun.test.ts`.
+
+### Diubah
+- **`hapus-akun.ts` & `admin.functions.ts`:** menambahkan `infoHapus()`, `arsipAkun()`, `statusAkun()`, dan `aturNonaktif()`.
+- **`admin-data.ts`, `admin.akun.tsx`, `admin.kelas.tsx`, `admin.pelajaran.tsx`:** menampilkan status `Nonaktif` dan pesan ramah `pesanHapus()` saat kelas/pelajaran sudah memiliki sesi absensi.
+- **`absensi.tsx`:** menyembunyikan murid berstatus nonaktif di lembar absensi baru (kecuali sudah punya catatan di sesi tersebut).
+- **`_authenticated/route.tsx`, `HapusDialog.tsx`, `routeTree.gen.ts`, `types.ts`:** penjaga rute `/nonaktif` dan sinkronisasi tipe `profiles.nonaktif` & `akun_aktif()`.
+
+### Database
+- Jalankan migrasi [`20270107000000_arsip_akun.sql`](./supabase/migrations/20270107000000_arsip_akun.sql):
+  - Mencabut hak `delete`/`truncate` klien pada `catatan_absensi` & `sesi_absensi`, mengunci `sesi_absensi.pelajaran_id` (`on delete restrict`), serta menambahkan `profiles.nonaktif`, `akun_aktif()`, policy restriktif, dan trigger `catatan_absensi_akun_aktif`.
+
+---
+
 ## `0.4.40` — 31 Desember 2026
 
 ### Ditambahkan

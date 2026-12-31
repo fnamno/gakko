@@ -8,12 +8,13 @@ import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
 import { AKUN_PER_HALAMAN, daftarAkunQuery, daftarKelasQuery, type Akun, type Kelas } from "@/lib/admin-data";
-import { anakOrangTua, aturAnak, buatAkun, hapusAkun, resetSandi, ubahAkun } from "@/lib/admin.functions";
+import { aturAnak, buatAkun, resetSandi, ubahAkun } from "@/lib/admin.functions";
 import { SkemaAkunBaru, SkemaResetSandi, pesanGalat } from "@/lib/admin-skema";
 import { LABEL_PERAN } from "@/lib/akun";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { TombolTambah } from "@/components/JudulHalaman";
 import { ImporAkunDialog } from "@/components/ImporAkunDialog";
+import { HapusAkun } from "@/components/HapusAkun";
 import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { PesanGalat } from "@/components/PesanGalat";
 import { motion } from "framer-motion";
@@ -177,6 +178,7 @@ function AkunPage() {
                   <p className="text-sm text-muted-foreground">
                     {a.nomor_induk}
                     {a.peran === "murid" && ` · ${a.kelas_nama ?? "Tanpa kelas"}`}
+                    {a.nonaktif && " · Nonaktif"}
                   </p>
                 </div>
                 {a.peran && (
@@ -474,61 +476,6 @@ function DetailIsi({ akun, kelas, tutup }: { akun: Akun; kelas: Kelas[]; tutup: 
 
       <HapusAkun akun={akun} tutup={tutup} />
     </>
-  );
-}
-
-function HapusAkun({ akun, tutup }: { akun: Akun; tutup: () => void }) {
-  const qc = useQueryClient();
-  const hapus = useServerFn(hapusAkun);
-  const [buka, setBuka] = useState(false);
-  const [ketik, setKetik] = useState("");
-  const [sibuk, setSibuk] = useState(false);
-
-  async function jalankan() {
-    setSibuk(true);
-    try {
-      const h = await hapus({ data: { user_id: akun.id } });
-      if (!h.ok) return void toast.error(h.pesan);
-      toast.success(`Akun ${akun.nama_lengkap} dihapus.`);
-      await qc.invalidateQueries({ queryKey: ["admin"] });
-      tutup();
-    } catch {
-      toast.error("Akun gagal dihapus.");
-    } finally {
-      setSibuk(false);
-    }
-  }
-
-  return (
-    <section className="space-y-3 border-t pt-5">
-      {!buka ? (
-        <Button type="button" variant="outline" className="w-full text-destructive" onClick={() => setBuka(true)}>
-          Hapus akun
-        </Button>
-      ) : (
-        <>
-          <p className="text-sm text-destructive">
-            Akun ini dihapus permanen dan tidak bisa dikembalikan.
-            {akun.peran === "murid" && " Seluruh absensi, pengumpulan tugas, dan pengajuan izinnya ikut terhapus."}
-            {akun.peran === "guru" && " Pelajaran yang diampunya menjadi tanpa guru."}
-          </p>
-          <Label htmlFor="hapus-konfirmasi">Ketik {akun.nomor_induk} untuk memastikan</Label>
-          <Input id="hapus-konfirmasi" autoComplete="off" value={ketik} onChange={(e) => setKetik(e.target.value)} className="h-11" />
-          <Button
-            type="button"
-            variant="destructive"
-            className="w-full"
-            disabled={ketik.trim() !== akun.nomor_induk || sibuk}
-            onClick={jalankan}
-          >
-            {sibuk ? "Menghapus…" : "Hapus permanen"}
-          </Button>
-          <Button type="button" variant="ghost" className="w-full" onClick={() => (setBuka(false), setKetik(""))}>
-            Batal
-          </Button>
-        </>
-      )}
-    </section>
   );
 }
 

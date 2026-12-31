@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as NonaktifRouteImport } from './routes/nonaktif'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAppRouteRouteImport } from './routes/_authenticated/_app/route'
@@ -35,6 +36,11 @@ import { Route as AuthenticatedAppAdminPelajaranRouteImport } from './routes/_au
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NonaktifRoute = NonaktifRouteImport.update({
+  id: '/nonaktif',
+  path: '/nonaktif',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -152,6 +158,7 @@ const AuthenticatedAppAdminPelajaranRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/nonaktif': typeof NonaktifRoute
   '/auth': typeof AuthRoute
   '/ganti-sandi': typeof AuthenticatedGantiSandiRoute
   '/absen-mandiri': typeof AuthenticatedAppAbsenMandiriRoute
@@ -174,6 +181,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/nonaktif': typeof NonaktifRoute
   '/auth': typeof AuthRoute
   '/ganti-sandi': typeof AuthenticatedGantiSandiRoute
   '/absen-mandiri': typeof AuthenticatedAppAbsenMandiriRoute
@@ -196,6 +204,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/nonaktif': typeof NonaktifRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/_app': typeof AuthenticatedAppRouteRouteWithChildren
@@ -222,6 +231,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/nonaktif'
     | '/auth'
     | '/ganti-sandi'
     | '/absen-mandiri'
@@ -244,6 +254,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/nonaktif'
     | '/auth'
     | '/ganti-sandi'
     | '/absen-mandiri'
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/nonaktif'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/_app'
@@ -290,6 +302,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  NonaktifRoute: typeof NonaktifRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
 }
@@ -301,6 +314,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nonaktif': {
+      id: '/nonaktif'
+      path: '/nonaktif'
+      fullPath: '/nonaktif'
+      preLoaderRoute: typeof NonaktifRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -524,6 +544,7 @@ const AuthenticatedRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  NonaktifRoute: NonaktifRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
 }

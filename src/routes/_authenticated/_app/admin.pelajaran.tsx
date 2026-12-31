@@ -11,6 +11,7 @@ import {
   daftarKelasQuery,
   daftarPelajaranQuery,
   pesanDb,
+  pesanHapus,
   type Kelas,
   type Pelajaran,
 } from "@/lib/admin-data";
@@ -79,7 +80,7 @@ function PelajaranPage() {
     const { error } = await supabase.from("pelajaran").delete().eq("id", hapus.id);
     setHapus(null);
     if (error) {
-      toast.error("Pelajaran gagal dihapus.");
+      toast.error(pesanHapus(error, "Pelajaran"));
       return;
     }
     toast.success(`Pelajaran ${hapus.nama} dihapus.`);
@@ -224,7 +225,7 @@ function PelajaranPage() {
       <HapusDialog
         buka={!!hapus}
         judul={`Hapus pelajaran ${hapus?.nama ?? ""}?`}
-        keterangan="Seluruh sesi dan catatan absensi pelajaran ini ikut terhapus."
+        keterangan="Hanya pelajaran tanpa sesi absensi yang bisa dihapus."
         onBatal={() => setHapus(null)}
         onHapus={hapusPelajaran}
       />

@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SkemaAkunBaru, SkemaResetSandi } from "./admin-skema";
 import { simpanAkun } from "./buat-akun";
 import { bolehResetSandi } from "./reset-sandi";
-import { hapusSatuAkun } from "./hapus-akun";
+import { aturNonaktif, hapusSatuAkun, statusAkun } from "./hapus-akun";
 import type { DataImpor } from "./impor-csv";
 import type { BalasanImpor } from "./jalankan-impor";
 import { sandiAcak } from "./sandi-acak";
@@ -50,7 +50,24 @@ export const hapusAkun = createServerFn({ method: "POST" })
     const admin = await pastikanAdmin(context);
     // Juga menjamin selalu tersisa minimal satu admin.
     if (data.user_id === context.userId) return { ok: false, pesan: "Akun sendiri tidak bisa dihapus." };
-    return (await hapusSatuAkun(admin, data.user_id)) ? { ok: true } : { ok: false, pesan: "Akun gagal dihapus. Coba lagi." };
+    const r = await hapusSatuAkun(admin, data.user_id);
+    if (r === "arsipkan") return { ok: false, pesan: "Akun ini punya catatan. Arsipkan dulu sebelum hapus permanen." };
+    return r === "ok" ? { ok: true } : { ok: false, pesan: "Akun gagal dihapus. Coba lagi." };
+  });
+
+export const infoHapus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { user_id: string }) => z.object({ user_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => statusAkun(await pastikanAdmin(context), data.user_id));
+
+export const arsipAkun = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { user_id: string; nonaktif: boolean }) => z.object({ user_id: z.string().uuid(), nonaktif: z.boolean() }).parse(i))
+  .handler(async ({ data, context }): Promise<Hasil> => {
+    const admin = await pastikanAdmin(context);
+    // Juga menjamin selalu tersisa minimal satu admin aktif.
+    if (data.user_id === context.userId) return { ok: false, pesan: "Akun sendiri tidak bisa diarsipkan." };
+    return (await aturNonaktif(admin, data.user_id, data.nonaktif)) ? { ok: true } : { ok: false, pesan: "Status akun gagal diubah." };
   });
 
 export const resetSandi = createServerFn({ method: "POST" })
@@ -61,6 +78,9 @@ export const resetSandi = createServerFn({ method: "POST" })
       _user_id: context.userId,
       _role: "admin",
     });
+
+    const { data: aktif } = await context.supabase.rpc("akun_aktif");
+    if (aktif === false) return { ok: false, pesan: "Akun nonaktif." };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (!(await bolehResetSandi(supabaseAdmin, context.userId, !!isAdmin, data.user_id))) {

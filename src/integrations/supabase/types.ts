@@ -371,6 +371,7 @@ export type Database = {
           id: string
           nama_lengkap: string
           nomor_induk: string
+          nonaktif: boolean
         }
         ComputedFields: never
         Insert: {
@@ -379,6 +380,7 @@ export type Database = {
           id: string
           nama_lengkap: string
           nomor_induk: string
+          nonaktif?: boolean
         }
         Update: {
           created_at?: string
@@ -386,6 +388,7 @@ export type Database = {
           id?: string
           nama_lengkap?: string
           nomor_induk?: string
+          nonaktif?: boolean
         }
         Relationships: []
       }
@@ -593,6 +596,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      akun_aktif: { Args: { _uid?: string }; Returns: boolean }
       absen_mandiri: {
         Args: {
           _foto_path: string

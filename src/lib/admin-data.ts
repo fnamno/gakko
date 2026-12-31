@@ -16,6 +16,7 @@ export type Akun = {
   murid_id: string | null;
   kelas_id: string | null;
   kelas_nama: string | null;
+  nonaktif?: boolean;
 };
 
 export const AKUN_PER_HALAMAN = 50;
@@ -48,7 +49,11 @@ export const daftarAkunQuery = (cari: string, peran: Peran | null, halaman: numb
         return { akun: [], total: hitung.count ?? 0 };
       }
       if (error) throw error;
-      return { akun: data as Akun[], total: count ?? 0 };
+      const akun = data as Akun[];
+      const arsip = await supabase.from("profiles").select("id").eq("nonaktif", true).in("id", akun.map((a) => a.id));
+      if (arsip.error) throw arsip.error;
+      const mati = new Set(arsip.data.map((p) => p.id));
+      return { akun: akun.map((a) => ({ ...a, nonaktif: mati.has(a.id) })), total: count ?? 0 };
     },
   });
 
@@ -132,4 +137,11 @@ export const daftarPelajaranQuery = queryOptions({
 export function pesanDb(error: { code?: string } | null, duplikat: string): string {
   if (error?.code === "23505") return duplikat;
   return "Gagal menyimpan. Coba lagi.";
+}
+
+/** 23503 / 23001: masih dirujuk sesi absensi. */
+export function pesanHapus(error: { code?: string }, apa: string): string {
+  if (error.code === "23503" || error.code === "23001")
+    return `${apa} sudah punya sesi absensi, jadi tidak bisa dihapus agar riwayatnya tetap utuh.`;
+  return `${apa} gagal dihapus.`;
 }

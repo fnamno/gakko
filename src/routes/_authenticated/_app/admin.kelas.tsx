@@ -6,7 +6,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
-import { daftarGuruQuery, daftarKelasQuery, pesanDb, type Kelas } from "@/lib/admin-data";
+import { daftarGuruQuery, daftarKelasQuery, pesanDb, pesanHapus, type Kelas } from "@/lib/admin-data";
 import { jurusanAktifQuery, jurusanQuery, namaKelasJurusan, TINGKAT } from "@/lib/jurusan";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { TombolTambah } from "@/components/JudulHalaman";
@@ -59,7 +59,7 @@ function KelasPage() {
     const { error } = await supabase.from("kelas").delete().eq("id", hapus.id);
     setHapus(null);
     if (error) {
-      toast.error("Kelas gagal dihapus.");
+      toast.error(pesanHapus(error, "Kelas"));
       return;
     }
     toast.success(`Kelas ${hapus.nama} dihapus.`);
@@ -116,7 +116,7 @@ function KelasPage() {
       <HapusDialog
         buka={!!hapus}
         judul={`Hapus kelas ${hapus?.nama ?? ""}?`}
-        keterangan="Pelajaran dan seluruh catatan absensi kelas ini ikut terhapus. Murid tetap ada, tetapi tanpa kelas."
+        keterangan="Hanya bisa bila belum ada sesi absensi. Pelajarannya ikut terhapus; murid tetap ada, tetapi tanpa kelas."
         onBatal={() => setHapus(null)}
         onHapus={hapusKelas}
       />

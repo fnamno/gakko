@@ -76,7 +76,7 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
     queryKey: ["guru", "lembar", pelajaranId, tanggal],
     queryFn: async () => {
       const [murid, sesi, izin] = await Promise.all([
-        supabase.from("murid").select("id, profile_id, profil:profiles!murid_profile_id_fkey(nama_lengkap, nomor_induk)").eq("kelas_id", kelasId),
+        supabase.from("murid").select("id, profile_id, profil:profiles!murid_profile_id_fkey(nama_lengkap, nomor_induk, nonaktif)").eq("kelas_id", kelasId),
         supabase
           .from("sesi_absensi")
           .select(
@@ -90,6 +90,7 @@ const lembarQuery = (pelajaranId: string, kelasId: string, tanggal: string) =>
       if (murid.error) throw murid.error;
       if (sesi.error) throw sesi.error;
       const daftar: BarisMurid[] = murid.data
+        .filter((m) => !satu(m.profil)?.nonaktif || sesi.data?.catatan_absensi.some((c) => c.murid_id === m.id))
         .map((m) => {
           const p = satu(m.profil);
           return { murid_id: m.id, profil_id: m.profile_id, nama: p?.nama_lengkap ?? "-", nomor_induk: p?.nomor_induk ?? "" };
