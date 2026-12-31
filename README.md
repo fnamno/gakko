@@ -223,5 +223,5 @@ TanStack Start, TanStack Router, TanStack Query, React 19, TypeScript, Tailwind 
 
 ## Kontributor
 
-- [@fnamno](https://github.com/fnamno) — Pembuat & pengelola utama
-- [@ImSmouth](https://github.com/ImSmouth) — Kontributor (perluasan halaman `/anak` untuk orang tua pada `v0.4.60`)
+- [@fnamno](https://github.com/fnamno) — Developer
+- [@ImSmouth](https://github.com/ImSmouth) — Help some issues & codes
