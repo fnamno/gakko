@@ -6,8 +6,10 @@ import { DAFTAR_STATUS, LABEL_STATUS } from "@/lib/absensi";
 
 import { DaftarMemuat } from "@/components/HalamanMemuat";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
+import { IzinAnak } from "@/components/IzinAnak";
 import { Kosong } from "@/components/Kosong";
 import { PesanGalat } from "@/components/PesanGalat";
+import { RiwayatAnak } from "@/components/RiwayatAnak";
 import { ringkasanAbsensi } from "@/lib/ringkasan";
 import { Angka, AngkaTugas, statistikQuery } from "@/components/StatistikTugas";
 
@@ -44,6 +46,18 @@ function Anak() {
           </div>
           <h3 className="font-bold">Kehadiran</h3>
           <Angka isi={DAFTAR_STATUS.map((s) => [LABEL_STATUS[s], a.ringkas[s]])} />
+          <details className="rounded-2xl border p-3">
+            <summary className="min-h-8 cursor-pointer content-center font-bold">Riwayat kehadiran</summary>
+            <div className="mt-3">
+              <RiwayatAnak muridId={a.id} />
+            </div>
+          </details>
+          <details className="rounded-2xl border p-3">
+            <summary className="min-h-8 cursor-pointer content-center font-bold">Surat izin dan sakit</summary>
+            <div className="mt-3">
+              <IzinAnak userId={user.id} muridId={a.id} />
+            </div>
+          </details>
           <h3 className="font-bold">Tugas</h3>
           {tugas.isError ? <PesanGalat>Statistik tugas gagal dimuat.</PesanGalat> : <AngkaTugas s={tugas.data?.find((t) => t.murid_id === a.id)} />}
         </section>

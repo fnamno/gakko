@@ -698,6 +698,15 @@ export type Database = {
           terlambat: number
         }[]
       }
+      riwayat_anak: {
+        Args: { _murid: string }
+        Returns: {
+          id: string
+          pelajaran: string
+          status: Database["public"]["Enums"]["status_hadir"]
+          tanggal: string
+        }[]
+      }
       riwayat_absensi: {
         Args: { _murid_id: string; _sesi_id: string }
         Returns: {
