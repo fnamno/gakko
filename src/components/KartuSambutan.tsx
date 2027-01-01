@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { GambarLatar } from "@/components/GambarLatar";
 import { useLatar } from "@/lib/latar";
+import { sapaan } from "@/lib/sapaan";
 
 export function KartuSambutan({ nama, peran, induk }: { nama: string; peran?: string | undefined; induk?: string | undefined }) {
   const latar = useLatar("kartu");
@@ -13,9 +14,9 @@ export function KartuSambutan({ nama, peran, induk }: { nama: string; peran?: st
   return (
     <div className="relative flex aspect-[2/1] min-h-52 w-full flex-col justify-between overflow-hidden rounded-[2rem] bg-hero p-6 text-white shadow-card">
       <GambarLatar {...latar} />
-      <div className="absolute inset-0 bg-gradient-to-br from-black/60 via-black/20 to-black/50" aria-hidden="true" />
+      <div className="absolute inset-0 bg-gradient-to-br from-black/45 via-black/10 to-black/40" aria-hidden="true" />
       <div className="relative">
-        <p className="text-sm font-medium">Halo, selamat datang</p>
+        <p className="text-sm font-medium">{kini ? sapaan(kini.getHours()) : "Selamat datang"}</p>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="break-words text-3xl font-extrabold">{nama}</h1>
           {peran && <span className="rounded-lg bg-accent px-2 py-0.5 text-xs font-bold text-accent-foreground">{peran}</span>}
