@@ -4,6 +4,15 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.5.30` — 1 Januari 2027
+
+### Diperbaiki
+- **Gulir sidebar & posisi menu aktif (`src/routes/_authenticated/_app/route.tsx`):** oleh [@ImSmouth](https://github.com/ImSmouth) ([PR #22](https://github.com/fnamno/gakko/pull/22)):
+  - Membatasi gulir hanya pada daftar menu (`motion.nav` dengan `layoutScroll` dan `flex-1 overflow-y-auto`) agar logo GAKKO dan tombol **Keluar** tetap terlihat (`shrink-0`).
+  - Menambahkan `overflow-y-auto overscroll-contain` pada `aside` untuk layar pendek, `aria-current="page"` pada menu aktif, serta `scrollIntoView({ block: "nearest" })` agar menu aktif otomatis terlihat saat di luar area gulir.
+
+---
+
 ## `0.5.20` — 1 Januari 2027
 
 ### Diubah
