@@ -51,7 +51,7 @@ function AuthPage() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-background">
-      <header className="auth-band relative overflow-hidden px-6 pb-10 pt-10 text-brand-deep-foreground sm:pb-12">
+      <header className="bg-hero relative overflow-hidden px-6 pb-10 pt-10 text-brand-deep-foreground sm:pb-12">
         <div aria-hidden="true" className="motif-seigaiha pointer-events-none absolute inset-0 opacity-15" />
         <div className="auth-form relative mx-auto">
           <Logo terang />
