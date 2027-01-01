@@ -26,7 +26,8 @@ export const Route = createFileRoute("/_authenticated/_app/beranda")({
   component: Beranda,
 });
 
-const REKAP = { to: "/rekap", label: "Rekap absensi", Ikon: History } as const;
+// nada: indigo untuk aksi/kelola, teal untuk memantau/membaca.
+const REKAP = { to: "/rekap", label: "Rekap absensi", Ikon: History, nada: "teal" } as const;
 
 const KETERANGAN: Record<Peran, string> = {
   kepala_sekolah: "Pantau kehadiran seluruh siswa.",
@@ -39,24 +40,24 @@ const KETERANGAN: Record<Peran, string> = {
 
 const MENU_ADMIN = [
   REKAP,
-  { to: "/admin/akun", label: "Kelola akun guru & murid", Ikon: Users },
-  { to: "/admin/kelas", label: "Kelola kelas", Ikon: School },
-  { to: "/admin/pelajaran", label: "Kelola pelajaran", Ikon: BookOpen },
-  { to: "/admin/jurusan", label: "Kelola jurusan", Ikon: GraduationCap },
+  { to: "/admin/akun", label: "Kelola akun guru & murid", Ikon: Users, nada: "primary" },
+  { to: "/admin/kelas", label: "Kelola kelas", Ikon: School, nada: "primary" },
+  { to: "/admin/pelajaran", label: "Kelola pelajaran", Ikon: BookOpen, nada: "primary" },
+  { to: "/admin/jurusan", label: "Kelola jurusan", Ikon: GraduationCap, nada: "primary" },
 ] as const;
 
 const MENU_LAIN = {
   kepala_sekolah: [REKAP],
   kesiswaan: [REKAP],
   orang_tua: [
-    { to: "/anak", label: "Perkembangan anak", Ikon: Users },
-    { to: "/pengumuman", label: "Pengumuman acara", Ikon: BookOpen },
+    { to: "/anak", label: "Perkembangan anak", Ikon: Users, nada: "teal" },
+    { to: "/pengumuman", label: "Pengumuman acara", Ikon: BookOpen, nada: "teal" },
   ],
-  guru: [{ to: "/absensi", label: "Isi absensi", Ikon: ClipboardCheck }, REKAP, { to: "/izin", label: "Wali kelas: cek izin siswa", Ikon: School }, { to: "/reset-sandi", label: "Wali kelas: reset sandi", Ikon: KeyRound }],
+  guru: [{ to: "/absensi", label: "Isi absensi", Ikon: ClipboardCheck, nada: "primary" }, REKAP, { to: "/izin", label: "Wali kelas: cek izin siswa", Ikon: School, nada: "primary" }, { to: "/reset-sandi", label: "Wali kelas: reset sandi", Ikon: KeyRound, nada: "primary" }],
   murid: [
-    { to: "/absen-mandiri", label: "Absen sekarang", Ikon: Camera },
-    { to: "/riwayat", label: "Riwayat kehadiran", Ikon: History },
-    { to: "/izin", label: "Surat izin / sakit", Ikon: BookOpen },
+    { to: "/absen-mandiri", label: "Absen sekarang", Ikon: Camera, nada: "primary" },
+    { to: "/riwayat", label: "Riwayat kehadiran", Ikon: History, nada: "teal" },
+    { to: "/izin", label: "Surat izin / sakit", Ikon: BookOpen, nada: "primary" },
   ],
 } as const;
 
@@ -88,12 +89,12 @@ function Beranda() {
         </div>
         {/* Daftar berkelompok ala Pengaturan iOS. */}
         <nav className="divide-y overflow-hidden rounded-3xl bg-card shadow-soft empty:hidden" aria-label="Pilihan beranda">
-          {menu.map(({ to, label, Ikon }, i) => (
+          {menu.map(({ to, label, Ikon, nada }, i) => (
             <motion.div key={to} {...muncul(i + 1)}>
-              <Link to={to} className="grid min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 active:bg-muted">
-                <span className={i % 2 === 0 ? "grid size-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground" : "grid size-10 shrink-0 place-items-center rounded-xl bg-teal text-teal-foreground"}><Ikon className="size-5" /></span>
+              <Link to={to} className="group grid min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/60 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${nada === "teal" ? "bg-teal text-teal-foreground" : "bg-primary text-primary-foreground"}`}><Ikon className="size-5" /></span>
                 <span className="min-w-0 break-words font-semibold">{label}</span>
-                <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+                <ChevronRight className="size-5 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5" />
               </Link>
             </motion.div>
           ))}
