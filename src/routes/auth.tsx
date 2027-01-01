@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
-import { ArrowRight, School } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LoaderCircle, School } from "lucide-react";
 import { PesanGalat } from "@/components/PesanGalat";
 
 export const Route = createFileRoute("/auth")({
@@ -51,8 +51,8 @@ function AuthPage() {
 
   return (
     <main className="flex min-h-dvh flex-col bg-background">
-      <header className="auth-band relative overflow-hidden px-6 pb-10 pt-10 text-brand-deep-foreground sm:pb-12">
-        <div aria-hidden="true" className="motif-seigaiha pointer-events-none absolute inset-0 opacity-10" />
+      <header className="bg-hero relative overflow-hidden px-6 pb-10 pt-10 text-brand-deep-foreground sm:pb-12">
+        <div aria-hidden="true" className="motif-seigaiha pointer-events-none absolute inset-0 opacity-15" />
         <div className="auth-form relative mx-auto">
           <Logo terang />
           <div className="mt-9 flex items-center gap-2 text-sm font-semibold text-brand-deep-foreground/80"><School className="size-4" /> Absensi digital sekolah</div>
@@ -75,6 +75,34 @@ function AuthPage() {
         </div>
       </motion.section>
     </main>
+  );
+}
+
+function InputSandi({ id, autoComplete, value, onChange }: { id: string; autoComplete: string; value: string; onChange: (nilai: string) => void }) {
+  const [lihat, setLihat] = useState(false);
+  return (
+    <div className="relative">
+      <Input
+        id={id}
+        type={lihat ? "text" : "password"}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        required
+        className="h-12 pr-12"
+      />
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label={lihat ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+        aria-pressed={lihat}
+        onClick={() => setLihat(!lihat)}
+        className="absolute right-1 top-1/2 size-10 -translate-y-1/2 rounded-lg text-muted-foreground"
+      >
+        {lihat ? <EyeOff /> : <Eye />}
+      </Button>
+    </div>
   );
 }
 
@@ -117,21 +145,13 @@ function FormMasuk({ onBerhasil }: { onBerhasil: () => void }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="sandi">Kata sandi</Label>
-        <Input
-          id="sandi"
-          type="password"
-          autoComplete="current-password"
-          value={sandi}
-          onChange={(e) => setSandi(e.target.value)}
-          required
-          className="h-12"
-        />
+        <InputSandi id="sandi" autoComplete="current-password" value={sandi} onChange={setSandi} />
       </div>
       {galat && (
         <PesanGalat>{galat}</PesanGalat>
       )}
       <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={memuat}>
-        {memuat ? "Memeriksa…" : <>Masuk <ArrowRight /></>}
+        {memuat ? <><LoaderCircle className="animate-spin" /> Memeriksa…</> : <>Masuk <ArrowRight /></>}
       </Button>
       <p className="text-center text-xs text-muted-foreground">
         Lupa kata sandi? Hubungi admin sekolah.
@@ -192,22 +212,14 @@ function FormAdminPertama({ onSelesai }: { onSelesai: () => void }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="sandi-admin">Kata sandi</Label>
-        <Input
-          id="sandi-admin"
-          type="password"
-          autoComplete="new-password"
-          value={sandi}
-          onChange={(e) => setSandi(e.target.value)}
-          required
-          className="h-12"
-        />
+        <InputSandi id="sandi-admin" autoComplete="new-password" value={sandi} onChange={setSandi} />
         <p className="text-xs text-muted-foreground">Minimal 8 karakter.</p>
       </div>
       {galat && (
         <PesanGalat>{galat}</PesanGalat>
       )}
       <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={memuat}>
-        {memuat ? "Membuat akun…" : "Buat akun admin"}
+        {memuat ? <><LoaderCircle className="animate-spin" /> Membuat akun…</> : "Buat akun admin"}
       </Button>
     </form>
   );

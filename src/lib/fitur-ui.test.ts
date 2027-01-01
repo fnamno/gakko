@@ -2,6 +2,22 @@ import { expect, it } from "vitest";
 import { indeksDariX } from "./geser-nav";
 import { contohImpor, KOLOM, validasiImpor } from "./impor-csv";
 import { kelompokkanMapel } from "./mgmp";
+import { sapaan } from "./sapaan";
+
+it("sapaan kartu sambutan mengikuti jam lokal", () => {
+  expect([0, 3, 4, 10, 11, 14, 15, 17, 18, 23].map(sapaan)).toEqual([
+    "Selamat malam",
+    "Selamat malam",
+    "Selamat pagi",
+    "Selamat pagi",
+    "Selamat siang",
+    "Selamat siang",
+    "Selamat sore",
+    "Selamat sore",
+    "Selamat malam",
+    "Selamat malam",
+  ]);
+});
 
 it("geser nav: posisi jari dipetakan ke menu dan dibatasi di tepi", () => {
   expect(
