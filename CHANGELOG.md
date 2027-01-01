@@ -4,6 +4,19 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.5.10` — 1 Januari 2027
+
+### Ditambahkan
+- **Sapaan dinamis kartu sambutan (`src/lib/sapaan.ts`, `KartuSambutan.tsx`):** menampilkan sapaan sesuai jam lokal (*Selamat pagi / siang / sore / malam*) dengan teks netral *"Selamat datang"* sebelum hidrasi SSR, beserta unit test di `src/lib/fitur-ui.test.ts` ([PR #21](https://github.com/fnamno/gakko/pull/21)).
+- **Tombol lihat/sembunyikan kata sandi (`InputSandi` di `src/routes/auth.tsx`):** menambahkan tombol toggle `Eye`/`EyeOff` pada formulir masuk dan formulir admin pertama dengan atribut aksesibilitas (`aria-label` & `aria-pressed`).
+
+### Diubah
+- **Kartu sambutan (`KartuSambutan.tsx`):** meringankan overlay gelap (`black/45`, `black/10`, `black/40`) agar gradien hero lebih terlihat.
+- **Daftar menu beranda (`src/routes/_authenticated/_app/beranda.tsx`):** menambahkan efek *hover* (`hover:bg-muted/60`), *focus ring* (`focus-visible:ring-inset`), animasi geser chevron (`group-hover:translate-x-0.5`), serta pewarnaan ikon per makna menu (`primary` untuk aksi/kelola, `teal` untuk memantau/membaca).
+- **Halaman masuk (`src/routes/auth.tsx`):** menambahkan spinner `LoaderCircle` pada tombol *"Memeriksa…"* / *"Membuat akun…"* dan menggunakan utilitas `bg-hero` pada header dengan motif seigaiha `opacity-15`.
+
+---
+
 ## `0.5.00` — 31 Desember 2026
 
 ### Ditambahkan
