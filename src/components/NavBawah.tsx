@@ -136,7 +136,7 @@ export function NavBawah({ menu, aktif, titikTugas }: { menu: Menu[]; aktif: num
               onClick={() => {
                 if (!tergeser.current) setTujuan(i);
               }}
-              className={`relative flex h-14 items-center justify-center gap-2 rounded-full text-[0.9375rem] font-semibold ${pilih ? `${padat ? "px-3" : "px-5"} text-primary` : "text-muted-foreground"} ${sorot === i ? "opacity-0" : ""}`}
+              className={`relative flex h-14 items-center justify-center gap-2 rounded-full text-[0.9375rem] font-semibold focus-visible:outline-2 focus-visible:outline-ring ${pilih ? `${padat ? "px-3" : "px-5"} text-primary` : "text-muted-foreground"} ${sorot === i ? "opacity-0" : ""}`}
             >
               {pilih && (
                 <motion.span layoutId="nav-pil" transition={SPRING_NAV} className="lensa absolute inset-0 rounded-full" aria-hidden="true" />

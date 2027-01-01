@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent } from "react";
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { toast } from "sonner";
 
 import { GambarLatar } from "@/components/GambarLatar";
@@ -57,6 +57,41 @@ export function EditorLatar({ sasaran, judul }: { sasaran: Sasaran; judul: strin
     }
   }
 
+  const area = useRef<HTMLDivElement>(null);
+
+  function perbesar(kali: number) {
+    const n = kini.current;
+    n.zoom = batas(n.zoom * kali, 1, 4);
+    simpanTampilan(`zoom-${sasaran}`, String(n.zoom));
+  }
+
+  // Alternatif cubit untuk mouse. Listener manual karena onWheel React bersifat pasif.
+  useEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    const roda = (e: WheelEvent) => {
+      e.preventDefault();
+      perbesar(e.deltaY < 0 ? 1.08 : 1 / 1.08);
+    };
+    el.addEventListener("wheel", roda, { passive: false });
+    return () => el.removeEventListener("wheel", roda);
+  }, [foto, sasaran]);
+
+  // Alternatif keyboard: panah menggeser, + dan - memperbesar.
+  function tombol(e: KeyboardEvent) {
+    const arah: Record<string, [number, number]> = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] };
+    const geser = arah[e.key];
+    if (geser) {
+      const n = kini.current;
+      n.x = batas(n.x + geser[0]);
+      n.y = batas(n.y + geser[1]);
+      simpanTampilan(`posisi-${sasaran}`, `${n.x}% ${n.y}%`);
+    } else if (e.key === "+" || e.key === "=") perbesar(1.1);
+    else if (e.key === "-") perbesar(1 / 1.1);
+    else return;
+    e.preventDefault();
+  }
+
   const angkat = (e: PointerEvent<HTMLDivElement>) => void jari.current.delete(e.pointerId);
 
   return (
@@ -65,6 +100,11 @@ export function EditorLatar({ sasaran, judul }: { sasaran: Sasaran; judul: strin
       {foto && (
         <>
           <div
+            ref={area}
+            tabIndex={0}
+            role="group"
+            aria-label={`${judul}: atur posisi dan zoom`}
+            onKeyDown={tombol}
             className={`relative w-full cursor-move touch-none select-none overflow-hidden ${sasaran === "kartu" ? "aspect-[2/1] rounded-2xl" : "aspect-[4/1] rounded-full"}`}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -76,7 +116,7 @@ export function EditorLatar({ sasaran, judul }: { sasaran: Sasaran; judul: strin
           >
             <GambarLatar {...latar} />
           </div>
-          <p className="text-xs text-muted-foreground">Geser dengan satu jari, cubit dengan dua jari untuk zoom.</p>
+          <p className="text-xs text-muted-foreground">Geser dengan satu jari, cubit dengan dua jari untuk zoom. Di komputer: roda mouse, tombol panah, + dan −.</p>
         </>
       )}
       <input type="file" accept="image/*" aria-label={judul} onChange={(e) => pilih(e.currentTarget)} className="w-full" />

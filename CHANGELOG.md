@@ -4,6 +4,15 @@ Catatan perubahan untuk setiap versi aplikasi **GAKKO**.
 
 ---
 
+## `0.5.20` — 1 Januari 2027
+
+### Diubah
+- **Dynamic Island (`DynamicIsland.tsx`, `HeaderHalaman.tsx`):** lapisan gelap tambahan di atas foto latar agar teks tetap terbaca, animasi dimatikan saat perangkat memakai pengaturan "kurangi gerakan", dan perhitungan layout kapsul diisolasi (`contain: layout`).
+- **Navigasi bawah (`NavBawah.tsx`):** garis fokus saat dinavigasi dengan keyboard.
+- **Editor latar (`EditorLatar.tsx`):** posisi dan zoom kini bisa diatur juga dengan roda mouse, tombol panah, serta `+` dan `−`.
+
+---
+
 ## `0.5.10` — 1 Januari 2027
 
 ### Ditambahkan
