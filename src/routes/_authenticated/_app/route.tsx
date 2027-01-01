@@ -72,6 +72,12 @@ function AppLayout() {
   const arah = aktifIndex === -1 || prevIndexRef.current === -1 || aktifIndex === prevIndexRef.current ? 0 : aktifIndex > prevIndexRef.current ? 1 : -1;
   prevIndexRef.current = aktifIndex;
 
+  // Menu aktif yang berada di luar area gulir sidebar ikut ditampilkan (mis. setelah muat ulang).
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+  }, [jalur, menu.length]);
+
   // Siapkan kode dan data semua menu di latar agar perpindahan terasa langsung.
   const router = useRouter();
   const daftarTujuan = dasar.map((m) => m.to).join(" ");
@@ -85,16 +91,18 @@ function AppLayout() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="app-shell min-h-dvh bg-background">
-        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r bg-sidebar p-6 md:flex">
-          <Link to="/beranda" aria-label="GAKKO Beranda"><Logo /></Link>
-          <p className="mt-10 px-3 text-xs font-bold uppercase text-muted-foreground">Sekolah saya</p>
-          <nav className="mt-3 space-y-2" aria-label="Menu utama">
+        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col overflow-y-auto overscroll-contain border-r bg-sidebar p-6 md:flex">
+          <Link to="/beranda" aria-label="GAKKO Beranda" className="shrink-0"><Logo /></Link>
+          <p className="mt-10 shrink-0 px-3 text-xs font-bold uppercase text-muted-foreground">Sekolah saya</p>
+          {/* Hanya daftar menu yang digulir; logo dan tombol Keluar tetap terlihat. layoutScroll: pil aktif ikut menghitung posisi gulir. */}
+          <motion.nav ref={navRef} layoutScroll className="-mx-2 mb-3 mt-1 min-h-28 flex-1 space-y-2 overflow-y-auto px-2 py-2 [scrollbar-width:thin]" aria-label="Menu utama">
             {menu.map(({ to, label, icon: Icon }) => {
               const aktif = jalur === to || jalur.startsWith(`${to}/`);
               return (
                 <Link
                   key={to}
                   to={to}
+                  aria-current={aktif ? "page" : undefined}
                   className={`relative flex min-h-12 items-center gap-3 rounded-2xl px-4 font-semibold transition-colors active:scale-[0.98] ${aktif ? "text-primary" : "text-muted-foreground hover:bg-muted"}`}
                 >
                   {aktif && (
@@ -110,8 +118,8 @@ function AppLayout() {
                 </Link>
               );
             })}
-          </nav>
-          <div className="mt-auto border-t pt-5">
+          </motion.nav>
+          <div className="shrink-0 border-t pt-5">
             <p className="break-words font-bold">{data.profil?.nama_lengkap ?? "Pengguna"}</p>
             <p className="mt-1 text-sm text-muted-foreground">{data.peran ? LABEL_PERAN[data.peran] : "Akun sekolah"}</p>
             <Button variant="ghost" className="mt-3 w-full justify-start px-0" onClick={keluar}><LogOut /> Keluar</Button>
