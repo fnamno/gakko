@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LogOut, Moon, Sun } from "lucide-react";
 import { HeaderHalaman } from "@/components/HeaderHalaman";
 import { TimKami } from "@/components/TimKami";
+import { PengaturanSekolah } from "@/components/PengaturanSekolah";
 import { TombolPasang } from "@/components/TombolPasang";
 import { Perizinan } from "@/components/Perizinan";
 import { Button } from "@/components/ui/button";
@@ -32,9 +33,10 @@ function Pengaturan() {
           Samakan latar kapsul dengan kartu
           <Switch checked={sama} onCheckedChange={(v) => simpanTampilan("samakan-latar", v ? null : "tidak")} />
         </label>
-        {!sama && <EditorLatar sasaran="pulau" judul="Latar Dynamic Island" />}
+        {!sama && <EditorLatar sasaran="pulau" judul="Latar kapsul" />}
         <TombolPasang lengkap />
         <Perizinan />
+        <PengaturanSekolah />
         <TimKami />
         <Button variant="ghost" onClick={keluar} className="h-14 w-full rounded-2xl bg-card text-base font-semibold text-destructive hover:text-destructive md:hidden">
           <LogOut /> Keluar

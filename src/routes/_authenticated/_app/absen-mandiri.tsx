@@ -97,6 +97,7 @@ function KartuSesi({ sesi, akhir }: { sesi: SesiTerbuka; akhir: number }) {
   const [langkah, setLangkah] = useState<null | "lokasi" | "unggah" | "kirim">(null);
   const [galat, setGalat] = useState<string | null>(null);
   const [berhasil, setBerhasil] = useState(0);
+  const [kode, setKode] = useState("");
 
   useEffect(() => {
     if (!foto) return setPratinjau(null);
@@ -117,13 +118,16 @@ function KartuSesi({ sesi, akhir }: { sesi: SesiTerbuka; akhir: number }) {
       const up = await supabase.storage.from("foto-absen").upload(path, blob, { contentType: "image/jpeg" });
       if (up.error) throw new Error("Foto gagal diunggah. Periksa koneksi internet lalu coba lagi.");
       setLangkah("kirim");
-      const { data, error } = await supabase.rpc("absen_mandiri", {
+      const { data, error } = await (supabase.rpc as any).call(supabase, "absen_mandiri", {
         _sesi_id: sesi.sesi_id,
         _lat: titik.lat,
         _lng: titik.lng,
         _foto_path: path,
+        _kode: kode,
       });
       if (error) throw new Error(error.message);
+      if (data === -1) throw new Error("Kode absen salah. Lihat kode yang ditunjukkan guru.");
+      if (data === -2) throw new Error("Kamu berada di luar radius absensi.");
       toast.success(`Absen berhasil — ${data} m dari guru.`);
       setBerhasil(Date.now());
       getar();
@@ -191,10 +195,19 @@ function KartuSesi({ sesi, akhir }: { sesi: SesiTerbuka; akhir: number }) {
               <span className="font-semibold">Ambil foto selfie</span>
             </Button>
           )}
+          <input
+            value={kode}
+            onChange={(e) => setKode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            inputMode="numeric"
+            autoComplete="off"
+            placeholder="Kode 4 digit dari guru"
+            aria-label="Kode absen"
+            className="h-12 w-full rounded-xl border border-input bg-background text-center text-xl font-bold tracking-widest placeholder:text-sm placeholder:font-normal placeholder:tracking-normal"
+          />
           {galat && (
             <PesanGalat>{galat}</PesanGalat>
           )}
-          <Button size="lg" className="h-12 w-full" onClick={kirim} disabled={!foto || sibuk || sisa === 0}>
+          <Button size="lg" className="h-12 w-full" onClick={kirim} disabled={!foto || sibuk || sisa === 0 || kode.length !== 4}>
             {langkah === "lokasi"
               ? "Memeriksa lokasi…"
               : langkah === "unggah"

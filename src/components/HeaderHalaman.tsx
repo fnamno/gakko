@@ -1,37 +1,30 @@
 import { motion, useReducedMotion } from "framer-motion";
 
-import { DynamicIsland, LogoPulau, KURVA_PULAU } from "@/components/DynamicIsland";
+import { Kapsul, LogoKapsul, KURVA_PULAU } from "@/components/DynamicIsland";
 
-/** Banner: kapsul turun, logo masuk, lalu melebar halus menampilkan nama menu. */
+/** Kapsul diam di tempat: logo bergeser, lalu nama menu keluar dari sampingnya. */
 export function HeaderHalaman({ judul }: { judul: string }) {
   const tenang = useReducedMotion();
   return (
     <header className="page-header bar-atas px-4">
-      <DynamicIsland className="w-fit">
+      <Kapsul>
         <motion.span
           className="flex shrink-0"
-          initial={tenang ? false : { rotate: -120, scale: 0.6 }}
-          animate={{ rotate: 0, scale: 1 }}
-          transition={{ ...KURVA_PULAU, delay: 0.08 }}
+          initial={tenang ? false : { rotate: -180 }}
+          animate={{ rotate: 0 }}
+          transition={{ ...KURVA_PULAU, delay: 0.1 }}
         >
-          <motion.span
-            className="flex"
-            animate={{ scale: tenang ? 1 : [1, 1.08, 1] }}
-            transition={tenang ? { duration: 0 } : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <LogoPulau />
-          </motion.span>
+          <LogoKapsul />
         </motion.span>
         <motion.div
           className="min-w-0 overflow-hidden"
           initial={tenang ? false : { width: 0, opacity: 0 }}
           animate={{ width: "auto", opacity: 1 }}
-          transition={{ ...KURVA_PULAU, delay: 0.22 }}
+          transition={{ ...KURVA_PULAU, delay: 0.1 }}
         >
-          {/* Tanpa truncate: teks tersingkap utuh, tidak pernah jadi "…". */}
-          <h1 className="whitespace-nowrap pl-3 pr-4 text-lg font-bold">{judul}</h1>
+          <h1 className="whitespace-nowrap pl-3 pr-4 text-base font-bold">{judul}</h1>
         </motion.div>
-      </DynamicIsland>
+      </Kapsul>
     </header>
   );
 }

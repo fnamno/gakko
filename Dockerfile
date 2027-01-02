@@ -16,7 +16,7 @@ RUN rm -rf node_modules && bun install --frozen-lockfile --production
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0 TZ=Asia/Jakarta
 WORKDIR /app
-COPY --from=build /app/package.json /app/server.mjs ./
+COPY --from=build /app/package.json /app/server.mjs /app/bersihkan-foto.mjs ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 USER node

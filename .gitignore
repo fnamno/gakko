@@ -27,3 +27,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.local
+
+# Cadangan database berisi data pribadi
+cadangan/
+*.csv

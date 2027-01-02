@@ -36,7 +36,7 @@ export function TombolTambah({ label, onClick, disabled = false }: { label: stri
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.3, delay: 0.15, ease: EASE_LEMBUT }}
         className="fixed right-4 z-30 md:hidden"
-        style={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
+        style={{ bottom: "calc(7.25rem + env(safe-area-inset-bottom))" }}
       >
         <Button onClick={onClick} disabled={disabled} size="lg" className="h-14 rounded-2xl px-5 shadow-float">
           <Plus /> {label}
